@@ -5,6 +5,10 @@ so that a settled question is not reopened without new information.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-11-30 | Kept eleven subtasks under one story rather than collapsing them into a checklist | Atlassian's community guidance says subtasks used as a to-do list clutter reports, but each of these is a separate agent run with its own acceptance criteria, which the agent-workflow material treats as the point rather than clutter |
+| 2026-11-30 | No numbered prefixes in ticket titles. Order is backlog rank, dependencies are "blocks" links | Numbers go stale the moment the order changes and only restate what the board already shows |
+| 2026-11-30 | No story points. Count tickets | Velocity tracking carries no signal at this team size, and metrics over value is a documented Jira anti-pattern |
+| 2026-11-30 | Status sync through smart commits rather than Jira Automation | The free plan caps automation at 150 steps per subscription. A commit message costs nothing |
 | 2026-11-30 | `scan_url`, the tool that calls Radar's hosted scanner, comes back later as a second tool | Public-site scanning is still wanted, just not in V1 |
 | 2026-11-30 | V1 is `scan_page` alone. The skill, keyboard journeys and AI checks come after | Each of the others depends on something untested. V1 has to ship |
 | 2026-11-30 | No score out of 100 in the tool | A perfect score has been demonstrated on an unusable page. The Radar site keeps its score for now |

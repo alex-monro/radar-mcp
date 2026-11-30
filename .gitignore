@@ -1,2 +1,7 @@
 node_modules
 build
+
+# personal, not shared
+AGENTS.local.md
+CLAUDE.local.md
+.claude/settings.local.json

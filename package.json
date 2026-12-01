@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
     "inspect:modern": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list",
-    "inspect:legacy": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era legacy --method tools/list"
+    "inspect:legacy": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era legacy --method tools/list",
+    "check:boundaries": "node scripts/check-boundaries.mjs"
   },
   "keywords": [],
   "author": "",

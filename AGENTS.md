@@ -72,9 +72,6 @@ Tickets live in the GRAVITY space. The ticket is the brief, so it carries what
 to build, how we will know it is done, and what is out of scope. An agent that
 has to guess at scope will build the wrong thing confidently.
 
-- **One branch per ticket, and never commit to `main`.** `main` only changes
-  through a merged pull request. A ticket labelled `needs-pr` means code, so it
-  means a branch.
 - **Branch name starts with the ticket key.** `GRAVITY-16-broken-test-page`.
   That is what links the branch, the commits and the pull request back to the
   ticket.
@@ -112,7 +109,6 @@ Imports run one way: `index.ts` to `server.ts` to `tools/` to `scan/` to
 - **`src/findings/` imports nothing.** No MCP SDK, no Playwright, no axe-core,
   no node builtins, nothing from `scan/` or `tools/`. It is the code Radar and
   Orbit will share, so it cannot know what is calling it.
-  `npm run check:boundaries` fails the build if you break this.
 - **A tool file is thin.** It validates its input and shapes the reply. The
   work goes in `scan/` or `findings/`. Register it from `tools/index.ts` and
   nowhere else.

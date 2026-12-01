@@ -45,10 +45,10 @@ radar-mcp/
 └── package.json              files: ["build"], so only build/ is published
 ```
 
-`scan/` and `findings/` are empty for now, held by a `.gitkeep` each so the
-shape of the project is visible the moment you open it. They get their barrel
-files from the tickets that put real code in them. An empty directory is fine;
-a barrel that exports nothing is not.
+Every directory here is empty, held by a `.gitkeep` so the shape of the
+project is visible the moment you open it. `src/index.ts` is still the single
+file from the official tutorial. Nothing below has been built yet. This
+document is the plan, and each ticket fills in one part of it.
 
 ## Dependency direction
 
@@ -73,11 +73,11 @@ Three things follow from that, and they are the whole reason for the rule:
 3. Its tests run in milliseconds with no browser, because there is nothing to
    start.
 
-`scripts/check-boundaries.mjs` enforces this, run with
-`npm run check:boundaries`. Seven real MCP repositories were checked for
-`eslint-plugin-boundaries` and `dependency-cruiser` and none use either, so
-this is a 50-line script with no new dependency instead. A rule a check
-enforces is a rule. A rule in a comment is a suggestion.
+This rule needs a check, not a comment. Seven real MCP repositories were
+checked for `eslint-plugin-boundaries` and `dependency-cruiser` and none use
+either, so the plan is a small script that reads the imports under
+`findings/` and fails on a forbidden one, rather than a lint plugin for a
+single rule. Not written yet. It belongs with the test suite in GRAVITY-23.
 
 ## Five mistakes this layout exists to prevent
 

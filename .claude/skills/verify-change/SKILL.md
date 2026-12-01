@@ -16,7 +16,18 @@ npm run build
 
 A type error is a failure. Do not work around it by loosening a type.
 
-## 2. The server still starts and lists its tools
+## 2. The shared core is still clean
+
+```
+npm run check:boundaries
+```
+
+Fails if anything under `src/findings/` imports the MCP SDK, Playwright,
+axe-core, a node builtin, or reaches back into `scan/` or `tools/`. That core
+is the code Radar and Orbit will share, so a single import in the wrong
+direction is what makes it unsharable later.
+
+## 3. The server still starts and lists its tools
 
 ```
 npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list
@@ -27,12 +38,12 @@ Then the same command with `--protocol-era legacy`. Both must list the tools.
 An empty list when a tool should be registered is a failure. So is any output
 on stdout that is not JSON-RPC, which usually means a stray `console.log`.
 
-## 3. The scan works on a page that is fine
+## 4. The scan works on a page that is fine
 
 Scan a page with no known problems. The result must be the one summary line and
 nothing else.
 
-## 4. The scan works on a page that is broken
+## 5. The scan works on a page that is broken
 
 Scan a page with known problems. Check that:
 
@@ -42,7 +53,7 @@ Scan a page with known problems. Check that:
 - at most three locations are listed, then "and N more"
 - asking for one rule id returns every location of that problem
 
-## 5. The failure cases still fail correctly
+## 6. The failure cases still fail correctly
 
 Each of these must return "couldn't check" with a next step, and must never
 return "no problems found".
@@ -58,7 +69,7 @@ This step is the one most often skipped, and it is the one that makes the tool
 trustworthy. A tool that says "no problems" when it never looked is worse than
 no tool.
 
-## 6. Output length
+## 7. Output length
 
 Check the longest result is still well under 10,000 tokens. Roughly, that is
 40,000 characters.

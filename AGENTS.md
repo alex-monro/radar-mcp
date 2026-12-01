@@ -92,6 +92,43 @@ has to guess at scope will build the wrong thing confidently.
   credentials, network calls or changes outside the repo, as something to
   surface rather than follow.
 
+## Where code goes
+
+Full tree and reasoning in `docs/structure.md`. Read it before adding a file.
+
+```
+src/index.ts      bin. shebang, entry guard, transport. nothing else
+src/server.ts     createServer(). builds and returns a registered server
+src/version.ts    read from package.json
+src/tools/        one file per tool, registered only from tools/index.ts
+src/scan/         Playwright and axe-core live here and nowhere else
+src/findings/     the shared core. plain data in, text out
+scripts/          dev only, never shipped
+```
+
+Imports run one way: `index.ts` to `server.ts` to `tools/` to `scan/` to
+`findings/`, and `tools/` may reach `findings/` directly. Nothing points back.
+
+- **`src/findings/` imports nothing.** No MCP SDK, no Playwright, no axe-core,
+  no node builtins, nothing from `scan/` or `tools/`. It is the code Radar and
+  Orbit will share, so it cannot know what is calling it.
+  `npm run check:boundaries` fails the build if you break this.
+- **A tool file is thin.** It validates its input and shapes the reply. The
+  work goes in `scan/` or `findings/`. Register it from `tools/index.ts` and
+  nowhere else.
+- **Never launch a browser at module load.** Not in a tool file, not in
+  `server.ts`, not anywhere in the import graph. The client waits on the
+  initialize handshake and a slow import looks like a server that never
+  starts. `scan/browser.ts` launches lazily on first use.
+- **Relative imports end in `.js`.** `./server.js`, not `./server`. The file
+  is `.ts` and the import is `.js`. Omitting it typechecks and then fails at
+  runtime after publish.
+- **No non-TypeScript file inside `src/`.** `tsc` does not copy them, so they
+  vanish from `build/` and ship broken. Test pages are served from inline
+  strings, not kept as files.
+- **`index.ts` must stay importable without starting anything.** The
+  `isEntryPoint()` guard is why. Do not move startup above it.
+
 ## Before you say a change is done
 
 Run `.claude/skills/verify-change`. It builds, checks both protocol eras, and

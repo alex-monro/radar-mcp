@@ -5,6 +5,9 @@ so that a settled question is not reopened without new information.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-11-30 | Layout is a launcher, a `createServer` factory, a `tools/` barrel, and the logic in `scan/` and `findings/` | MCP publishes no layout guidance at all. The official quickstart is one file and two of the four live reference servers are flat, so this is a decision we write down rather than a standard we follow. Copies `src/filesystem` from the reference servers |
+| 2026-11-30 | The core boundary is enforced by `scripts/check-boundaries.mjs`, not a lint plugin | Seven real MCP repositories were checked for `eslint-plugin-boundaries` and `dependency-cruiser` and none use either. 50 lines and no new dependency beats a plugin for one rule |
+| 2026-11-30 | `scan/` and `findings/` exist from the start, held by a `.gitkeep` each | The layout should be visible on opening the repo rather than only described in AGENTS.md. Their barrel files wait for real code, because a barrel that exports nothing is clutter |
 | 2026-11-30 | Kept eleven subtasks under one story rather than collapsing them into a checklist | Atlassian's community guidance says subtasks used as a to-do list clutter reports, but each of these is a separate agent run with its own acceptance criteria, which the agent-workflow material treats as the point rather than clutter |
 | 2026-11-30 | No numbered prefixes in ticket titles. Order is backlog rank, dependencies are "blocks" links | Numbers go stale the moment the order changes and only restate what the board already shows |
 | 2026-11-30 | No story points. Count tickets | Velocity tracking carries no signal at this team size, and metrics over value is a documented Jira anti-pattern |

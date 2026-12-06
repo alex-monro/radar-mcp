@@ -51,7 +51,8 @@ Imports only go one way, from `tools/` to `scan/` to `findings/`.
 
 Every piece of work is a Jira ticket in the GRAVITY space, built on its own
 branch named after the ticket, and merged into `main` through a pull request.
-GitHub checks every pull request builds and starts before it can be merged.
+GitHub checks that every pull request builds and starts, and that it adds an
+entry to the notes in this folder.
 
 A ticket that changes code first goes through the `plan-build-review` skill. A
 skill is a written procedure an agent follows. This one has the agent ask

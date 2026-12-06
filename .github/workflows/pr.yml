@@ -17,3 +17,15 @@ jobs:
       - run: npm run build
       - run: npm run inspect:modern
       - run: npm run inspect:legacy
+
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: |
+          if ! git diff --name-only origin/main...HEAD | grep -q '^docs/notes/'; then
+            echo "No entry in docs/notes/. Run the project-notes skill and push again."
+            exit 1
+          fi

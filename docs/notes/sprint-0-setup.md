@@ -126,6 +126,16 @@ matching `docs/design.md`. The unplanned "Later" ideas stay a list.
 
 **Why:** each piece has the same facts, so a table is quicker to scan.
 
+### GRAVITY-49 · Fail a pull request that has no notes entry
+
+**What:** a second check on every pull request, called `notes`. It fails if
+the pull request changes nothing in `docs/notes/`, and says to run the
+`project-notes` skill. It does not read what the note says.
+
+**Why:** the rule that every branch adds a note was only an instruction to the
+agent. A person working without the agent, or an agent that skips the step,
+could merge with no note and nobody would notice.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on
@@ -144,5 +154,8 @@ matching `docs/design.md`. The unplanned "Later" ideas stay a list.
 - **Jira kept simple.** No story points, no numbers in ticket titles, and
   ticket status updated from commit messages. At this team size the extra
   tracking tells you nothing.
+- **Every pull request needs a notes entry, even a tiny one.** There is no
+  way to skip the `notes` check. One gets added only if the team finds it
+  needs one.
 
 The full list, with sources, is in `docs/decisions.md`.

@@ -10,7 +10,7 @@ Report the result of each one. If a step fails, stop and say which.
 
 ## 1. Build
 
-```
+```sh
 npm run build
 ```
 
@@ -18,7 +18,7 @@ A type error is a failure. Do not work around it by loosening a type.
 
 ## 2. The server still starts and lists its tools
 
-```
+```sh
 npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list
 ```
 
@@ -48,11 +48,12 @@ Each of these must return "couldn't check" with a next step, and must never
 return "no problems found".
 
 | Case | How to produce it |
-|---|---|
+| --- | --- |
 | Dev server not running | Scan a port with nothing on it |
 | Selector matches nothing | Scan with a selector that is not on the page |
 | Page never finishes loading | Scan a page that hangs |
 | Redirect to a login screen | Scan a page that redirects elsewhere |
+| No browser can start | Scan with Chrome and Edge unavailable and no Playwright Chromium installed |
 
 This step is the one most often skipped, and it is the one that makes the tool
 trustworthy. A tool that says "no problems" when it never looked is worse than

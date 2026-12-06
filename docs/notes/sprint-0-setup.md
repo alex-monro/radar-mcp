@@ -98,6 +98,15 @@ Each branch adds its entry before it is pushed.
 **Why:** so someone new can understand the project in plain English without
 reading every ticket and pull request.
 
+### GRAVITY-50 · A README for a new teammate
+
+**What:** a `README.md` that walks a new teammate through the project in order:
+get access, install the tools, set up the repo, what to read, and how to take a
+first ticket to a pull request. It ends with the roadmap.
+
+**Why:** a new teammate joins next week, and until now that knowledge was spread
+over `AGENTS.md`, `docs/` and the skills, with nothing saying where to start.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

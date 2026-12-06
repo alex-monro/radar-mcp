@@ -55,6 +55,7 @@ GitHub checks every pull request builds and starts before it can be merged.
 
 ## Where to read more
 
+- `README.md` for a new teammate's first steps, in order.
 - `AGENTS.md` for the rules every developer and agent follows.
 - `docs/design.md` for what the product is and why.
 - `docs/structure.md` for where code goes.

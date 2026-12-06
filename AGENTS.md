@@ -131,6 +131,10 @@ Imports run one way: `index.ts` to `server.ts` to `tools/` to `scan/` to
 Run `.claude/skills/verify-change`. It builds, checks both protocol eras, and
 runs the cases from the test plan.
 
+Then run `.claude/skills/project-notes`, before the branch is pushed. It adds
+this branch's entry to the current sprint file in `docs/notes/` and keeps
+`docs/notes/overview.md` true. Read `docs/notes/` first if you are new here.
+
 ## Team
 
 One maintainer decides what goes in the shared core. Everyone else works on a

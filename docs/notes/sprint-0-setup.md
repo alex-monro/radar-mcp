@@ -1,0 +1,120 @@
+# Sprint 0, setup
+
+**Goal:** the repo, the agent setup and both machines are ready, and the team
+can pick up a ticket.
+
+## What happened
+
+### GRAVITY-25 · Create the GitHub repo and push
+
+**What:** the project started from the official MCP TypeScript tutorial, with
+`AGENTS.md`, two skills and a decision log added, and went up on GitHub.
+`AGENTS.md` is the instruction file every developer's AI agent reads first. A
+skill is a written procedure an agent follows.
+
+**Why:** the tutorial was chosen over a ready-made preset because the preset
+bundles everything into one file, and Playwright usually cannot be bundled.
+
+### GRAVITY-9 · Jira workflow rules
+
+**What:** rules for working from Jira. A branch name starts with its ticket
+key, the key goes in every commit message, and every code ticket needs a
+branch and a pull request.
+
+**Why:** the key is what links a branch, its commits and its pull request back
+to the ticket.
+
+### GRAVITY-7 · Line endings
+
+**What:** a `.gitattributes` file that stores every text file with the same
+line endings.
+
+**Why:** the commit says "for cross-machine work". The team works on different
+machines.
+
+### GRAVITY-10 · Protocol check scripts
+
+**What:** two npm scripts, `inspect:modern` and `inspect:legacy`. Each starts
+the server with the MCP Inspector and asks it for its list of tools. The
+Inspector is the official tool for testing an MCP server.
+
+**Why:** MCP has an older and a newer version of its protocol, and real clients
+still use both. Each script checks one of them.
+
+### GRAVITY-30 · Protect main
+
+**What:** a GitHub rule on `main`. Changes need a pull request, and force
+pushes and deleting the branch are blocked.
+
+**Why:** so nothing lands on `main` without a pull request.
+
+### GRAVITY-31 · Codebase layout
+
+**What:** the folder layout in `docs/structure.md` and a "Where code goes"
+section in `AGENTS.md`.
+
+**Why:** MCP publishes no layout guidance, so the team chose one and wrote it
+down. The aim is to keep the plain-English code separate so other products can
+reuse it.
+
+### GRAVITY-32 · Remove code that went in ahead of its tickets
+
+**What:** the code that shipped with GRAVITY-31 was removed. The folders and
+the docs stayed.
+
+**Why:** it was written and merged without review, and nobody on the team
+could defend it. Code nobody understands is worse than no code.
+
+### GRAVITY-7 · Review the plan and setup
+
+**What:** the design now says how the scanner finds a browser. It tries Chrome,
+then Edge, then Playwright's own Chromium. If none starts, it says "couldn't
+check" with the command to install one.
+
+**Why:** installing Playwright does not download a browser, so a fresh install
+would fail on its first scan.
+
+### GRAVITY-36 · Turn off agent attribution
+
+**What:** a shared Claude Code settings file that stops Claude Code adding
+lines like "Co-Authored-By: Claude" to commits and pull requests.
+
+**Why:** the repo's rule is that git history carries no agent attribution.
+Codex has its own settings and is not covered by this file.
+
+### GRAVITY-34 · Check every pull request builds and starts
+
+**What:** a GitHub Actions check. On every pull request to `main` it installs,
+builds, and runs both protocol checks. GitHub Actions is GitHub's tool for
+running steps automatically.
+
+**Why:** so a change that breaks the build is caught before it reaches `main`.
+
+### GRAVITY-33 · Project notes
+
+**What:** this folder, and the `project-notes` skill that keeps it up to date.
+Each branch adds its entry before it is pushed.
+
+**Why:** so someone new can understand the project in plain English without
+reading every ticket and pull request.
+
+## Decisions
+
+- **Version one is one tool, `scan_page`.** Everything else depends on
+  something untested, and version one has to ship.
+- **No AI call inside the server.** The agent calling the tool is already an
+  AI, so there is no key to manage and no cost.
+- **No score out of 100.** A perfect score has been shown on a page people
+  could not use.
+- **The shared plain-English code starts as a folder here, not a package.**
+  Nobody has used it yet, so what belongs in it is unknown.
+- **Empty folders from the start.** The layout is visible the moment you open
+  the repo, and no code is written ahead of the ticket that needs it.
+- **Use a browser already on the machine.** See GRAVITY-7 above. Still open:
+  whether axe-core gives the same results in Chrome as in Playwright's
+  Chromium.
+- **Jira kept simple.** No story points, no numbers in ticket titles, and
+  ticket status updated from commit messages. At this team size the extra
+  tracking tells you nothing.
+
+The full list, with sources, is in `docs/decisions.md`.

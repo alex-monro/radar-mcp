@@ -1,0 +1,62 @@
+# Radar MCP, in plain English
+
+## What this is
+
+Radar MCP gives an AI coding agent, such as Claude Code, a way to check a web
+page for accessibility problems. Accessibility problems are things that stop
+some people from using a page, for example an image a screen reader cannot
+describe, or a button you cannot reach with a keyboard.
+
+MCP, the Model Context Protocol, is the standard way to give an AI agent tools
+it can call. This project is an MCP server, which is a small program on the
+developer's own computer. The agent starts it, talks to it, and closes it.
+Nothing is hosted anywhere.
+
+## Who it is for
+
+A developer building a site with an AI agent who is not an accessibility
+expert. They want to know what is broken, who it affects, and what to fix
+first.
+
+## How it will work
+
+Version one has one tool, `scan_page`.
+
+1. The agent calls `scan_page` with the address of a page, usually one running
+   on the developer's own machine.
+2. The server opens the page in a real browser using Playwright, a library that
+   controls a browser from code.
+3. It runs axe-core on the page. axe-core is the standard library for finding
+   accessibility problems automatically.
+4. It turns axe-core's results into short plain English, worst problem first,
+   and sends that back to the agent.
+
+If the scan could not run, it says "couldn't check" and never "no problems
+found".
+
+## Where things stand
+
+Nothing is built yet. `src/index.ts` is still the server from the official MCP
+tutorial, and it has no tools. The folders the code will go in exist but are
+empty:
+
+- `src/tools/` holds the tools the agent can call.
+- `src/scan/` holds the browser and axe-core code.
+- `src/findings/` turns results into plain English. It imports nothing, so the
+  Radar site and the Orbit extension can reuse it later.
+
+Imports only go one way, from `tools/` to `scan/` to `findings/`.
+
+## How the team works
+
+Every piece of work is a Jira ticket in the GRAVITY space, built on its own
+branch named after the ticket, and merged into `main` through a pull request.
+GitHub checks every pull request builds and starts before it can be merged.
+
+## Where to read more
+
+- `AGENTS.md` for the rules every developer and agent follows.
+- `docs/design.md` for what the product is and why.
+- `docs/structure.md` for where code goes.
+- `docs/decisions.md` for every decision and its reason.
+- The sprint files in this folder for what has been done so far.

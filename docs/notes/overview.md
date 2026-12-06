@@ -53,6 +53,11 @@ Every piece of work is a Jira ticket in the GRAVITY space, built on its own
 branch named after the ticket, and merged into `main` through a pull request.
 GitHub checks every pull request builds and starts before it can be merged.
 
+A ticket that changes code first goes through the `plan-build-review` skill. A
+skill is a written procedure an agent follows. This one has the agent ask
+questions, research, write a plan for a person to approve, build it, review
+it, and report what was checked.
+
 ## Where to read more
 
 - `AGENTS.md` for the rules every developer and agent follows.

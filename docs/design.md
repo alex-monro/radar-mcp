@@ -47,7 +47,7 @@ The core has one maintainer, the author of this doc, who decides what goes in. E
 
 ## Friction rules
 
-1. **One command to install.** No Radar account, no AI API key, no Docker.
+1. **One command to install.** No Radar account, no AI API key, no Docker. Installing Playwright does not download a browser, which is a separate `npx playwright install` step ([Playwright browsers](https://playwright.dev/docs/browsers)). So Radar uses a browser that is already on the machine, trying Google Chrome first, then Microsoft Edge, then a Chromium that Playwright installed earlier. If none can be started, the scan returns "couldn't check" with the one command to run.
 2. **Nothing to configure.** It works on localhost with no settings.
 3. **It runs without being asked.** The package ships a skill, a short instruction file that tells the agent to run Radar after it changes a page or component. In a [2025 study](https://arxiv.org/html/2502.10884v1), none of 16 developers asked their AI assistant about accessibility. The skill comes after V1.
 4. **One screen of output with one next step.** Plain words, worst problem first.
@@ -81,7 +81,7 @@ The result is short plain text that both the agent and the person can read.
 - **A separate "needs a human look" section** for checks axe-core could not decide.
 - **One closing line** that automated checks cover only part of accessibility.
 
-```
+```text
 Scanned http://localhost:3000
 7 problems. 2 critical, 3 serious, 2 minor. 1 needs a human look.
 
@@ -107,6 +107,7 @@ A scan that could not run must never read as a pass. Each case below returns "co
 | The selector matches nothing | Couldn't check. No element on the page matches this selector. |
 | The page never finishes loading | Couldn't check. The page did not finish loading within the time limit. |
 | The page redirects, for example to a login screen | Couldn't check the page you asked for. It redirected to another address, which is named in the result. |
+| No browser can be started | Couldn't check. No browser was found. Run `npx playwright install chromium` and scan again. |
 
 A login screen can only be detected as a redirect. A login form shown at the same address looks like any other page.
 
@@ -166,7 +167,7 @@ None of this is in version one.
 
 ## How we know it works
 
-The test set is a working version and a deliberately broken version of each dialog and date picker. Radar runs on the same cases as plain axe-core and one existing agent tool. It also runs against four broken setups, which are a stopped dev server, a selector that matches nothing, a page that never finishes loading, and a page that redirects to a login screen.
+The test set is a working version and a deliberately broken version of each dialog and date picker. Radar runs on the same cases as plain axe-core and one existing agent tool. It also runs against five broken setups, which are a stopped dev server, a selector that matches nothing, a page that never finishes loading, a page that redirects to a login screen, and a machine with no browser Radar can start.
 
 | Measure | What counts as good |
 | --- | --- |
@@ -189,6 +190,7 @@ The team also uses it while building its own sites and keeps a list of what it c
 - [ ] How does the skill get installed along with the package? Needs checking against current Claude Code docs.
 - [ ] Which existing agent tool do we compare against?
 - [ ] Can a visible focus ring be measured reliably? Untested.
+- [ ] Does axe-core give the same results in installed Chrome or Edge as in Playwright's own Chromium? Their headless mode differs ([Playwright browsers](https://playwright.dev/docs/browsers)). Run the test pages in both.
 - [ ] What date does version one go on npm?
 - [ ] Which piece does each person on the team take?
 - [ ] How does the Radar interface get shown locally? A generated HTML file, or a small page served by the tool?

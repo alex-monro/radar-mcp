@@ -154,19 +154,12 @@ request.
 Built in this order. Each piece is useful without the next. Full detail is in
 `docs/design.md`.
 
-1. **`scan_page`, version one.** Opens any address, including localhost, in a
-   real browser with [Playwright](https://playwright.dev), runs axe-core, and
-   returns grouped plain English. An optional selector checks one component.
-   A scan that could not run says "couldn't check", never "no problems found".
-2. **The skill.** Tells the agent to run `scan_page` on its own after it
-   changes a page or component, trace each problem to its source file, fix it
-   and scan again.
-3. **Keyboard journey test.** The agent tries a task using only the keyboard,
-   reports where it gets stuck, and writes a Playwright test that fails until
-   the problem is fixed. Starts with dialogs, then date pickers.
-4. **AI checks.** The agent judges image descriptions, link text, headings and
-   labels, and suggests better wording. Nothing changes until a person
-   confirms, and these suggestions are kept apart from axe-core's findings.
+| Order | Piece | Release | What it does |
+| --- | --- | --- | --- |
+| 1 | `scan_page` | V1 | Opens any address, including localhost, in a real browser with [Playwright](https://playwright.dev), runs axe-core, and returns grouped plain English. An optional selector checks one component. A scan that could not run says "couldn't check", never "no problems found". |
+| 2 | The skill | After V1 | Tells the agent to run `scan_page` on its own after it changes a page or component, trace each problem to its source file, fix it and scan again. |
+| 3 | Keyboard journey test | After V1 | The agent tries a task using only the keyboard, reports where it gets stuck, and writes a Playwright test that fails until the problem is fixed. Dialogs first, then date pickers. |
+| 4 | AI checks | After V1 | The agent judges image descriptions, link text, headings and labels, and suggests better wording. Nothing changes until a person confirms, and these suggestions are kept apart from axe-core's findings. |
 
 Later, after those:
 

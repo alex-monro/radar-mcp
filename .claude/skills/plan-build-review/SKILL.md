@@ -43,7 +43,7 @@ disable-model-invocation: true
    - If a fix touches an "Ask first" item in the plan's Boundaries, ask the user and wait for the answer before handing it to the Implementer.
    - If there are any verified findings, hand the Implementer its step 5 inputs, the work and those findings to fix, then review again. Run at most two fix-and-review rounds.
    - Done when a review comes back with no verified findings, or after the second round.
-7. **Finished.** Say what was made and where; what was checked and how (the `verify-change` results, step by step); and what is still unchecked or unverified. "Unverified" is a fine answer. List the outside sources the research used, as links. Commit only if the user asks, with the ticket key first in the message and no agent attribution of any kind. Never push. Done when the user can see all of these.
+7. **Finished.** Say what was made and where; what was checked and how (the `verify-change` results, step by step); and what is still unchecked or unverified. "Unverified" is a fine answer. List the outside sources the research used, as links. Run `.claude/skills/project-notes` after `verify-change` and before the branch is pushed. Commit only if the user asks, with the ticket key first in the message and no agent attribution of any kind. Never push. Done when the user can see all of these and the notes entry is written.
 8. **Learn.**
    - **Inputs.** The task, the user's answers and changes at steps 1 and 4, the review, the report, and this file.
    - **Instructions.** Hand the Learn worker the inputs the step lists. Never apply its proposed skill updates; the user pastes the ones they want into this file.

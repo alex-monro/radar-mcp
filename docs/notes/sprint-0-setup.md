@@ -98,6 +98,18 @@ Each branch adds its entry before it is pushed.
 **Why:** so someone new can understand the project in plain English without
 reading every ticket and pull request.
 
+### GRAVITY-48 · The plan-build-review skill
+
+**What:** a skill, `plan-build-review`, that takes one ticket from questions to
+reviewed, checked code in eight steps: confirm intent, research, plan, plan
+approval, build, review and fix, report, learn. It runs only when someone types
+`/plan-build-review`. Every ticket that changes `src/` or adds a dependency
+goes through it.
+
+**Why:** so every code ticket is planned, approved and reviewed the same way
+before it reaches a pull request. It was adapted from an existing build loop,
+with this repo's rules in place of the old ones.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

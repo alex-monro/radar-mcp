@@ -81,7 +81,7 @@ The result is short plain text that both the agent and the person can read.
 - **A separate "needs a human look" section** for checks axe-core could not decide.
 - **One closing line** that automated checks cover only part of accessibility.
 
-```
+```text
 Scanned http://localhost:3000
 7 problems. 2 critical, 3 serious, 2 minor. 1 needs a human look.
 

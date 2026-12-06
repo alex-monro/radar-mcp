@@ -94,7 +94,7 @@ has to guess at scope will build the wrong thing confidently.
 
 Full tree and reasoning in `docs/structure.md`. Read it before adding a file.
 
-```
+```text
 src/index.ts      bin. shebang, entry guard, transport. nothing else
 src/server.ts     createServer(). builds and returns a registered server
 src/version.ts    read from package.json

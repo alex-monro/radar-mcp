@@ -10,7 +10,7 @@ Report the result of each one. If a step fails, stop and say which.
 
 ## 1. Build
 
-```
+```sh
 npm run build
 ```
 
@@ -18,7 +18,7 @@ A type error is a failure. Do not work around it by loosening a type.
 
 ## 2. The server still starts and lists its tools
 
-```
+```sh
 npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list
 ```
 

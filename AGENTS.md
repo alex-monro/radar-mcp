@@ -37,9 +37,10 @@ the AI checks all come after V1. Do not start them without agreement.
   anything written there corrupts the stream and the server dies. Use
   `console.error`, which goes to stderr and is safe.
 - **A scan that could not run is never a pass.** A stopped dev server, a
-  selector that matches nothing, a page that never loads and a redirect to a
-  login screen each return "couldn't check" with a next step. Never
-  "no problems found". `docs/design.md` has the wording for all four.
+  selector that matches nothing, a page that never loads, a redirect to a
+  login screen and no browser that can start each return "couldn't check" with
+  a next step. Never "no problems found". `docs/design.md` has the wording for
+  all five.
 - **Keep rule-based findings apart from AI suggestions.** axe-core's results and
   anything an AI judged are shown in separate sections, always.
 - **No AI call inside the server.** The agent calling the tool is the AI. There

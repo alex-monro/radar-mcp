@@ -119,6 +119,13 @@ first ticket to a pull request. It ends with the roadmap.
 **Why:** a new teammate joins next week, and until now that knowledge was spread
 over `AGENTS.md`, `docs/` and the skills, with nothing saying where to start.
 
+### GRAVITY-52 · The README roadmap as a table
+
+**What:** the four planned pieces in the README's roadmap are now a table,
+matching `docs/design.md`. The unplanned "Later" ideas stay a list.
+
+**Why:** each piece has the same facts, so a table is quicker to scan.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

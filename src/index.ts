@@ -19,5 +19,3 @@ serveStdio(createServer, {
   onerror: (error) => console.error("Radar MCP Server error:", error),
 });
 console.error("Radar MCP Server running on stdio");
-
-const x: number = "oops";

@@ -344,6 +344,17 @@ to it.
 **Why:** new tickets landed outside the sprint, and starting one took several
 steps by hand. The team wanted it kept basic.
 
+### GRAVITY-53 · A check for the two src/ rules
+
+**What:** a fourth pull request check, `src-rules`, runs
+`scripts/check-src.sh`. It fails if anything in `src/` uses `console.log`,
+`console.info`, `console.debug` or `console.dir`, which all print to stdout.
+It also fails if a file in `src/findings/` imports anything whose path doesn't
+start with `./`, which blocks packages, Node's built-ins, `scan/` and `tools/`.
+
+**Why:** both rules break the product when forgotten, and until now only
+`AGENTS.md` said so. Nothing checked them.
+
 ### GRAVITY-64 · Diagrams of how data moves through the code
 
 **What:** a new `data-flow-diagrams` skill draws the code as Mermaid diagrams
@@ -390,6 +401,9 @@ from the agent's request to the reply. A new teammate needs a picture.
 - **start-ticket uses the Jira connection in Claude Code, not `twg`.** The
   connection can put a new ticket in the active sprint when it creates it.
   `twg` wasn't installed, and no sprint command for it was found.
+- **The src-rules check skips `console.log` inside a comment.** A comment
+  can't print anything, so failing on it would only add noise. Code after a
+  closed `/* */` comment on the same line is still checked.
 - **Diagrams in Mermaid, not mind maps.** Data moves between parts in more
   than one direction, and a mind map can only draw a tree. Each diagram stays
   under about 12 boxes, because one big map was too hard to read.

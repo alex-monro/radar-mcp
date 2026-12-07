@@ -226,6 +226,25 @@ from reading the description to merging.
 `src/` change went through it or what it left unchecked. Review is where that
 gets caught.
 
+### GRAVITY-58 · design.md in plain language
+
+**What:** `docs/design.md` is rewritten at about an 8th-grade reading level.
+Long sentences are shorter, dense paragraphs are lists, and terms like
+selector, severity and headless are explained. Every fact, number, link and
+rule is unchanged. The sample output and the "couldn't check" messages are
+word for word, because the code will copy them.
+
+It is also reorganised into five parts, starting with an "At a glance"
+summary. The ticket was wording only, but the team also added two things:
+
+- a section saying Radar is an assistant, not a compliance guarantee or an
+  audit, and is open about what it can't check
+- what the [A11Y Project checklist](https://www.a11yproject.com/checklist/)
+  can and can't automate, and two new tools after V1 to cover more of it
+
+**Why:** the doc was accurate but hard to read, and new teammates read it
+early.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

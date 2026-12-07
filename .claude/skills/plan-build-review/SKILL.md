@@ -127,12 +127,17 @@ disable-model-invocation: true
    Then:
    - Run `.claude/skills/project-notes`, after `verify-change` and before the
      branch is pushed.
+   - Run `.claude/skills/data-flow-diagrams` alongside `project-notes`,
+     before any commit. It redraws only the diagrams in `docs/architecture/`
+     that the change touched, and checks them against the code.
    - Commit only if the user asks. The ticket key goes first in the message,
-     with no agent attribution of any kind.
+     with no agent attribution of any kind. The `src/` changes and their
+     `docs/architecture/` changes go in the same commit, never apart.
    - Never push, and never open the pull request. The user pastes the
      description in.
 
-   **Done when** the user can see all of these and the notes entry is written.
+   **Done when** the user can see all of these, the notes entry is written
+   and the diagrams check prints `OK`.
 8. **Learn.**
    - **Inputs.** The task, the user's answers and changes at steps 1 and 4, the
      review, the report, and this file.

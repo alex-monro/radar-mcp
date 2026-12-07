@@ -333,6 +333,17 @@ checked, each with a source. Its triggers name this project's cases.
 **Why:** the old skill was long and written for a React app. The team wanted
 it short, honest about what is known, and useful for learning.
 
+### GRAVITY-64 · Diagrams of how data moves through the code
+
+**What:** a new `data-flow-diagrams` skill draws the code as Mermaid diagrams
+in `docs/architecture/`. Mermaid writes a diagram as plain text, and GitHub
+draws it. A script, `scripts/check-architecture.mjs`, checks the diagrams
+against `src/`. The skill runs before every commit that changes `src/`,
+and the diagrams go in the same commit as the code.
+
+**Why:** the docs said where code goes, but nothing showed how data moves
+from the agent's request to the reply. A new teammate needs a picture.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on
@@ -365,5 +376,8 @@ it short, honest about what is known, and useful for learning.
 - **prior-art-check reports claims, not a comparison table.** Every claim is
   marked checked, from the project, or not checked, with a source. Comparing
   several packages side by side was dropped to keep the skill short.
+- **Diagrams in Mermaid, not mind maps.** Data moves between parts in more
+  than one direction, and a mind map can only draw a tree. Each diagram stays
+  under about 12 boxes, because one big map was too hard to read.
 
 The full list, with sources, is in `docs/decisions.md`.

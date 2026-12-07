@@ -1,0 +1,204 @@
+---
+name: data-flow-diagrams
+description: Use after any change to src/, at plan-build-review step 7 next to project-notes, or when someone asks to draw or update the diagrams of how data moves through the code. Writes Mermaid diagrams in docs/architecture/ that show what each file does and how the pieces connect, then checks them against the code.
+---
+
+# Data-flow diagrams
+
+`docs/architecture/` shows a complete beginner how data moves through the code,
+from the agent's request to the reply. Every diagram is
+[Mermaid](https://mermaid.js.org/intro/), plain text that GitHub draws as a
+picture in any Markdown file
+([GitHub docs](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)).
+
+This is about the code only. It does not draw the team workflow: skills,
+checks or Jira.
+
+## The pages
+
+| Page | What it shows | Redraw it when the change... |
+| --- | --- | --- |
+| `README.md` | Start here. The big picture, how to read the diagrams, and a list of the other pages | adds, removes or renames a folder in `src/`, or changes how the agent reaches the server |
+| `data.md` | Data design: every data shape, where it is made and where it goes | adds, removes or changes a data shape: a tool's input, a result, a message, a type passed between files |
+| `files.md` | Which file imports which, and a table of what each file takes in, does and gives back | adds, removes or renames a file in `src/`, or changes an import or what a file does |
+| `flows/<tool>.md` | One tool's full flow: the request, the reply, and every way it can fail | changes that tool, or anything its flow passes through |
+
+`<tool>` is the tool's name as the agent sees it, for example
+`flows/scan_page.md`. A tool gets a flow page once its file exists in
+`src/tools/`. Until then, `README.md` says there are no flows yet.
+
+## Same commit as the code
+
+A diagram is updated in the same commit as the code it draws. That is what
+stops diagrams going out of date: a reviewer sees the code change and the
+picture change side by side, and `main` never holds one without the other.
+
+- Run this skill **before** any commit that changes `src/`, not after.
+- Stage the pages it changed with the code: `git add src/ docs/architecture/`.
+- Never commit a `src/` change while `node scripts/check-architecture.mjs`
+  fails, or while a page this skill picked in step 3 is left unchanged
+  without a reason given in the report.
+- If the code is already committed without its diagrams, add the diagram
+  changes to that commit before the branch is pushed
+  (`git commit --amend` if it is the last commit). If it was already
+  pushed, make a follow-up commit and say so.
+
+## How to draw
+
+Every page uses the same rules, so `scripts/check-architecture.mjs` can check
+them.
+
+1. **Flowcharts only.** Use `flowchart LR` or `flowchart TD`. Other diagram
+   types write boxes differently, and the check can't read them.
+2. **Two lines before every diagram.** First, what it shows. Then how to
+   read it.
+
+   ```markdown
+   **What it shows:** which file imports which, today.
+   **How to read it:** an arrow points from a file to what it imports.
+   ```
+
+3. **At most about 12 boxes.** If a diagram needs more, split it into two
+   diagrams, each with its own two lines. One clear view beats one big map.
+4. **One box per line, arrows on their own lines.** Define each box on its own
+   line, then draw the arrows between box ids.
+5. **A box id is its name, in lower case, with every other character turned
+   into `_`.** `src/index.ts` is `src_index_ts`.
+   `@modelcontextprotocol/server/stdio` is `modelcontextprotocol_server_stdio`.
+   The check matches arrows to imports by these ids.
+6. **A file box shows the file's path** from the repo root:
+   `src_index_ts["src/index.ts"]`. A second line in the label can say what it
+   does: `src_index_ts["src/index.ts<br/>starts the server"]`.
+7. **Only code that exists is solid.** A file that `docs/structure.md` plans
+   but that doesn't exist yet is drawn dashed and labelled planned:
+
+   ```text
+   src_server_ts["src/server.ts<br/>(planned)"]:::planned
+   classDef planned stroke-dasharray: 5 5
+   ```
+
+   Never draw a file that neither exists nor appears in `docs/structure.md`.
+8. **Arrows.** A solid arrow (`-->`) is something the code does today. A dashed
+   arrow (`-.->`) is planned. In `files.md` an arrow means "imports". On the
+   other pages it means "data goes here", with a label saying what data:
+   `agent -->|tools/call request| src_index_ts`.
+9. **Every file box links to its file.** Mermaid's own links don't work on
+   every viewer, so list the links under the diagram instead:
+
+   ```markdown
+   Files in this diagram: [src/index.ts](../../src/index.ts)
+   ```
+
+   Use a path relative to the page: `../../src/` from `docs/architecture/`,
+   `../../../src/` from `flows/`. A planned file has no link, because it
+   has nothing to link to. A folder box links to the folder.
+10. **Failure boxes.** In a flow, a box for a way it can fail uses the class
+    `fail`, and holds the tool's exact words from `docs/design.md`:
+
+    ```text
+    fail_no_server["Couldn't check. Nothing answered at this address."]:::fail
+    classDef fail stroke-width:3px
+    ```
+
+    Don't rely on colour alone to tell a failure apart. Its label starts with
+    "Couldn't check".
+
+## How to write
+
+- About an 8th-grade reading level: short sentences, everyday words. A
+  reader who knows a little JavaScript, but not MCP, should follow it.
+- Explain every term in one plain sentence the first time it appears on a
+  page, even if another page explained it. No analogies.
+- Say what the code does, not what it should do. Only write what the code,
+  `docs/structure.md` or `docs/design.md` shows.
+- Write "the team", not people's names.
+
+## What each page must have
+
+**`README.md`**
+
+- What this folder is, in two sentences.
+- How to read the diagrams: solid and dashed boxes, the two kinds of arrow,
+  failure boxes, and the link lists.
+- The big picture: the agent, the server's folders in `src/`, the browser and
+  the page, with the data that moves between them.
+- A table of the other pages, and a list of the tool flows (or "No tools yet").
+
+**`data.md`**
+
+- One diagram of where each data shape is made and where it goes. Split it if
+  it passes about 12 boxes.
+- A table: shape, what's in it (field names and types), made in (file), goes
+  to (file or outside the server). Planned shapes are labelled planned.
+
+**`files.md`**
+
+- The import diagram: every file in `src/`, and every package a file imports.
+  Split it by folder when it passes about 12 boxes.
+- A table with one row per file in `src/`: file (linked), takes in, does,
+  gives back. Planned files get a row too, labelled planned, with no link.
+
+**`flows/<tool>.md`**
+
+- The request: what the agent sends, field by field.
+- The working path, from the request to the reply, through every file it
+  passes.
+- Every way the tool can fail. Each ends in a `fail` box with the tool's
+  exact words, and never at the box for a clean result. Take them from the
+  code first. Every case in `docs/design.md`'s "couldn't check" table must
+  appear, or the page must say it isn't built yet.
+- One sentence after the failure diagram: "None of these ends as a pass."
+  Only write it if the diagram shows it is true.
+- The reply: what the agent gets back, with a short real example.
+
+## Steps
+
+1. **Find what changed.**
+   - Run `git diff --name-only HEAD -- src/` for what this commit will
+     change, staged or not, and `git status --short src/` for new files.
+   - To cover the whole branch, as `plan-build-review` does, also run
+     `git diff --name-only main -- src/`.
+   - On a first run, when `docs/architecture/` doesn't exist, treat every
+     file in `src/` as changed.
+   - If nothing in `src/` changed, say so and stop. Change no page.
+2. **Read the code.** Read every changed file, and every file that imports it
+   or that it imports. Run `node scripts/check-architecture.mjs` once first,
+   to see which pages are already out of date.
+3. **Pick the pages.** A page is touched if either is true:
+   - it names a changed file. Every file box is linked in the list under its
+     diagram, so `grep -rl "src/<path>" docs/architecture/` finds each page,
+     including every flow the file is part of
+   - the "Redraw it when" column of the table above says so
+
+   Only touch those pages, and the diagrams on them that the change reaches.
+   Leave the others as they are. A new tool file gets a new flow page.
+4. **Draw and write** each picked page, following "How to draw", "How to
+   write" and "What each page must have". Keep each page's existing order and
+   wording where the code didn't change.
+5. **Check your own work.** Run `node scripts/check-architecture.mjs`. It
+   checks:
+   - AC-1: every solid file box is a file that exists, and every planned box
+     is a file that doesn't
+   - AC-2: every file in `src/` is linked in `files.md`, and every solid
+     arrow in `files.md` matches a real import, and the other way round
+   - AC-5: every solid file box has a link to its file on the same page, and
+     every link goes somewhere real
+
+   It prints each problem with the page and the AC. Fix them all and run it
+   again until it prints `OK`. It does not check the rest, so do that by
+   reading:
+   - every diagram has its two lines and at most about 12 boxes
+   - every term is explained the first time it appears on each page
+   - every flow shows every way the tool can fail, and none ends as a pass
+6. **Stage and report.** Stage the changed pages with the code
+   (`git add docs/architecture/`), so they go in the same commit. List the
+   pages you changed and why, any picked page you left unchanged and why, the
+   check's last line, and anything you couldn't draw. Commit only when asked,
+   and then commit the code and its pages together.
+
+## Limits
+
+- The check can't tell whether a diagram draws. A typo can still break the
+  picture on GitHub. Look at the page on GitHub after you push.
+- The check can't tell whether a label says the right thing. Read it against
+  the code.

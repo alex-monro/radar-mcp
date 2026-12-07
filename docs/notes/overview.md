@@ -68,5 +68,6 @@ it, and report what was checked.
 - `AGENTS.md` for the rules every developer and agent follows.
 - `docs/design.md` for what the product is and why.
 - `docs/structure.md` for where code goes.
+- `docs/architecture/` for diagrams of how data moves through the code.
 - `docs/decisions.md` for every decision and its reason.
 - The sprint files in this folder for what has been done so far.

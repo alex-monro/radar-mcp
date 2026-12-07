@@ -219,7 +219,8 @@ why, the type of change, what changed, what was checked and what was not.
 Step 7 of `plan-build-review` now hands back a filled-in description, and the
 README tells people to use it and what to look for when reviewing. The
 README was also rewritten in simpler words, with the pull request steps split
-into smaller parts.
+into smaller parts, and step 9 now walks a reviewer through every step,
+from reading the description to merging.
 
 **Why:** the skill leaves no trace in the repo, so nothing showed whether a
 `src/` change went through it or what it left unchecked. Review is where that
@@ -246,6 +247,8 @@ gets caught.
 - **Every pull request needs a notes entry, even a tiny one.** There is no
   way to skip the `notes` check. One gets added only if the team finds it
   needs one.
+- **Whoever approves a pull request merges it.** They also move the ticket to
+  Done, so the person who reviewed it closes the loop.
 - **A person can still be a co-author.** The attribution check only fails a
   `Co-Authored-By` line that names an agent, so a teammate can be credited for
   pair work. The catch is a list of agent names to keep up to date.

@@ -263,14 +263,25 @@ without a pull request link.
 
 ### 9. Get it reviewed
 
-Everyone on the team reviews each other's pull requests. Ask for a review in
-Discord, and review other people's in return.
+#### ✍️ If you wrote the pull request
 
-When you review a pull request that changes `src/`:
+1. Ask for a review in Discord.
+2. Wait. The reviewer approves, merges and moves your ticket to Done.
 
-- Check that the **Code** box is ticked, not **Not code**.
-- Read the "Not checked" part.
-- If "What was checked" is empty, ask about it before you approve.
+#### 🔍 If you're the reviewer
+
+Do these steps in order.
+
+| Step | What to do | Where |
+| --- | --- | --- |
+| 1. Read the description | Read "Why this change" and "What changed" so you know what to expect. | **Conversation** tab |
+| 2. Check the checks | All three checks should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
+| 3. Check the box | Changes `src/` or `package.json`? **Code** should be ticked. Only docs, Jira or settings? **Not code** should be ticked. If it's wrong, ask. | "Type of change" in the description |
+| 4. Read what was checked | "What was checked" should say what the author ran and what happened. If it's empty on a **Code** change, ask before you approve. Read "Not checked" and ask about anything risky. | The description |
+| 5. Look at the changes | Read each file. To ask about a line, hover over it, click the blue **+** and write your question. | **Files changed** tab |
+| 6. Approve or ask for changes | Click **Review changes**. Pick **Approve** (ready), **Request changes** (say what to fix) or **Comment** (questions only). Click **Submit review**. | Top right of the **Files changed** tab |
+| 7. Merge it | Only if you approved. Click **Merge pull request**, then **Confirm merge**, then **Delete branch**. | Bottom of the **Conversation** tab |
+| 8. Move the ticket to Done | Open the ticket and move it to **Done**. The pull request link is already in a comment. | Jira |
 
 ## Roadmap
 

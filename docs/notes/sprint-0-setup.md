@@ -201,6 +201,17 @@ axe-core Playwright package, the MCP tutorial, Node, nvm and the MCP Inspector.
 **Why:** `AGENTS.md` has a rule never to name a library without a link, and
 it broke that rule itself.
 
+### GRAVITY-37 · Fail a pull request that carries agent attribution
+
+**What:** a new check on every pull request, called `attribution`. It reads
+every commit message and the pull request description, and fails on an
+agent's `Co-Authored-By` line, "Generated with" an agent, a claude.ai link, a
+`Claude-Session` line or the 🤖 emoji. It runs again when the description is
+edited.
+
+**Why:** only Claude Code has a setting that turns attribution off. Other
+tools add it by default, and once merged it is public on GitHub.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on
@@ -222,5 +233,8 @@ it broke that rule itself.
 - **Every pull request needs a notes entry, even a tiny one.** There is no
   way to skip the `notes` check. One gets added only if the team finds it
   needs one.
+- **A person can still be a co-author.** The attribution check only fails a
+  `Co-Authored-By` line that names an agent, so a teammate can be credited for
+  pair work. The catch is a list of agent names to keep up to date.
 
 The full list, with sources, is in `docs/decisions.md`.

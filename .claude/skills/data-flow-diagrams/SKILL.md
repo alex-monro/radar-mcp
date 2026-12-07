@@ -43,6 +43,12 @@ picture change side by side, and `main` never holds one without the other.
   (`git commit --amend` if it is the last commit). If it was already
   pushed, make a follow-up commit and say so.
 
+Every pull request also runs the same script as the `diagrams` check
+(`.github/workflows/pr.yml`). A pull request whose diagrams don't match the
+code fails there, even if this skill was skipped. The check covers the whole
+pull request, not each commit, so the same-commit rule is still this skill's
+job.
+
 ## How to draw
 
 Every page uses the same rules, so `scripts/check-architecture.mjs` can check

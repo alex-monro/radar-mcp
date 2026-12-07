@@ -366,6 +366,15 @@ and the diagrams go in the same commit as the code.
 **Why:** the docs said where code goes, but nothing showed how data moves
 from the agent's request to the reply. A new teammate needs a picture.
 
+### GRAVITY-65 · Fail a pull request whose diagrams don't match the code
+
+**What:** a fifth pull request check, `diagrams`, runs
+`scripts/check-architecture.mjs`. It fails if a diagram in
+`docs/architecture/` no longer matches `src/`: a missing or wrongly drawn
+file, an import with no arrow, or a broken link.
+
+**Why:** the `data-flow-diagrams` skill only works if someone runs it.
+Nothing stopped diagrams going out of date when it was skipped.
 ### GRAVITY-67 · Agents test their checks harder
 
 **What:** tickets that change `scripts/` or `.github/workflows/` now go
@@ -418,6 +427,9 @@ outside review caught.
 - **Diagrams in Mermaid, not mind maps.** Data moves between parts in more
   than one direction, and a mind map can only draw a tree. Each diagram stays
   under about 12 boxes, because one big map was too hard to read.
+- **The diagrams check looks at the diagrams, not at which files changed.**
+  Failing every pull request that changes `src/` without changing
+  `docs/architecture/` would also fail small fixes that change no diagram.
 - **Scripts and workflows count as code.** They go through
   `/plan-build-review`, because they decide what reaches `main`.
 

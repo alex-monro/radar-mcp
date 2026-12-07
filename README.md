@@ -73,21 +73,27 @@ Radar MCP Server running on stdio
 }
 ```
 
-If you see that, you're set up. If `npx` asks to install the Inspector, say
-yes.
+If you see that, you're set up.
+
+> [!TIP]
+> If `npx` asks to install the Inspector, say yes. It's the testing tool these
+> two commands use.
 
 ## 4. Read these, in this order
 
-1. **`docs/notes/overview.md`**: the project in plain English.
-2. **The sprint files in `docs/notes/`**: what we've done so far, and why.
-3. **`AGENTS.md`**: the rules every person and every agent follows. Your agent
-   reads it on its own. You should read it too.
-4. **`docs/design.md`**: what we're building, who it's for, and why.
-5. **`docs/structure.md`**: where code goes. Read it before you add a file.
-6. **[`docs/architecture/`](docs/architecture/README.md)**: diagrams of how
-   data moves through the code, and what each file does. Start with its
-   `README.md`.
-7. **`docs/decisions.md`**: every decision and the reason for it.
+| Order | File | What you learn |
+| --- | --- | --- |
+| 1 | [`docs/notes/overview.md`](docs/notes/overview.md) | The project in plain English |
+| 2 | [The sprint files in `docs/notes/`](docs/notes/) | What we've done so far, and why |
+| 3 | [`AGENTS.md`](AGENTS.md) | The rules every person and every agent follows |
+| 4 | [`docs/design.md`](docs/design.md) | What we're building, who it's for, and why |
+| 5 | [`docs/structure.md`](docs/structure.md) | Where code goes. Read it before you add a file. |
+| 6 | [`docs/architecture/`](docs/architecture/README.md) | Diagrams of how data moves through the code, and what each file does. Start with its `README.md`. |
+| 7 | [`docs/decisions.md`](docs/decisions.md) | Every decision and the reason for it |
+
+> [!NOTE]
+> Your agent reads `AGENTS.md` on its own, at the start of every session. Read
+> it yourself too, so you know the rules it's following.
 
 ## 5. The skills
 
@@ -124,8 +130,9 @@ What happens:
 
 It never pushes. That's your job (step 6).
 
-Skills load when a Claude Code session starts. After you pull a new or changed
-skill, start a new session.
+> [!NOTE]
+> Skills load when a Claude Code session starts. After you pull a new or
+> changed skill, start a new session.
 
 ## 6. Do a ticket
 
@@ -183,8 +190,10 @@ with". The repo turns these off for Claude Code. Crediting a teammate with
 
 ### 5. Push and open a pull request
 
-**You do this, not Claude.** Claude is told never to push, so if it says no,
-that's expected.
+**You do this, not Claude.**
+
+> [!NOTE]
+> Claude is told never to push. If it says no when you ask, that's expected.
 
 **Push your branch** (use your own branch name):
 
@@ -258,7 +267,7 @@ The reviewer approves it, merges it and moves your ticket to Done.
 | Step | What to do | Where |
 | --- | --- | --- |
 | 1. Read the description | Read "Why this change" and "What changed" so you know what to expect. | **Conversation** tab |
-| 2. Check the checks | All four should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
+| 2. Check the checks | All checks should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
 | 3. Check the box | Changes `src/`, `scripts/`, `.github/workflows/` or `package.json`? **Code** should be ticked. Otherwise **Not code**. If it's wrong, ask. | "Type of change" |
 | 4. Read what was checked | If "What was checked" is empty on a **Code** change, ask before you approve. Ask about anything risky in "Not checked". | The description |
 | 5. Look at the changes | Read each file. To ask about a line, hover over it, click the blue **+** and write your question. | **Files changed** tab |

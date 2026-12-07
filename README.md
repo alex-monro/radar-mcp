@@ -1,94 +1,70 @@
 # Radar MCP (Start Here!)
 
 Radar MCP gives an AI coding agent, like Claude Code, a tool that checks a web
-page for accessibility problems. These are problems that stop some people from
-using a page. For example, a screen reader can't describe an image, or a
-button can't be reached with a keyboard.
+page for accessibility problems: things that stop some people from using it,
+like an image a screen reader can't describe. It opens the page in a real
+browser, runs [axe-core](https://github.com/dequelabs/axe-core) on it, and
+sends back a short list in plain English: what's broken, who it affects, and
+what to fix first.
 
-The tool opens the page in a real browser and runs
-[axe-core](https://github.com/dequelabs/axe-core) on it. axe-core is the
-standard library for finding these problems. Then the tool sends back a short
-list in plain English: what is broken, who it affects, and what to fix first.
+It's an [MCP](https://modelcontextprotocol.io) server, which means an AI agent
+can use it as a tool. It runs on your own computer and uploads nothing. It's
+an assistant for building accessible sites, **not** a compliance guarantee or
+an accessibility audit.
 
-It is an MCP server. [MCP, the Model Context Protocol](https://modelcontextprotocol.io),
-is the standard way to give an AI agent tools it can use. The server runs on
-your own computer. Nothing is uploaded anywhere.
+Nothing is built yet. Version one is a single tool called `scan_page`.
 
-Nothing is built yet. The repo is set up and the plan is written. Version one
-is a single tool called `scan_page`.
-
-This README is for everyone on the team, new or not. Go through it from top to
-bottom, in order.
+Go through this README from top to bottom, in order.
 
 ## 1. Get access
 
 Ask **Alex**, the **maintainer**, to add you to:
 
-- **The GitHub repo.** You need this to push branches and open pull requests.
-  Changes only reach `main` through a pull request.
+- **The GitHub repo.** Changes only reach `main` through a pull request.
 - **The GRAVITY space in Jira.** Every piece of work is a ticket there.
 - **The team Discord.** Ask questions there any time you're stuck.
 
 ## 2. Install the tools
 
 - **[Node.js](https://nodejs.org) 24.** Check your version with `node -v`.
-  - Older versions cause a quiet problem: npm installs a broken copy of a
-    testing tool and doesn't tell you.
-  - The lowest version that works is 22.12 for the server, and 22.23.4 for the
-    checks. GitHub uses 24, so use 24.
+  Older versions quietly install a broken testing tool.
 - **[git](https://git-scm.com).**
 - **[Claude Code](https://code.claude.com/docs).** The team builds with it,
   and the repo's instructions are written for it.
-  - If you use a different agent, like Codex, turn off its "attribution"
-    lines yourself. These are lines that credit the AI in your commits. See
-    step 6. The repo only turns them off for Claude Code.
+  - Using a different agent, like Codex? Turn off its lines that credit the AI
+    in your commits. The repo only turns them off for Claude Code.
 
 ## 3. Set up the repo
-
-Run these four commands:
 
 ```sh
 git clone https://github.com/alex-monro/radar-mcp.git
 cd radar-mcp
 npm ci
 npm run build
+npx playwright install chromium
 ```
 
-The build should finish with no errors and create `build/index.js`.
+The last command installs a test browser that you need for working on this
+project.
 
-**Use `npm ci`, not `npm install`.** `npm ci` installs the exact versions
-listed in `package-lock.json`, so everyone has the same code. `npm install`
-can change that file without you noticing.
-
-If you ran `npm install` by mistake, undo it like this:
+**Use `npm ci`, not `npm install`.** `npm ci` installs the exact versions in
+`package-lock.json`, so everyone has the same code. If you ran `npm install`
+by mistake, undo it:
 
 ```sh
 git checkout package-lock.json
 npm ci
 ```
 
-The first command puts the file back. The second one reinstalls everything
-the right way.
-
-**Install the test browser.** Scans use Chrome or Edge if you have one. But
-to work on this project, you also need Playwright's own browser:
-
-```sh
-npx playwright install chromium
-```
-
-**Check the server works.** MCP has a newer version and an older version, and
-real apps still use both. Check that the server answers both:
+**Check the server works:**
 
 ```sh
 npm run inspect:modern
 npm run inspect:legacy
 ```
 
-Each one starts the server with the
-[MCP Inspector](https://github.com/modelcontextprotocol/inspector), the
-official testing tool. It asks the server for its list of tools. No tools are
-built yet, so each one should print:
+These check the server answers both the newer and the older version of MCP.
+No tools are built yet, so each one should print:
 
 ```text
 Radar MCP Server running on stdio
@@ -97,8 +73,8 @@ Radar MCP Server running on stdio
 }
 ```
 
-If you see that, you're set up. An error means something is wrong. If `npx`
-asks to install the Inspector, say yes.
+If you see that, you're set up. If `npx` asks to install the Inspector, say
+yes.
 
 ## 4. Read these, in this order
 
@@ -108,57 +84,58 @@ asks to install the Inspector, say yes.
    reads it on its own. You should read it too.
 4. **`docs/design.md`**: what we're building, who it's for, and why.
 5. **`docs/structure.md`**: where code goes. Read it before you add a file.
-6. **`docs/decisions.md`**: every decision and the reason for it. This stops
-   us from arguing about the same thing twice.
+6. **`docs/decisions.md`**: every decision and the reason for it.
 
 ## 5. The skills
 
-A skill is a set of written steps that an agent follows. Skills live in
-`.claude/skills/`.
+A skill is a set of written steps that Claude follows. They live in
+`.claude/skills/`. You don't need to remember when to use them. Claude runs
+most of them when they're needed, and the table says when to ask.
 
-| Skill | When to use it |
-| --- | --- |
-| `plan-build-review` | Every ticket that changes `src/` or adds a package. You start it yourself. See below. |
-| `prior-art-check` | Before you write anything big by hand. It looks for the standard way first. |
-| `verify-change` | Before you say a change is done, and before every commit. |
-| `project-notes` | After `verify-change`, before you push. |
+| Skill | What it does | When it runs |
+| --- | --- | --- |
+| `plan-build-review` | Plans, builds and reviews a code change | **Only when you type it.** Every ticket that changes `src/` or adds a package. See below. |
+| `verify-change` | Builds the server and runs the checks | Inside `plan-build-review`. Otherwise, ask Claude. |
+| `project-notes` | Adds your branch's entry to `docs/notes/` | Inside `plan-build-review`. Otherwise, ask Claude. |
+| `prior-art-check` | Looks for the standard way to do something before writing it by hand | When Claude is about to build something big |
 
 ### Building with the `plan-build-review` skill
 
-⛔️ **Most of the risk in this project is in `src/`.** Two things can go
-badly wrong there:
+⛔️ **Most of the risk in this project is in `src/`.** A scan could fail but
+say the page passed, or someone could break the shared code that Radar and
+Orbit will also use. This skill catches both.
 
-- A scan fails, but the tool says the page passed.
-- Someone breaks the shared code that Radar and Orbit will also use.
+**It never starts on its own.** Type `/plan-build-review GRAVITY-##`. If you
+just ask Claude to "build GRAVITY-##", it skips the plan, your approval and
+the review.
 
-This skill catches both before a pull request. That's why every ticket that
-changes `src/` or adds a package must go through it.
+What happens:
 
-**It never starts on its own.** You type `/plan-build-review GRAVITY-##`. If
-you just ask Claude to "build GRAVITY-##", it skips the plan, your approval
-and the review.
+1. It asks you a few questions, then writes a plan. **It builds nothing until
+   you approve the plan.**
+2. It builds it, checks it, and a second agent tries to break it.
+3. It tells you what was checked and what wasn't, and gives you a pull request
+   description ready to paste.
 
-Skills load when a Claude Code session starts. After you pull a new or
-changed skill, start a new session. Type `/` to see it in the menu.
+It never pushes. That's your job (step 6).
 
-**What it does:**
+Skills load when a Claude Code session starts. After you pull a new or changed
+skill, start a new session.
 
-1. Asks you a few questions so it builds the right thing. Answer them.
-2. Reads the code and docs before it plans.
-3. Writes a plan. Every requirement gets a check that proves it works.
-4. Waits for you. It builds nothing until you approve the plan or ask for
-   changes.
-5. Builds it and runs `verify-change`.
-6. A second agent tries to break it. Anything it finds gets fixed. This
-   happens two times at most.
-7. Tells you what was checked and what wasn't. Read the "not checked" part.
-   It also gives you a pull request description, ready to paste.
-8. Suggests ways to improve the skill. You decide whether to use them.
+## 6. Do a ticket
 
-It never pushes. You commit (or ask it to), then you push and open the pull
-request.
+### Who does what
 
-## 6. Do your first ticket
+| Step | Who |
+| --- | --- |
+| 1. Pick a ticket | You |
+| 2. Make a branch | You, or ask Claude |
+| 3. Build it, check it, write the note | Claude, when you ask. You approve each step. |
+| 4. Commit | Claude, when you ask |
+| 5. Push and open a pull request | **You** |
+| 6. Write the pull request description | Claude writes it. **You check it.** |
+| 7. Move the ticket to In Review | You |
+| 8. Get it reviewed | A teammate |
 
 ### 1. Pick a ticket
 
@@ -167,8 +144,7 @@ to **In Progress**. Only have one ticket in progress at a time.
 
 ### 2. Make a branch
 
-Start from an up-to-date `main`, then make your branch. Its name starts with
-the ticket key. Replace `##` with your ticket number:
+Replace `##` with your ticket number:
 
 ```sh
 git checkout main
@@ -176,131 +152,114 @@ git pull
 git checkout -b GRAVITY-##-example-title-message
 ```
 
-The key links the branch, its commits and its pull request back to the
+The ticket key in the name links the branch and its pull request back to the
 ticket.
 
-### 3. Build it
+### 3. Build it, check it, write the note
 
-- **Changes `src/` or adds a package?** Run `/plan-build-review GRAVITY-##`
-  in Claude Code. See
+- **Changes `src/` or adds a package?** Type `/plan-build-review GRAVITY-##`.
+  It does all three. See
   [Building with the `plan-build-review` skill](#building-with-the-plan-build-review-skill).
-- **Docs, Jira or settings only?** You don't need the skill.
+- **Docs, Jira or settings only?** Ask Claude to make the change, then ask it
+  to run `project-notes`. If you forget the note, the `notes` check fails your
+  pull request.
 
-### 4. Check it
+### 4. Commit
 
-If the ticket went through `/plan-build-review`, this already ran. Otherwise,
-ask Claude to run the `verify-change` skill. It builds the server, checks both
-MCP versions, and makes sure a scan that couldn't run never shows as a pass.
+Ask Claude to commit, or do it yourself. The message starts with the ticket
+key, like `GRAVITY-## example title message`.
 
-### 5. Write the note
+No line that credits the AI, like `Co-Authored-By: Claude` or "Generated
+with". The repo turns these off for Claude Code. Crediting a teammate with
+`Co-Authored-By` is fine.
 
-If the ticket went through `/plan-build-review`, this already ran. Otherwise,
-ask Claude to run the `project-notes` skill. It adds a short entry about your
-branch to `docs/notes/`. If you forget, the `notes` check fails your pull
-request.
+### 5. Push and open a pull request
 
-### 6. Commit
+**You do this, not Claude.** Claude is told never to push, so if it says no,
+that's expected.
 
-Put the ticket key first in the message, for example
-`GRAVITY-## example title message`.
-
-Don't credit the AI in commits or pull requests:
-
-- No `Co-Authored-By` line for an AI agent.
-- No "Generated with" line.
-
-Crediting a teammate with `Co-Authored-By` is fine. The repo's Claude Code
-settings already turn the AI lines off for you.
-
-### 7. Push and open a pull request
-
-**You do this, not the agent.** The rules tell agents never to push, so if
-Claude Code says no, that's expected.
-
-**a. Push your branch.** This sends it to GitHub. Use your own branch name:
+**Push your branch** (use your own branch name):
 
 ```sh
 git push -u origin GRAVITY-##-example-title-message
 ```
 
-**b. Open the pull request.** A pull request asks to merge your branch into
-`main`.
+**Open the pull request:**
 
 1. Open the [repo on GitHub](https://github.com/alex-monro/radar-mcp).
-2. Click the **Compare & pull request** button at the top. If you don't see
-   it, click **Pull requests**, then **New pull request**, and pick your
-   branch.
-3. **Title:** the same as your commit message, like
-   `GRAVITY-## example title message`.
-4. **Description:** the box already has a form in it, with headings like "Why
-   this change". Fill it in using the table in step c.
+2. Click **Compare & pull request**. If you don't see it, click
+   **Pull requests**, then **New pull request**, and pick your branch.
+3. **Title:** the same as your commit message.
+4. **Description:** see step 6.
 5. Click **Create pull request**.
 
-**c. What to write in the description.** If the ticket went through
-`/plan-build-review`, paste the description it gave you. If not, fill in each
-part of the template:
+### 6. Write the pull request description
 
-| Part | What to write |
+**Get it written:**
+
+- **Went through `/plan-build-review`?** Paste the description it gave you.
+- **Otherwise,** ask Claude: "Write the pull request description using the
+  template." Paste what it gives you.
+- You can also write it yourself, using the template's headings.
+
+**Then check it.** ⚠️ You're responsible for what it says.
+
+| Part | Check that... |
 | --- | --- |
-| First line | The template starts with `GRAVITY-##`. Replace `##` with your ticket number, for example `GRAVITY-16`. |
-| Why this change | One or two sentences. The ticket tells you why. |
-| Type of change | ⚠️ **Important:** tick one box only. See below. |
-| What changed | A short list, in plain words |
-| What was checked | What you ran or looked at, and what happened. For a docs change, "read it through, every link opens" is fine. |
-| Not checked | Anything you couldn't test. Only write "Nothing" if that's true. |
+| First line | It's your ticket key, like `GRAVITY-16`, not `GRAVITY-##` |
+| Why this change | It matches the ticket |
+| Type of change | ⚠️ **Important:** exactly one box is ticked, and it's the right one (see below) |
+| What changed | Nothing is missing, and nothing is listed that didn't happen |
+| What was checked | It's true. Those things were really run or looked at. |
+| Not checked | It's honest. "Nothing" only if that's really true. |
 
-**Ticking the "Type of change" box**
+**Which box to tick:**
 
 | If your change... | Tick |
 | --- | --- |
 | Changes anything in `src/`, or adds a package | **Code** |
 | Only changes docs, Jira or settings | **Not code** |
 
-**How to tick it:** in the description box, put an `x` between the brackets:
-change `- [ ]` to `- [x]`. Don't add spaces. After you create the pull
-request, you can also just click the box.
+To tick a box, put an `x` between the brackets: `- [ ]` becomes `- [x]`, with
+no spaces. After you create the pull request, you can also just click it.
 
-**d. Wait for the checks.** GitHub runs three checks on every pull request:
+**Then wait for the checks.** GitHub runs three:
 
 | Check | It fails if... |
 | --- | --- |
-| `build-and-start` | The server doesn't build, or doesn't start and list its tools |
-| `notes` | You didn't add anything to `docs/notes/` |
+| `build-and-start` | The server doesn't build, or doesn't start |
+| `notes` | Nothing was added to `docs/notes/` |
 | `attribution` | A commit or the description credits an AI agent |
 
-When a check fails, it tells you what to fix. Fix it and push again.
+A failed check tells you what to fix. Fix it and push again.
 
-### 8. Move the ticket to In Review
+### 7. Move the ticket to In Review
 
 Add the pull request link to the ticket as a comment. A ticket can't be Done
-without a pull request link.
+without one.
 
-### 9. Get it reviewed
+### 8. Get it reviewed
 
-#### ✍️ If you wrote the pull request
+**If you opened the pull request:** ask for a review in Discord, then wait.
+The reviewer approves it, merges it and moves your ticket to Done.
 
-1. Ask for a review in Discord.
-2. Wait. The reviewer approves, merges and moves your ticket to Done.
-
-#### 🔍 If you're the reviewer
-
-Do these steps in order.
+**If you're the reviewer,** do these in order:
 
 | Step | What to do | Where |
 | --- | --- | --- |
 | 1. Read the description | Read "Why this change" and "What changed" so you know what to expect. | **Conversation** tab |
-| 2. Check the checks | All three checks should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
-| 3. Check the box | Changes `src/` or `package.json`? **Code** should be ticked. Only docs, Jira or settings? **Not code** should be ticked. If it's wrong, ask. | "Type of change" in the description |
-| 4. Read what was checked | "What was checked" should say what the author ran and what happened. If it's empty on a **Code** change, ask before you approve. Read "Not checked" and ask about anything risky. | The description |
+| 2. Check the checks | All three should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
+| 3. Check the box | Changes `src/` or `package.json`? **Code** should be ticked. Otherwise **Not code**. If it's wrong, ask. | "Type of change" |
+| 4. Read what was checked | If "What was checked" is empty on a **Code** change, ask before you approve. Ask about anything risky in "Not checked". | The description |
 | 5. Look at the changes | Read each file. To ask about a line, hover over it, click the blue **+** and write your question. | **Files changed** tab |
-| 6. Approve or ask for changes | Click **Review changes**. Pick **Approve** (ready), **Request changes** (say what to fix) or **Comment** (questions only). Click **Submit review**. | Top right of the **Files changed** tab |
-| 7. Merge it | Only if you approved. Click **Merge pull request**, then **Confirm merge**, then **Delete branch**. | Bottom of the **Conversation** tab |
-| 8. Move the ticket to Done | Open the ticket and move it to **Done**. The pull request link is already in a comment. | Jira |
+| 6. Approve or ask for changes | Click **Review changes**. Pick **Approve**, **Request changes** (say what to fix) or **Comment** (questions only). Click **Submit review**. | Top right of **Files changed** |
+| 7. Merge it | Only if you approved. Click **Merge pull request**, **Confirm merge**, then **Delete branch**. | Bottom of the **Conversation** tab |
+| 8. Move the ticket to Done | Open the ticket and move it to **Done**. | Jira |
 
 ## Roadmap
 
-We're building these in order. Each piece is useful on its own, even before
-the next one is done. Full details are in `docs/design.md`.
+We're building these in order. Each one is useful on its own. Full details
+are in `docs/design.md`.
 
 | Order | Piece | Release | What it does |
 | --- | --- | --- | --- |
@@ -311,7 +270,7 @@ the next one is done. Full details are in `docs/design.md`.
 | 5 | Extra rules in `scan_page` | After V1 | Simple code checks that axe-core doesn't do, like `autofocus`, links that open a new tab, and input border contrast. |
 | 6 | Display conditions check | After V1 | Loads the page at 200% text, phone width, both orientations, high-contrast mode and reduced motion. Reports what breaks, with screenshots. |
 
-Later, after those:
+**Future ideas (not planned yet):**
 
 - Show the results in the Radar app on your own computer, opened from a link.
 - A fix button on each problem, and a list of problems a person needs to

@@ -257,7 +257,10 @@ The README roadmap also gets the two new tools from GRAVITY-58, so it
 matches the design doc. A follow-up pull request adds a short guide to the
 README on which "Type of change" box to tick and how to tick it, and says
 when `verify-change` and `project-notes` already ran and when to ask for
-them.
+them. The README was then tightened: section 6 opens with a "who does what"
+table showing Claude does most of the work and the person pushes and checks,
+it has eight steps instead of nine, and the description step is now "get it
+written, then check it".
 
 **Why:** anyone adding a file reads this first, and it was hard to read.
 

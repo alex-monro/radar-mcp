@@ -290,6 +290,19 @@ tables, and the map says which folders are still empty.
 **Why:** every person and every agent reads this file first, so it has to be
 the easiest doc to follow.
 
+### GRAVITY-62 · The skills in plain language
+
+**What:** three of the four skills in `.claude/skills/` are rewritten at about
+an 8th-grade reading level: `plan-build-review`, `verify-change` and
+`prior-art-check`. Long sentences became short ones, lists or tables. The
+steps, commands, links and rules are unchanged. `project-notes` was already
+plain, so only its file lists became tables. The scope rule in
+`plan-build-review` now names all five pieces after version one. A skill is a
+set of written steps that Claude follows.
+
+**Why:** the skills still used old wording that no longer matched
+`AGENTS.md`, such as "protocol eras" and "at module load".
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

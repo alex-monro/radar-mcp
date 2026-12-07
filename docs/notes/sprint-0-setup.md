@@ -303,6 +303,16 @@ set of written steps that Claude follows.
 **Why:** the skills still used old wording that no longer matched
 `AGENTS.md`, such as "protocol eras" and "at module load".
 
+### GRAVITY-54 · verify-change uses the inspect scripts
+
+**What:** step 2 of the `verify-change` skill now runs `npm run inspect:modern`
+and `npm run inspect:legacy` instead of the long Inspector command. It also
+says that `"tools": []` is the right answer until `scan_page` exists.
+
+**Why:** `AGENTS.md` setup already used the two scripts, so the skill and setup
+said different things. Without the note, an agent could report the empty tool
+list as a failure.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

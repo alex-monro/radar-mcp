@@ -52,8 +52,10 @@ to turn the results into text. `scan/` and `findings/` never import each other.
 
 Every piece of work is a Jira ticket in the GRAVITY space, built on its own
 branch named after the ticket, and merged into `main` through a pull request.
-GitHub checks that every pull request builds and starts, and that it adds an
-entry to the notes in this folder.
+GitHub checks that every pull request builds and starts, that it adds an
+entry to the notes in this folder, and that it carries no agent attribution.
+Every pull request starts from a template that says what changed, what was
+checked and what was not, so the reviewer can see it.
 
 A ticket that changes code first goes through the `plan-build-review` skill. A
 skill is a written procedure an agent follows. This one has the agent ask

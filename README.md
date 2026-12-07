@@ -188,13 +188,16 @@ ticket.
 
 ### 4. Check it
 
-Run the `verify-change` skill. It builds the server, checks both MCP
-versions, and makes sure a scan that couldn't run never shows as a pass.
+If the ticket went through `/plan-build-review`, this already ran. Otherwise,
+ask Claude to run the `verify-change` skill. It builds the server, checks both
+MCP versions, and makes sure a scan that couldn't run never shows as a pass.
 
 ### 5. Write the note
 
-Run the `project-notes` skill. It adds a short entry about your branch to
-`docs/notes/`.
+If the ticket went through `/plan-build-review`, this already ran. Otherwise,
+ask Claude to run the `project-notes` skill. It adds a short entry about your
+branch to `docs/notes/`. If you forget, the `notes` check fails your pull
+request.
 
 ### 6. Commit
 

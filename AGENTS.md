@@ -58,7 +58,9 @@ display conditions check. Do not start them without agreement.
 
 ## Rules
 
-- **Never `console.log` in this server.** The server talks to the agent in
+- **Never `console.log`, `console.info`, `console.debug` or `console.dir` in
+  this server.** All four print to stdout
+  ([Node console](https://nodejs.org/api/console.html)). The server talks to the agent in
   JSON-RPC messages over stdout. Anything else written there breaks the
   messages and the server dies. Use `console.error`, which goes to stderr and
   is safe. The `src-rules` check enforces this (`scripts/check-src.sh`).

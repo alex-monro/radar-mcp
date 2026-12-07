@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fails if src/ breaks two rules from AGENTS.md. Run by .github/workflows/pr.yml.
-#   1. No console.log anywhere in src/. The server talks to the agent over
-#      stdout, so anything printed there breaks it.
+#   1. No console.log, console.info, console.debug or console.dir anywhere in
+#      src/. All four print to stdout (https://nodejs.org/api/console.html),
+#      and the server talks to the agent over stdout, so they break it.
 #   2. src/findings/ imports only its own files: every import path starts
 #      with ./ . That rules out packages, node: built-ins, ../scan/ and
 #      ../tools/ in one go.
@@ -15,10 +16,10 @@ fi
 
 found=0
 
-# 1. console.log, skipping lines that are only a comment. A line starting
-#    with /* or * is skipped only if it has no */ in it, so code after a
-#    closed block comment is still checked.
-hits=$(grep -rnE 'console\.log' src | awk '{
+# 1. Console calls that print to stdout, skipping lines that are only a
+#    comment. A line starting with /* or * is skipped only if it has no */ in
+#    it, so code after a closed block comment is still checked.
+hits=$(grep -rnE 'console\.(log|info|debug|dir)' src | awk '{
   code = $0
   sub(/^[^:]+:[0-9]+:/, "", code)
   if (code ~ /^[[:space:]]*\/\//) next
@@ -26,9 +27,9 @@ hits=$(grep -rnE 'console\.log' src | awk '{
   print
 }')
 if [ -n "$hits" ]; then
-  echo "console.log found in src/:"
+  echo "console.log, console.info, console.debug or console.dir found in src/:"
   printf '%s\n' "$hits" | sed 's/^/  /'
-  echo "AGENTS.md: never console.log in this server. Use console.error."
+  echo "AGENTS.md: these print to stdout and break the server. Use console.error."
   echo
   found=1
 fi
@@ -70,4 +71,4 @@ if [ "$found" -eq 1 ]; then
   exit 1
 fi
 
-echo "src/ follows the console.log and findings/ import rules."
+echo "src/ follows the stdout and findings/ import rules."

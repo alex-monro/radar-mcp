@@ -347,10 +347,10 @@ steps by hand. The team wanted it kept basic.
 ### GRAVITY-53 · A check for the two src/ rules
 
 **What:** a fourth pull request check, `src-rules`, runs
-`scripts/check-src.sh`. It fails if anything in `src/` uses `console.log`, or
-if a file in `src/findings/` imports anything whose path doesn't start with
-`./`. That one rule blocks packages, Node's built-in modules, and `scan/` or
-`tools/`.
+`scripts/check-src.sh`. It fails if anything in `src/` uses `console.log`,
+`console.info`, `console.debug` or `console.dir`, which all print to stdout.
+It also fails if a file in `src/findings/` imports anything whose path doesn't
+start with `./`, which blocks packages, Node's built-ins, `scan/` and `tools/`.
 
 **Why:** both rules break the product when forgotten, and until now only
 `AGENTS.md` said so. Nothing checked them.

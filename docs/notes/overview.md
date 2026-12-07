@@ -54,7 +54,7 @@ Every piece of work is a Jira ticket in the GRAVITY space, built on its own
 branch named after the ticket, and merged into `main` through a pull request.
 GitHub checks that every pull request builds and starts, that it adds an
 entry to the notes in this folder, that it carries no agent attribution, and
-that `src/` has no `console.log` and `src/findings/` imports nothing from
+that `src/` prints nothing to stdout and `src/findings/` imports nothing from
 outside itself.
 Every pull request starts from a template that says what changed, what was
 checked and what was not, so the reviewer can see it.

@@ -233,7 +233,7 @@ no spaces. After you create the pull request, you can also just click it.
 | `build-and-start` | The server doesn't build, or doesn't start |
 | `notes` | Nothing was added to `docs/notes/` |
 | `attribution` | A commit or the description credits an AI agent |
-| `src-rules` | `src/` uses `console.log`, or `src/findings/` imports something outside itself |
+| `src-rules` | `src/` uses `console.log`, `console.info`, `console.debug` or `console.dir`, or `src/findings/` imports something outside itself |
 
 A failed check tells you what to fix. Fix it and push again.
 

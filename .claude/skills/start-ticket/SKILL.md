@@ -35,7 +35,8 @@ What to change, and in which files.
 ```
 
 End with one line saying whether it needs `/plan-build-review`. It does if it
-changes `src/` or adds a package. Docs, Jira and settings work doesn't.
+changes `src/`, `scripts/` or `.github/workflows/`, or adds a package. Docs,
+Jira and settings work doesn't.
 
 The title says what the ticket does, in plain words, such as "Add a notes
 check to pull requests". No numbers in titles.

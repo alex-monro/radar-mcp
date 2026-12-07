@@ -8,6 +8,9 @@ description: Use before saying any change to this MCP server is done, and before
 Work the steps in order. Do not skip a step because the change looked small.
 Report the result of each one. If a step fails, stop and say which.
 
+Read this file again every time, and any other skill you follow alongside it,
+such as `project-notes`. Skills change. Don't work from memory.
+
 ## 1. Build
 
 ```sh
@@ -69,6 +72,22 @@ worse than no tool.
 
 Check the longest result is still well under 10,000 tokens. That is about
 40,000 characters.
+
+## 7. A check or script you wrote
+
+Skip this step if the change adds no check or script.
+
+Every check or script needs these three cases tested before it's done.
+
+| Case | Must |
+| --- | --- |
+| Something it should catch | Fail |
+| Something that's fine | Pass |
+| It can't run, for example it's started from the wrong folder or a file it needs is missing | Fail, never pass |
+
+Test the purpose of the rule, not only the ticket's examples. Ask what else
+breaks the same way. For a pull request check, also see it fail once on GitHub
+before merging, then pass.
 
 ## Then
 

@@ -125,8 +125,9 @@ guess at scope will build the wrong thing and be sure it's right.
 - **No story points.** Count tickets.
 - **One ticket in progress per person.**
 - **Every code ticket runs through `/plan-build-review`.** That is any ticket
-  that changes `src/` or adds a dependency. Docs, Jira and config work don't
-  need it.
+  that changes `src/`, `scripts/` or `.github/workflows/`, or adds a
+  dependency. Scripts and workflows decide what reaches `main`, so they get
+  the same review. Docs, Jira and settings work don't need it.
 - **The person who opens the pull request moves the ticket to In Review, with
   the link in a comment.** Nothing reaches Done without a pull request link.
 - **Whoever approves a pull request merges it and moves the ticket to Done.**
@@ -179,7 +180,8 @@ nothing points back.
 ## Before you say a change is done
 
 Run these skills from `.claude/skills/`, in this order. On a code ticket,
-`/plan-build-review` runs them for you.
+`/plan-build-review` runs them for you. Open each skill fresh every time.
+Skills change, so never follow one from memory.
 
 | Skill | What it does | When |
 | --- | --- | --- |

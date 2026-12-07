@@ -375,6 +375,16 @@ file, an import with no arrow, or a broken link.
 
 **Why:** the `data-flow-diagrams` skill only works if someone runs it.
 Nothing stopped diagrams going out of date when it was skipped.
+### GRAVITY-67 · Agents test their checks harder
+
+**What:** tickets that change `scripts/` or `.github/workflows/` now go
+through `/plan-build-review`, like `src/`, so a second agent tries to break
+them. `verify-change` gained a step: every check or script is tested with a
+case it must fail, one it must pass, and one where it can't run, which must
+fail. It also says to re-read skills, not work from memory.
+
+**Why:** the agents writing GRAVITY-53's check missed two holes that only an
+outside review caught.
 
 ## Decisions
 
@@ -420,5 +430,7 @@ Nothing stopped diagrams going out of date when it was skipped.
 - **The diagrams check looks at the diagrams, not at which files changed.**
   Failing every pull request that changes `src/` without changing
   `docs/architecture/` would also fail small fixes that change no diagram.
+- **Scripts and workflows count as code.** They go through
+  `/plan-build-review`, because they decide what reaches `main`.
 
 The full list, with sources, is in `docs/decisions.md`.

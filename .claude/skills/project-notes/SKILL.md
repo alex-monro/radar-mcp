@@ -50,8 +50,10 @@ from Jira if the Jira tools are available. Otherwise ask.
   branch name. If this branch already has an entry, update it. Never edit
   another branch's entry once it is merged.
 - **Decisions** gets a line when this branch made a choice someone might later
-  ask "why did we do that?" about. Explain it plainly. The full record stays in
-  `docs/decisions.md`.
+  ask "why did we do that?" about. Explain it plainly. Also add each decision
+  as a row at the top of the table in `docs/decisions.md`, with today's date,
+  the decision and the reason, following the note at the top of that file.
+  That file is the full record.
 
 ## Steps
 
@@ -61,15 +63,16 @@ from Jira if the Jira tools are available. Otherwise ask.
    for the reason.
 2. Write or update this branch's entry in the current sprint file. Create the
    file if it is the sprint's first entry.
-3. Add any decisions.
+3. Add any decisions, to the sprint file and to `docs/decisions.md`.
 4. Reread `overview.md` against the code, `docs/structure.md` and
    `docs/design.md`. Update it if this branch changed the big picture.
 5. Show the diff. Commit only when asked, and never push.
 
 ## Writing rules
 
-- Plain English and short sentences. A reader who knows JavaScript but not MCP
-  should be able to follow it.
+- Write at about an 8th-grade reading level: plain English, short sentences,
+  everyday words. A reader who knows JavaScript but not MCP should be able to
+  follow it.
 - Explain every term in one plain sentence the first time it appears in a file.
   No analogies.
 - Say what and why. Leave out file-by-file detail.

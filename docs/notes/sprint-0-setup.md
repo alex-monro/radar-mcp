@@ -261,6 +261,20 @@ them.
 
 **Why:** anyone adding a file reads this first, and it was hard to read.
 
+### GRAVITY-60 · decisions.md in plain language
+
+**What:** `docs/decisions.md` is rewritten at about an 8th-grade reading
+level, with a short "Adding a decision" note at the top. Every decision,
+reason, number and link is unchanged. One decision from today was added:
+whoever approves a pull request merges it. The `project-notes` skill's
+writing rules now also ask for about an 8th-grade reading level, and it now
+adds each decision to `docs/decisions.md` as well as the sprint notes.
+
+**Why:** the reasons are what stop settled questions being reopened, so they
+need to be easy to read. Nothing told anyone how to write new entries, and
+no skill added them, so decisions only reached the file when someone
+remembered.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

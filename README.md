@@ -241,7 +241,7 @@ part of the template:
 | --- | --- |
 | First line | The ticket key, like `GRAVITY-##` |
 | Why this change | One or two sentences. The ticket tells you why. |
-| Type of change | Tick one box |
+| Type of change | Tick one box only: **Code** or **Not code** |
 | What changed | A short list, in plain words |
 | What was checked | What you ran or looked at, and what happened. For a docs change, "read it through, every link opens" is fine. |
 | Not checked | Anything you couldn't test. Only write "Nothing" if that's true. |
@@ -268,7 +268,7 @@ Discord, and review other people's in return.
 
 When you review a pull request that changes `src/`:
 
-- Check that the `/plan-build-review` box is ticked.
+- Check that the **Code** box is ticked, not **Not code**.
 - Read the "Not checked" part.
 - If "What was checked" is empty, ask about it before you approve.
 

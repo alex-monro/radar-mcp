@@ -1,6 +1,6 @@
 ---
 name: verify-change
-description: Use before saying any change to this MCP server is done, and before every commit. Builds, checks the server still answers both protocol eras, and runs the failure cases that must never read as a pass.
+description: Use before saying any change to this MCP server is done, and before every commit. Builds, checks the server still answers both versions of the protocol, and runs the failure cases that must never read as a pass.
 ---
 
 # Verify a change
@@ -22,10 +22,15 @@ A type error is a failure. Do not work around it by loosening a type.
 npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list
 ```
 
-Then the same command with `--protocol-era legacy`. Both must list the tools.
+Then run the same command with `--protocol-era legacy`. This checks both
+versions of the protocol, the current one and the older one. Both must list
+the tools.
 
-An empty list when a tool should be registered is a failure. So is any output
-on stdout that is not JSON-RPC, which usually means a stray `console.log`.
+These are failures:
+
+- an empty list when a tool should be registered
+- anything on stdout that isn't a JSON-RPC message. This usually means a
+  stray `console.log`.
 
 ## 3. The scan works on a page that is fine
 
@@ -55,13 +60,13 @@ return "no problems found".
 | Redirect to a login screen | Scan a page that redirects elsewhere |
 | No browser can start | Scan with Chrome and Edge unavailable and no Playwright Chromium installed |
 
-This step is the one most often skipped, and it is the one that makes the tool
-trustworthy. A tool that says "no problems" when it never looked is worse than
-no tool.
+This step is the one most often skipped. It is also the one that makes the
+tool worth trusting. A tool that says "no problems" when it never looked is
+worse than no tool.
 
 ## 6. Output length
 
-Check the longest result is still well under 10,000 tokens. Roughly, that is
+Check the longest result is still well under 10,000 tokens. That is about
 40,000 characters.
 
 ## Then

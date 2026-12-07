@@ -7,12 +7,10 @@ description: Use before saying a change is done, after verify-change and before 
 
 `docs/notes/` is how someone new learns this project. It holds two kinds of file.
 
-```text
-docs/notes/
-  overview.md          what the project is, right now
-  sprint-0-setup.md    what happened in Sprint 0, and why
-  sprint-1-....md      one file per sprint
-```
+| File | What it holds | How it changes |
+| --- | --- | --- |
+| `overview.md` | What the project is, right now | Rewritten, never added to |
+| `sprint-0-setup.md`, `sprint-1-....md` | One file per sprint: what happened, and why | One entry added per branch |
 
 ## overview.md
 
@@ -46,14 +44,10 @@ from Jira if the Jira tools are available. Otherwise ask.
   does not download a browser, so a fresh install would fail its first scan.
 ```
 
-- **What happened** has one entry per branch, headed by the ticket key from the
-  branch name. If this branch already has an entry, update it. Never edit
-  another branch's entry once it is merged.
-- **Decisions** gets a line when this branch made a choice someone might later
-  ask "why did we do that?" about. Explain it plainly. Also add each decision
-  as a row at the top of the table in `docs/decisions.md`, with today's date,
-  the decision and the reason, following the note at the top of that file.
-  That file is the full record.
+| Section | What goes in it | Rules |
+| --- | --- | --- |
+| **What happened** | One entry per branch, headed by the ticket key from the branch name | If this branch already has an entry, update it. Never edit another branch's entry once it is merged. |
+| **Decisions** | A line for each choice this branch made that someone might later ask "why did we do that?" about | Explain it plainly. Also add it as a row at the top of the table in `docs/decisions.md`, with today's date, the decision and the reason, following the note at the top of that file. That file is the full record. |
 
 ## Steps
 

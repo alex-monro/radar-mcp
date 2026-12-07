@@ -303,6 +303,26 @@ set of written steps that Claude follows.
 **Why:** the skills still used old wording that no longer matched
 `AGENTS.md`, such as "protocol eras" and "at module load".
 
+### GRAVITY-45 · Drop AGENTS.local.md
+
+**What:** `AGENTS.local.md` is gone from `.gitignore` and `AGENTS.md`. Personal
+notes are optional and stay on your machine. Claude Code reads
+`CLAUDE.local.md` in the repo, which git ignores. Codex reads
+`~/.codex/AGENTS.md`, which applies to every repo.
+
+**Why:** no tool the team uses reads `AGENTS.local.md`, so notes written there
+were silently ignored.
+
+### GRAVITY-54 · verify-change uses the inspect scripts
+
+**What:** step 2 of the `verify-change` skill now runs `npm run inspect:modern`
+and `npm run inspect:legacy` instead of the long Inspector command. It also
+says that `"tools": []` is the right answer until `scan_page` exists.
+
+**Why:** `AGENTS.md` setup already used the two scripts, so the skill and setup
+said different things. Without the note, an agent could report the empty tool
+list as a failure.
+
 ### GRAVITY-63 · prior-art-check fits this project
 
 **What:** the `prior-art-check` skill is rewritten around one idea: assume you
@@ -339,6 +359,9 @@ it short, honest about what is known, and useful for learning.
 - **A person can still be a co-author.** The attribution check only fails a
   `Co-Authored-By` line that names an agent, so a teammate can be credited for
   pair work. The catch is a list of agent names to keep up to date.
+- **Personal notes are optional, and the file depends on the tool.**
+  `CLAUDE.local.md` for Claude Code, `~/.codex/AGENTS.md` for Codex, which
+  covers every repo. Neither reaches GitHub.
 - **prior-art-check reports claims, not a comparison table.** Every claim is
   marked checked, from the project, or not checked, with a source. Comparing
   several packages side by side was dropped to keep the skill short.

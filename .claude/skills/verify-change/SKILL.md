@@ -19,12 +19,13 @@ A type error is a failure. Do not work around it by loosening a type.
 ## 2. The server still starts and lists its tools
 
 ```sh
-npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list
+npm run inspect:modern
+npm run inspect:legacy
 ```
 
-Then run the same command with `--protocol-era legacy`. This checks both
-versions of the protocol, the current one and the older one. Both must list
-the tools.
+These check both versions of the protocol, the current one and the older one.
+Both must list the tools. Until `scan_page` is registered, both print
+`"tools": []`. That is correct, not a failure.
 
 These are failures:
 

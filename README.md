@@ -244,7 +244,7 @@ part of the template:
 | --- | --- |
 | First line | The template starts with `GRAVITY-##`. Replace `##` with your ticket number, for example `GRAVITY-16`. |
 | Why this change | One or two sentences. The ticket tells you why. |
-| Type of change | Tick one box only. See below. |
+| Type of change | ⚠️ **Important:** tick one box only. See below. |
 | What changed | A short list, in plain words |
 | What was checked | What you ran or looked at, and what happened. For a docs change, "read it through, every link opens" is fine. |
 | Not checked | Anything you couldn't test. Only write "Nothing" if that's true. |

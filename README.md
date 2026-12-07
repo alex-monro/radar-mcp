@@ -102,6 +102,7 @@ most of them when they're needed, and the table says when to ask.
 | `project-notes` | Adds your branch's entry to `docs/notes/` | Inside `plan-build-review`. Otherwise, ask Claude. |
 | `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that your change touched, and checks them against the code | Inside `plan-build-review`, before every commit that changes `src/`. Otherwise, ask Claude. |
 | `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand |
+| `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket |
 
 ### Building with the `plan-build-review` skill
 
@@ -144,7 +145,9 @@ skill, start a new session.
 ### 1. Pick a ticket
 
 Pick one from the current sprint in Jira. Assign it to yourself and move it
-to **In Progress**. Only have one ticket in progress at a time.
+to **In Progress**. Only have one ticket in progress at a time. Or ask Claude
+to "start GRAVITY-##" and the `start-ticket` skill does this and step 2 for
+you.
 
 ### 2. Make a branch
 

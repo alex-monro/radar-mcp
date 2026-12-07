@@ -136,6 +136,15 @@ the pull request changes nothing in `docs/notes/`, and says to run the
 agent. A person working without the agent, or an agent that skips the step,
 could merge with no note and nobody would notice.
 
+### GRAVITY-39 · Say who pushes and opens pull requests
+
+**What:** `AGENTS.md` now says agents commit when asked and then stop. The
+person who ran the agent pushes the branch, opens the pull request, and moves
+the ticket to In Review with the link.
+
+**Why:** the old rule said "Never push" but every ticket needs a pull request,
+and nothing said who pushes.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

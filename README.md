@@ -242,7 +242,7 @@ part of the template:
 
 | Part | What to write |
 | --- | --- |
-| First line | The ticket key, like `GRAVITY-##` |
+| First line | The template starts with `GRAVITY-##`. Replace `##` with your ticket number, for example `GRAVITY-16`. |
 | Why this change | One or two sentences. The ticket tells you why. |
 | Type of change | Tick one box only. See below. |
 | What changed | A short list, in plain words |

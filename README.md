@@ -294,6 +294,8 @@ the next one is done. Full details are in `docs/design.md`.
 | 2 | The skill | After V1 | Tells the agent to run `scan_page` by itself after it changes a page. The agent finds the file each problem comes from, fixes it, and scans again. |
 | 3 | Keyboard journey test | After V1 | The agent tries to finish a task using only the keyboard. It reports where it gets stuck and writes a Playwright test that fails until the problem is fixed. Pop-up dialogs first, then date pickers. |
 | 4 | AI checks | After V1 | The agent checks image descriptions, link text, headings and labels, and suggests better wording. Nothing changes until a person says yes. These suggestions are always kept separate from axe-core's results. |
+| 5 | Extra rules in `scan_page` | After V1 | Simple code checks that axe-core doesn't do, like `autofocus`, links that open a new tab, and input border contrast. |
+| 6 | Display conditions check | After V1 | Loads the page at 200% text, phone width, both orientations, high-contrast mode and reduced motion. Reports what breaks, with screenshots. |
 
 Later, after those:
 

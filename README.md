@@ -188,13 +188,16 @@ ticket.
 
 ### 4. Check it
 
-Run the `verify-change` skill. It builds the server, checks both MCP
-versions, and makes sure a scan that couldn't run never shows as a pass.
+If the ticket went through `/plan-build-review`, this already ran. Otherwise,
+ask Claude to run the `verify-change` skill. It builds the server, checks both
+MCP versions, and makes sure a scan that couldn't run never shows as a pass.
 
 ### 5. Write the note
 
-Run the `project-notes` skill. It adds a short entry about your branch to
-`docs/notes/`.
+If the ticket went through `/plan-build-review`, this already ran. Otherwise,
+ask Claude to run the `project-notes` skill. It adds a short entry about your
+branch to `docs/notes/`. If you forget, the `notes` check fails your pull
+request.
 
 ### 6. Commit
 
@@ -239,12 +242,23 @@ part of the template:
 
 | Part | What to write |
 | --- | --- |
-| First line | The ticket key, like `GRAVITY-##` |
+| First line | The template starts with `GRAVITY-##`. Replace `##` with your ticket number, for example `GRAVITY-16`. |
 | Why this change | One or two sentences. The ticket tells you why. |
-| Type of change | Tick one box only: **Code** or **Not code** |
+| Type of change | ⚠️ **Important:** tick one box only. See below. |
 | What changed | A short list, in plain words |
 | What was checked | What you ran or looked at, and what happened. For a docs change, "read it through, every link opens" is fine. |
 | Not checked | Anything you couldn't test. Only write "Nothing" if that's true. |
+
+**Ticking the "Type of change" box**
+
+| If your change... | Tick |
+| --- | --- |
+| Changes anything in `src/`, or adds a package | **Code** |
+| Only changes docs, Jira or settings | **Not code** |
+
+**How to tick it:** in the description box, put an `x` between the brackets:
+change `- [ ]` to `- [x]`. Don't add spaces. After you create the pull
+request, you can also just click the box.
 
 **d. Wait for the checks.** GitHub runs three checks on every pull request:
 

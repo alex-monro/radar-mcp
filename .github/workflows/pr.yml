@@ -29,3 +29,9 @@ jobs:
             echo "No entry in docs/notes/. Run the project-notes skill and push again."
             exit 1
           fi
+
+  src-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/check-src.sh

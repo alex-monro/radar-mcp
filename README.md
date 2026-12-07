@@ -226,13 +226,14 @@ git push -u origin GRAVITY-##-example-title-message
 To tick a box, put an `x` between the brackets: `- [ ]` becomes `- [x]`, with
 no spaces. After you create the pull request, you can also just click it.
 
-**Then wait for the checks.** GitHub runs three:
+**Then wait for the checks.** GitHub runs four:
 
 | Check | It fails if... |
 | --- | --- |
 | `build-and-start` | The server doesn't build, or doesn't start |
 | `notes` | Nothing was added to `docs/notes/` |
 | `attribution` | A commit or the description credits an AI agent |
+| `src-rules` | `src/` uses `console.log`, `console.info`, `console.debug` or `console.dir`, or `src/findings/` imports something outside itself |
 
 A failed check tells you what to fix. Fix it and push again.
 
@@ -251,7 +252,7 @@ The reviewer approves it, merges it and moves your ticket to Done.
 | Step | What to do | Where |
 | --- | --- | --- |
 | 1. Read the description | Read "Why this change" and "What changed" so you know what to expect. | **Conversation** tab |
-| 2. Check the checks | All three should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
+| 2. Check the checks | All four should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
 | 3. Check the box | Changes `src/` or `package.json`? **Code** should be ticked. Otherwise **Not code**. If it's wrong, ask. | "Type of change" |
 | 4. Read what was checked | If "What was checked" is empty on a **Code** change, ask before you approve. Ask about anything risky in "Not checked". | The description |
 | 5. Look at the changes | Read each file. To ask about a line, hover over it, click the blue **+** and write your question. | **Files changed** tab |

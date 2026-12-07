@@ -58,10 +58,12 @@ display conditions check. Do not start them without agreement.
 
 ## Rules
 
-- **Never `console.log` in this server.** The server talks to the agent in
+- **Never `console.log`, `console.info`, `console.debug` or `console.dir` in
+  this server.** All four print to stdout
+  ([Node console](https://nodejs.org/api/console.html)). The server talks to the agent in
   JSON-RPC messages over stdout. Anything else written there breaks the
   messages and the server dies. Use `console.error`, which goes to stderr and
-  is safe.
+  is safe. The `src-rules` check enforces this (`scripts/check-src.sh`).
 - **A scan that could not run is never a pass.** Each of these returns
   "couldn't check" with a next step, never "no problems found":
   - a stopped dev server
@@ -155,7 +157,8 @@ nothing points back.
 
 - **`src/findings/` imports nothing.** No MCP SDK, no Playwright, no axe-core,
   no Node built-ins, nothing from `scan/` or `tools/`. Radar and Orbit will
-  share this code, so it can't know what is using it.
+  share this code, so it can't know what is using it. The `src-rules` check
+  enforces this: every import path in `findings/` must start with `./`.
 - **A tool file is thin.** It checks its input and shapes the reply. The real
   work goes in `scan/` or `findings/`. Register it from `tools/index.ts` and
   nowhere else.

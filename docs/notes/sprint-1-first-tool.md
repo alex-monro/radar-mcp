@@ -29,6 +29,16 @@ boxes end in `/`, and every `src/` file has a box in `files.md`.
 **Why:** the rules still described the old, looser check, so an agent
 following them could draw a page the check rejects.
 
+### GRAVITY-70 · The README's reading list is a table
+
+**What:** the "Read these, in this order" list in `README.md` is now a table
+with the order, a link to each file, and what you learn from it. Four short
+asides became GitHub alerts: three notes and one tip. An alert is a quoted
+box that GitHub shows with a coloured label.
+
+**Why:** a table and alerts are quicker to scan than a long list and loose
+paragraphs, so the README is easier for someone new to follow.
+
 ## Decisions
 
 - **Size limits in a plan are "Ask first".** A limit that blocks a fix the

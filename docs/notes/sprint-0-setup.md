@@ -144,6 +144,15 @@ the ticket to In Review with the link.
 
 **Why:** the old rule said "Never push" but every ticket needs a pull request,
 and nothing said who pushes.
+### GRAVITY-38 · Mark planned files in AGENTS.md
+
+**What:** the "Where code goes" section of `AGENTS.md` now marks every file
+that is not built yet as "(planned)". That covers `server.ts`, `version.ts`,
+`tools/index.ts`, `scan/browser.ts` and the entry guard in `index.ts`. The
+rule about importing `index.ts` now says it starts the server on import today.
+
+**Why:** an agent reading `AGENTS.md` would trust a safety check that does
+not exist yet.
 
 ## Decisions
 

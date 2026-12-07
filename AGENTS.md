@@ -99,14 +99,16 @@ has to guess at scope will build the wrong thing confidently.
 Full tree and reasoning in `docs/structure.md`. Read it before adding a file.
 
 ```text
-src/index.ts      bin. shebang, entry guard, transport. nothing else
-src/server.ts     createServer(). builds and returns a registered server
-src/version.ts    read from package.json
-src/tools/        one file per tool, registered only from tools/index.ts
+src/index.ts      bin. shebang, entry guard (planned), transport. nothing else
+src/server.ts     createServer(). builds and returns a registered server (planned)
+src/version.ts    read from package.json (planned)
+src/tools/        one file per tool, registered only from tools/index.ts (planned)
 src/scan/         Playwright and axe-core live here and nowhere else
 src/findings/     the shared core. plain data in, text out
 scripts/          dev only, never shipped
 ```
+
+Files marked (planned) do not exist yet. `docs/structure.md` has the full plan.
 
 Imports run one way: `index.ts` to `server.ts` to `tools/` to `scan/` to
 `findings/`, and `tools/` may reach `findings/` directly. Nothing points back.
@@ -120,15 +122,16 @@ Imports run one way: `index.ts` to `server.ts` to `tools/` to `scan/` to
 - **Never launch a browser at module load.** Not in a tool file, not in
   `server.ts`, not anywhere in the import graph. The client waits on the
   initialize handshake and a slow import looks like a server that never
-  starts. `scan/browser.ts` launches lazily on first use.
+  starts. `scan/browser.ts` (planned) launches lazily on first use.
 - **Relative imports end in `.js`.** `./server.js`, not `./server`. The file
   is `.ts` and the import is `.js`. Omitting it typechecks and then fails at
   runtime after publish.
 - **No non-TypeScript file inside `src/`.** `tsc` does not copy them, so they
   vanish from `build/` and ship broken. Test pages are served from inline
   strings, not kept as files.
-- **`index.ts` must stay importable without starting anything.** The
-  `isEntryPoint()` guard is why. Do not move startup above it.
+- **`index.ts` must become importable without starting anything.** Today it
+  starts the server on import. The planned `isEntryPoint()` guard fixes that;
+  until it exists, do not import `index.ts` from tests or other files.
 
 ## Before you say a change is done
 

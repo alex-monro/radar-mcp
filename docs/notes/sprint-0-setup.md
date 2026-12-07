@@ -303,6 +303,17 @@ set of written steps that Claude follows.
 **Why:** the skills still used old wording that no longer matched
 `AGENTS.md`, such as "protocol eras" and "at module load".
 
+### GRAVITY-63 · prior-art-check fits this project
+
+**What:** the `prior-art-check` skill now warns about this project's real
+risks: waiting written by hand around Playwright, managing a browser by hand,
+reshaping axe-core results, checking tool input without Zod (the library that
+checks input), and redoing what the MCP SDK does. Each links to its docs. Step
+1 got a new example. The other steps are unchanged.
+
+**Why:** the old signs were written for a React app, so they would never come
+up in this server.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

@@ -1,6 +1,6 @@
 ---
 name: prior-art-check
-description: Use before writing any feature by hand that isn't small — data fetching, caching, complex state, forms, tables, dates, auth, routing — or whenever a component is about to pass roughly five useState calls or fifty lines of custom logic. Also use when I ask what the modern or standard way to do something is.
+description: Use before writing anything by hand in this MCP server that isn't small. That includes waiting, timeouts or retries around Playwright, starting or managing a browser, filtering or reshaping axe-core results, checking tool input without Zod, and anything the MCP SDK may already handle, such as registering tools, errors or protocol versions. Also use when a piece of custom logic is about to pass roughly fifty lines, or when I ask what the modern or standard way to do something is.
 ---
 
 # Prior art check
@@ -21,8 +21,8 @@ in place of research.
 ## Steps
 
 **1. Say the problem in one sentence, with no solution in it.**
-Write "Keep a list of search results in sync with a query the user is typing",
-not "add React Query". Naming a solution in the problem ends the search too
+Write "Wait until a page has finished loading before scanning it", not "add a
+retry loop". Naming a solution in the problem ends the search too
 early.
 
 **2. Get the limits from the real project, not from a guess.**
@@ -97,19 +97,29 @@ Then stop and wait for a decision. Don't start building.
 
 ## Signs to watch for
 
-- More than about five `useState` calls in one component, or several true/false
-  values that are really one status. Use `useReducer` or a state machine.
-- `useEffect` plus fetch plus loading plus error plus caching. That is server
-  state, and it's a data-fetching library's job, not hand-written code's.
-- Form state and validation written by hand. Use a form library and a schema
-  validator.
-- Date maths written by hand. Use a date library, or `Intl` if the need is
-  small.
-- Your own code to store and refresh login tokens. Use the identity provider's
-  own SDK.
-- A table you can sort, filter and page through. Use a table library.
-- Polling, retries or backoff written by hand. A package you already have
-  usually does this.
+This project is a Node MCP server that drives a browser. These are the places
+where hand-written code most often repeats something a package already does.
+
+- **Waiting, timeouts or retries around Playwright,** such as a sleep, a loop
+  that checks for an element, or your own timer. Playwright waits for an
+  element to be ready before it acts on it, and fails with a timeout if it
+  never is. See
+  [Auto-waiting](https://playwright.dev/docs/actionability).
+- **Starting, finding or closing a browser by hand,** such as looking for the
+  Chrome program on disk or starting it yourself. Playwright can launch
+  installed Chrome or Edge as well as its own browsers. See
+  [Browsers](https://playwright.dev/docs/browsers).
+- **Filtering or reshaping axe-core results by hand,** such as dropping rules
+  after the scan or checking only part of the page by cutting up the results.
+  [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright)
+  can choose which rules run and which part of the page to check before the
+  scan starts.
+- **Checking tool input by hand,** such as `typeof` checks or your own URL
+  parsing. Tool input is checked with a [Zod](https://zod.dev) schema.
+- **Anything the MCP SDK may already do,** such as registering tools, shaping
+  errors or handling protocol versions. Read the
+  [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
+  docs before writing your own.
 
 ## Rule
 

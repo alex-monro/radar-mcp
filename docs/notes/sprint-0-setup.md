@@ -355,6 +355,17 @@ start with `./`, which blocks packages, Node's built-ins, `scan/` and `tools/`.
 **Why:** both rules break the product when forgotten, and until now only
 `AGENTS.md` said so. Nothing checked them.
 
+### GRAVITY-64 · Diagrams of how data moves through the code
+
+**What:** a new `data-flow-diagrams` skill draws the code as Mermaid diagrams
+in `docs/architecture/`. Mermaid writes a diagram as plain text, and GitHub
+draws it. A script, `scripts/check-architecture.mjs`, checks the diagrams
+against `src/`. The skill runs before every commit that changes `src/`,
+and the diagrams go in the same commit as the code.
+
+**Why:** the docs said where code goes, but nothing showed how data moves
+from the agent's request to the reply. A new teammate needs a picture.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on
@@ -393,5 +404,8 @@ start with `./`, which blocks packages, Node's built-ins, `scan/` and `tools/`.
 - **The src-rules check skips `console.log` inside a comment.** A comment
   can't print anything, so failing on it would only add noise. Code after a
   closed `/* */` comment on the same line is still checked.
+- **Diagrams in Mermaid, not mind maps.** Data moves between parts in more
+  than one direction, and a mind map can only draw a tree. Each diagram stays
+  under about 12 boxes, because one big map was too hard to read.
 
 The full list, with sources, is in `docs/decisions.md`.

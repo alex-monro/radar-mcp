@@ -84,7 +84,10 @@ yes.
    reads it on its own. You should read it too.
 4. **`docs/design.md`**: what we're building, who it's for, and why.
 5. **`docs/structure.md`**: where code goes. Read it before you add a file.
-6. **`docs/decisions.md`**: every decision and the reason for it.
+6. **[`docs/architecture/`](docs/architecture/README.md)**: diagrams of how
+   data moves through the code, and what each file does. Start with its
+   `README.md`.
+7. **`docs/decisions.md`**: every decision and the reason for it.
 
 ## 5. The skills
 
@@ -97,6 +100,7 @@ most of them when they're needed, and the table says when to ask.
 | `plan-build-review` | Plans, builds and reviews a code change | **Only when you type it.** Every ticket that changes `src/` or adds a package. See below. |
 | `verify-change` | Builds the server and runs the checks | Inside `plan-build-review`. Otherwise, ask Claude. |
 | `project-notes` | Adds your branch's entry to `docs/notes/` | Inside `plan-build-review`. Otherwise, ask Claude. |
+| `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that your change touched, and checks them against the code | Inside `plan-build-review`, before every commit that changes `src/`. Otherwise, ask Claude. |
 | `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand |
 | `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket |
 

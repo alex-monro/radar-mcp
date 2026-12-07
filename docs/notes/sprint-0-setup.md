@@ -303,6 +303,16 @@ set of written steps that Claude follows.
 **Why:** the skills still used old wording that no longer matched
 `AGENTS.md`, such as "protocol eras" and "at module load".
 
+### GRAVITY-45 · Drop AGENTS.local.md
+
+**What:** `AGENTS.local.md` is gone from `.gitignore` and `AGENTS.md`. Personal
+notes are optional and stay on your machine. Claude Code reads
+`CLAUDE.local.md` in the repo, which git ignores. Codex reads
+`~/.codex/AGENTS.md`, which applies to every repo.
+
+**Why:** no tool the team uses reads `AGENTS.local.md`, so notes written there
+were silently ignored.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on
@@ -329,5 +339,8 @@ set of written steps that Claude follows.
 - **A person can still be a co-author.** The attribution check only fails a
   `Co-Authored-By` line that names an agent, so a teammate can be credited for
   pair work. The catch is a list of agent names to keep up to date.
+- **Personal notes are optional, and the file depends on the tool.**
+  `CLAUDE.local.md` for Claude Code, `~/.codex/AGENTS.md` for Codex, which
+  covers every repo. Neither reaches GitHub.
 
 The full list, with sources, is in `docs/decisions.md`.

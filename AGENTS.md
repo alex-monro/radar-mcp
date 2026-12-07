@@ -1,6 +1,7 @@
-<!-- Shared onboarding for every developer and their AI agent. Personal notes go
-in AGENTS.local.md / CLAUDE.local.md, which are git-ignored. Keep this file
-under 200 lines: only things that cause damage when forgotten. -->
+<!-- Shared onboarding for every developer and their AI agent. Personal notes are
+optional: CLAUDE.local.md (git-ignored) for Claude Code, ~/.codex/AGENTS.md
+(applies to every repo) for Codex. Keep this file under 200 lines: only things
+that cause damage when forgotten. -->
 
 # Radar MCP
 

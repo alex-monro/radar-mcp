@@ -144,6 +144,23 @@ installing on an older Node.
 
 **Why:** on Node 20, npm does not fail. It quietly installs an old Inspector
 that cannot run the protocol checks. This happened during GRAVITY-34.
+### GRAVITY-39 · Say who pushes and opens pull requests
+
+**What:** `AGENTS.md` now says agents commit when asked and then stop. The
+person who ran the agent pushes the branch, opens the pull request, and moves
+the ticket to In Review with the link.
+
+**Why:** the old rule said "Never push" but every ticket needs a pull request,
+and nothing said who pushes.
+### GRAVITY-38 · Mark planned files in AGENTS.md
+
+**What:** the "Where code goes" section of `AGENTS.md` now marks every file
+that is not built yet as "(planned)". That covers `server.ts`, `version.ts`,
+`tools/index.ts`, `scan/browser.ts` and the entry guard in `index.ts`. The
+rule about importing `index.ts` now says it starts the server on import today.
+
+**Why:** an agent reading `AGENTS.md` would trust a safety check that does
+not exist yet.
 
 ## Decisions
 

@@ -45,7 +45,8 @@ empty:
 - `src/findings/` turns results into plain English. It imports nothing, so the
   Radar site and the Orbit extension can reuse it later.
 
-Imports only go one way, from `tools/` to `scan/` to `findings/`.
+Imports only go one way. `tools/` uses `scan/` to run the scan and `findings/`
+to turn the results into text. `scan/` and `findings/` never import each other.
 
 ## How the team works
 

@@ -19,12 +19,18 @@ Its label names the data. The two-headed arrow means data goes both ways.
 
 ```mermaid
 flowchart TD
-  agent["AI agent"]
-  src_index_ts["src/index.ts"]
-  stderr["stderr"]
+  agent["AI agent"]:::outside
+  src_index_ts["src/index.ts"]:::code
+  stderr["stderr"]:::outside
 
   agent <-->|JSON-RPC messages| src_index_ts
   src_index_ts -->|error text| stderr
+
+  classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
+  classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
+  classDef package fill:#EDE9FE,stroke:#6D28D9,color:#2E1065
+  classDef planned fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-dasharray:5 5
+  linkStyle default stroke:#6E7781,stroke-width:2px
 ```
 
 Files in this diagram: [src/index.ts](../../src/index.ts)
@@ -41,7 +47,7 @@ selector is the CSS address of one element on a page.
 
 ```mermaid
 flowchart TD
-  agent["AI agent"]
+  agent["AI agent"]:::outside
   src_tools["src/tools/<br/>(planned)"]:::planned
   src_scan["src/scan/<br/>(planned)"]:::planned
   src_findings["src/findings/<br/>(planned)"]:::planned
@@ -52,7 +58,11 @@ flowchart TD
   src_scan -.->|axe-core results| src_findings
   src_findings -.->|plain text| reply
 
-  classDef planned stroke-dasharray: 5 5
+  classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
+  classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
+  classDef package fill:#EDE9FE,stroke:#6D28D9,color:#2E1065
+  classDef planned fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-dasharray:5 5
+  linkStyle default stroke:#6E7781,stroke-width:2px
 ```
 
 Files in this diagram: [src/tools/](../../src/tools),

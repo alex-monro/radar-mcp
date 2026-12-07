@@ -15,16 +15,38 @@ is a way to write a diagram as plain text. GitHub draws it as a picture.
 
 - **A box** is one part: a file, a folder, a package, or something outside the
   server. A package is code from npm that the project installs.
-- **A solid box** is code that exists today.
-- **A dashed box labelled "planned"** is in the plan in
-  [`docs/structure.md`](../structure.md), but nobody has built it yet.
+- **The colour of a box** says what kind of part it is. The shape and the
+  label say it too, so the colour is never the only clue:
+  - **Blue, solid:** our code that exists today.
+  - **Grey, dashed, labelled "(planned)":** in the plan in
+    [`docs/structure.md`](../structure.md), but nobody has built it yet.
+  - **Purple, labelled "package":** a package the code imports.
+  - **Yellow:** something outside the server, like the agent.
+  - **Red, thick border, starting "Couldn't check":** a way a tool can fail.
+    It only appears on the tool flow pages.
 - **An arrow** points the way data moves. Its label says what data. In
-  [`files.md`](files.md) an arrow means "imports" instead.
+  [`files.md`](files.md) an arrow means "imports" instead. A two-headed arrow
+  means data goes both ways.
 - **A solid arrow** happens today. **A dashed arrow** is planned.
-- **A box with a thick border starting "Couldn't check"** is a way a tool
-  can fail. It only appears on the tool flow pages.
 - **Under each diagram** is a list of links to the files in it. Links inside a
   diagram don't work on every viewer, so they're listed there instead.
+
+**Key:** one box of each kind.
+
+```mermaid
+flowchart LR
+  key_code["Our code, built"]:::code
+  key_planned["Our code<br/>(planned)"]:::planned
+  key_package["A package"]:::package
+  key_outside["Outside the server"]:::outside
+  key_fail["Couldn't check:<br/>a way a tool fails"]:::fail
+
+  classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
+  classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
+  classDef package fill:#EDE9FE,stroke:#6D28D9,color:#2E1065
+  classDef planned fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-dasharray:5 5
+  classDef fail fill:#FEE2E2,stroke:#B91C1C,color:#4A0D0D,stroke-width:3px
+```
 
 ## The big picture
 
@@ -41,9 +63,9 @@ messages.
 
 ```mermaid
 flowchart TD
-  agent["AI agent"]
+  agent["AI agent"]:::outside
   subgraph server["Inside the server"]
-    src_index_ts["src/index.ts"]
+    src_index_ts["src/index.ts"]:::code
     src_server_ts["src/server.ts<br/>(planned)"]:::planned
     src_tools["src/tools/<br/>(planned)"]:::planned
     src_scan["src/scan/<br/>(planned)"]:::planned
@@ -58,7 +80,12 @@ flowchart TD
   src_tools -.->|results| src_findings
   src_scan -.->|opens page| browser
 
-  classDef planned stroke-dasharray: 5 5
+  classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
+  classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
+  classDef package fill:#EDE9FE,stroke:#6D28D9,color:#2E1065
+  classDef planned fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-dasharray:5 5
+  linkStyle default stroke:#6E7781,stroke-width:2px
+  style server fill:#F8FAFC,stroke:#334155,color:#0F172A
 ```
 
 Files in this diagram: [src/index.ts](../../src/index.ts),

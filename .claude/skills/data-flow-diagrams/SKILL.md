@@ -51,7 +51,8 @@ them.
 1. **Flowcharts, top to bottom.** Always `flowchart TD`. Other diagram types
    write boxes differently, and the check can't read them. A left-to-right
    diagram squashes everything into one wide row, and GitHub shrinks the
-   text to fit.
+   text to fit. The one exception is the key in `README.md`, which is
+   `flowchart LR` with no arrows, so its boxes stack in a column.
 2. **Two lines before every diagram.** First, what it shows. Then how to
    read it.
 
@@ -90,7 +91,6 @@ them.
 
    ```text
    src_server_ts["src/server.ts<br/>(planned)"]:::planned
-   classDef planned stroke-dasharray: 5 5
    ```
 
    Never draw a file that neither exists nor appears in `docs/structure.md`.
@@ -113,11 +113,38 @@ them.
 
     ```text
     fail_no_server["Couldn't check. Nothing answered at this address."]:::fail
-    classDef fail stroke-width:3px
     ```
 
     Don't rely on colour alone to tell a failure apart. Its label starts with
     "Couldn't check".
+12. **Colour every box by its kind.** Give every box one class, and end every
+    diagram with this block, unchanged, so every page uses the same colours:
+
+    ```text
+      classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
+      classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
+      classDef package fill:#EDE9FE,stroke:#6D28D9,color:#2E1065
+      classDef planned fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-dasharray:5 5
+      classDef fail fill:#FEE2E2,stroke:#B91C1C,color:#4A0D0D,stroke-width:3px
+      linkStyle default stroke:#6E7781,stroke-width:2px
+    ```
+
+    | Class | For | Colour |
+    | --- | --- | --- |
+    | `code` | our code that exists | blue, solid |
+    | `planned` | our code not built yet. Wins over every other class. | grey, dashed |
+    | `package` | a package the code imports. Label ends "package". | purple |
+    | `outside` | anything outside the server: the agent, a browser, stderr | yellow |
+    | `fail` | a way a tool can fail | red, thick border |
+
+    A diagram with a `subgraph server` also gets
+    `style server fill:#F8FAFC,stroke:#334155,color:#0F172A`.
+
+    Never change these colours on one page only. Every text colour has at
+    least 12:1 contrast with its box, and the arrow colour at least 4:1 on
+    GitHub's light and dark backgrounds. Colour is never the only clue: the
+    shape and label must say the same thing. This is an accessibility
+    project, so its own pages have to pass.
 
 ## How to write
 
@@ -134,8 +161,9 @@ them.
 **`README.md`**
 
 - What this folder is, in two sentences.
-- How to read the diagrams: solid and dashed boxes, the two kinds of arrow,
-  failure boxes, and the link lists.
+- How to read the diagrams: what each colour and shape means, the two kinds
+  of arrow, failure boxes, and the link lists. Then the key: one box of each
+  class, in a `flowchart LR` with no arrows.
 - The big picture: the agent, the server's folders in `src/`, the browser and
   the page, with the data that moves between them.
 - A table of the other pages, and a list of the tool flows (or "No tools yet").

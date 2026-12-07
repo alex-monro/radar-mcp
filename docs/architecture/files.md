@@ -17,9 +17,9 @@ boxes and arrows are planned.
 
 ```mermaid
 flowchart TD
-  src_index_ts["src/index.ts"]
-  modelcontextprotocol_server["@modelcontextprotocol/server<br/>package"]
-  modelcontextprotocol_server_stdio["@modelcontextprotocol/server/stdio<br/>package"]
+  src_index_ts["src/index.ts"]:::code
+  modelcontextprotocol_server["@modelcontextprotocol/server<br/>package"]:::package
+  modelcontextprotocol_server_stdio["@modelcontextprotocol/server/stdio<br/>package"]:::package
   src_server_ts["src/server.ts<br/>(planned)"]:::planned
   src_version_ts["src/version.ts<br/>(planned)"]:::planned
   src_tools_index_ts["src/tools/index.ts<br/>(planned)"]:::planned
@@ -30,7 +30,11 @@ flowchart TD
   src_server_ts -.-> src_version_ts
   src_server_ts -.-> src_tools_index_ts
 
-  classDef planned stroke-dasharray: 5 5
+  classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
+  classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
+  classDef package fill:#EDE9FE,stroke:#6D28D9,color:#2E1065
+  classDef planned fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-dasharray:5 5
+  linkStyle default stroke:#6E7781,stroke-width:2px
 ```
 
 Files in this diagram: [src/index.ts](../../src/index.ts). Packages:
@@ -51,15 +55,19 @@ flowchart TD
   src_tools["src/tools/<br/>(planned)"]:::planned
   src_scan["src/scan/<br/>(planned)"]:::planned
   src_findings["src/findings/<br/>(planned)"]:::planned
-  playwright["playwright<br/>package"]
-  axe_core_playwright["@axe-core/playwright<br/>package"]
+  playwright["playwright<br/>package"]:::package
+  axe_core_playwright["@axe-core/playwright<br/>package"]:::package
 
   src_tools -.-> src_scan
   src_tools -.-> src_findings
   src_scan -.-> playwright
   src_scan -.-> axe_core_playwright
 
-  classDef planned stroke-dasharray: 5 5
+  classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
+  classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
+  classDef package fill:#EDE9FE,stroke:#6D28D9,color:#2E1065
+  classDef planned fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-dasharray:5 5
+  linkStyle default stroke:#6E7781,stroke-width:2px
 ```
 
 Files in this diagram: [src/tools/](../../src/tools),

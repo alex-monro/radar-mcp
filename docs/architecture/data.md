@@ -15,19 +15,16 @@ and errors, which the agent doesn't read as messages.
 **What it shows:** the data that moves in and out of the server as it is
 today.
 **How to read it:** an arrow points from where data is made to where it goes.
-Its label names the data.
+Its label names the data. The two-headed arrow means data goes both ways.
 
 ```mermaid
-flowchart LR
+flowchart TD
   agent["AI agent"]
   src_index_ts["src/index.ts"]
-  stdout["stdout"]
   stderr["stderr"]
 
-  agent -->|JSON-RPC request on stdin| src_index_ts
-  src_index_ts -->|JSON-RPC reply| stdout
-  stdout -->|JSON-RPC reply| agent
-  src_index_ts -->|log and error text| stderr
+  agent <-->|JSON-RPC messages| src_index_ts
+  src_index_ts -->|error text| stderr
 ```
 
 Files in this diagram: [src/index.ts](../../src/index.ts)
@@ -36,25 +33,24 @@ Files in this diagram: [src/index.ts](../../src/index.ts)
 
 **What it shows:** the data `scan_page` will pass between parts. None of it
 is built yet.
-**How to read it:** follow the dashed arrows from the agent's request to the
-text it gets back.
+**How to read it:** follow the dashed arrows from the top, where the agent
+asks, to the bottom, where it gets its reply.
 
 axe-core is a library that finds accessibility problems in a web page. A
 selector is the CSS address of one element on a page.
 
 ```mermaid
-flowchart LR
+flowchart TD
   agent["AI agent"]
   src_tools["src/tools/<br/>(planned)"]:::planned
   src_scan["src/scan/<br/>(planned)"]:::planned
   src_findings["src/findings/<br/>(planned)"]:::planned
+  reply["Reply to the agent<br/>(planned)"]:::planned
 
   agent -.->|scan_page input| src_tools
-  src_tools -.->|address and selector| src_scan
-  src_scan -.->|axe-core results| src_tools
-  src_tools -.->|axe-core results| src_findings
-  src_findings -.->|short plain text| src_tools
-  src_tools -.->|tool result| agent
+  src_tools -.->|address| src_scan
+  src_scan -.->|axe-core results| src_findings
+  src_findings -.->|plain text| reply
 
   classDef planned stroke-dasharray: 5 5
 ```
@@ -62,6 +58,10 @@ flowchart LR
 Files in this diagram: [src/tools/](../../src/tools),
 [src/scan/](../../src/scan), [src/findings/](../../src/findings). The folders
 exist but are empty.
+
+The diagram follows the data, not the imports. `src/scan/` and
+`src/findings/` never call each other: `src/tools/` takes the results from
+one and hands them to the other.
 
 ## Every shape
 

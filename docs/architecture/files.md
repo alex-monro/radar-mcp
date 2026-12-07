@@ -16,7 +16,7 @@ import once they exist.
 boxes and arrows are planned.
 
 ```mermaid
-flowchart LR
+flowchart TD
   src_index_ts["src/index.ts"]
   modelcontextprotocol_server["@modelcontextprotocol/server<br/>package"]
   modelcontextprotocol_server_stdio["@modelcontextprotocol/server/stdio<br/>package"]
@@ -47,7 +47,7 @@ None of it exists yet.
 from code.
 
 ```mermaid
-flowchart LR
+flowchart TD
   src_tools["src/tools/<br/>(planned)"]:::planned
   src_scan["src/scan/<br/>(planned)"]:::planned
   src_findings["src/findings/<br/>(planned)"]:::planned

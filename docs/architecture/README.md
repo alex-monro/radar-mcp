@@ -30,8 +30,8 @@ is a way to write a diagram as plain text. GitHub draws it as a picture.
 
 **What it shows:** the parts of the system and the data that moves between
 them.
-**How to read it:** follow the arrows from the agent on the left. Dashed parts
-aren't built yet.
+**How to read it:** start at the agent at the top and follow the arrows down.
+Dashed parts aren't built yet.
 
 An agent is the AI coding assistant a developer works with, like Claude Code.
 MCP (the Model Context Protocol) is the set of rules the agent uses to talk to
@@ -40,26 +40,23 @@ output, the plain text channel the agent and server use to send each other
 messages.
 
 ```mermaid
-flowchart LR
-  agent["AI agent<br/>for example Claude Code"]
-  src_index_ts["src/index.ts<br/>starts the server"]
-  src_server_ts["src/server.ts<br/>(planned)"]:::planned
-  src_tools["src/tools/<br/>(planned)"]:::planned
-  src_scan["src/scan/<br/>(planned)"]:::planned
-  src_findings["src/findings/<br/>(planned)"]:::planned
+flowchart TD
+  agent["AI agent"]
+  subgraph server["Inside the server"]
+    src_index_ts["src/index.ts"]
+    src_server_ts["src/server.ts<br/>(planned)"]:::planned
+    src_tools["src/tools/<br/>(planned)"]:::planned
+    src_scan["src/scan/<br/>(planned)"]:::planned
+    src_findings["src/findings/<br/>(planned)"]:::planned
+  end
   browser["Browser<br/>(planned)"]:::planned
-  page["The page being checked"]:::planned
 
-  agent -->|MCP messages over stdio| src_index_ts
-  src_index_ts -->|MCP replies over stdio| agent
-  src_index_ts -.->|asks for a server| src_server_ts
-  src_server_ts -.->|registers tools| src_tools
-  src_tools -.->|address to scan| src_scan
-  src_scan -.->|opens| browser
-  browser -.->|loads| page
-  src_scan -.->|axe-core results| src_tools
-  src_tools -.->|axe-core results| src_findings
-  src_findings -.->|short plain text| src_tools
+  agent <-->|MCP messages| src_index_ts
+  src_index_ts -.-> src_server_ts
+  src_server_ts -.-> src_tools
+  src_tools -.->|address| src_scan
+  src_tools -.->|results| src_findings
+  src_scan -.->|opens page| browser
 
   classDef planned stroke-dasharray: 5 5
 ```
@@ -67,6 +64,17 @@ flowchart LR
 Files in this diagram: [src/index.ts](../../src/index.ts),
 [src/tools/](../../src/tools), [src/scan/](../../src/scan),
 [src/findings/](../../src/findings). The folders exist but are empty.
+
+The two-headed arrow means messages go both ways: the agent asks, the server
+answers. Once `scan_page` is built, a scan will go like this:
+
+1. The agent asks for a scan, and `src/index.ts` passes the request to
+   `src/tools/`.
+2. `src/tools/` gives the address to `src/scan/`, which opens the page in the
+   browser and gets axe-core's results back.
+3. `src/tools/` gives the results to `src/findings/`, which turns them into
+   short text.
+4. `src/tools/` sends that text back to the agent.
 
 What the planned parts will do, from [`docs/structure.md`](../structure.md):
 

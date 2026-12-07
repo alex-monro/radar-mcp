@@ -48,8 +48,10 @@ picture change side by side, and `main` never holds one without the other.
 Every page uses the same rules, so `scripts/check-architecture.mjs` can check
 them.
 
-1. **Flowcharts only.** Use `flowchart LR` or `flowchart TD`. Other diagram
-   types write boxes differently, and the check can't read them.
+1. **Flowcharts, top to bottom.** Always `flowchart TD`. Other diagram types
+   write boxes differently, and the check can't read them. A left-to-right
+   diagram squashes everything into one wide row, and GitHub shrinks the
+   text to fit.
 2. **Two lines before every diagram.** First, what it shows. Then how to
    read it.
 
@@ -58,18 +60,32 @@ them.
    **How to read it:** an arrow points from a file to what it imports.
    ```
 
-3. **At most about 12 boxes.** If a diagram needs more, split it into two
-   diagrams, each with its own two lines. One clear view beats one big map.
-4. **One box per line, arrows on their own lines.** Define each box on its own
+3. **At most about 12 boxes, and aim for 8.** If a diagram needs more, split
+   it into two diagrams, each with its own two lines. One clear view beats
+   one big map.
+4. **Keep it readable.** A diagram that is wide or tangled is too small to
+   read on GitHub.
+   - No more than three boxes side by side in any row.
+   - No crossing lines. Draw a tree or a straight line of steps. If lines
+     still cross, split the diagram.
+   - Arrow labels are one to three words. Put anything longer in a numbered
+     list under the diagram.
+   - Box labels are at most two short lines: the name, then `(planned)` or a
+     few words on what it does.
+   - No pair of arrows going back and forth between the same two boxes. Draw
+     one two-headed arrow (`<-->`) and say in the text what goes each way.
+   - Put the parts inside the server in a labelled `subgraph`, so the reader
+     can see what is inside and what is outside.
+5. **One box per line, arrows on their own lines.** Define each box on its own
    line, then draw the arrows between box ids.
-5. **A box id is its name, in lower case, with every other character turned
+6. **A box id is its name, in lower case, with every other character turned
    into `_`.** `src/index.ts` is `src_index_ts`.
    `@modelcontextprotocol/server/stdio` is `modelcontextprotocol_server_stdio`.
    The check matches arrows to imports by these ids.
-6. **A file box shows the file's path** from the repo root:
+7. **A file box shows the file's path** from the repo root:
    `src_index_ts["src/index.ts"]`. A second line in the label can say what it
    does: `src_index_ts["src/index.ts<br/>starts the server"]`.
-7. **Only code that exists is solid.** A file that `docs/structure.md` plans
+8. **Only code that exists is solid.** A file that `docs/structure.md` plans
    but that doesn't exist yet is drawn dashed and labelled planned:
 
    ```text
@@ -78,11 +94,11 @@ them.
    ```
 
    Never draw a file that neither exists nor appears in `docs/structure.md`.
-8. **Arrows.** A solid arrow (`-->`) is something the code does today. A dashed
+9. **Arrows.** A solid arrow (`-->`) is something the code does today. A dashed
    arrow (`-.->`) is planned. In `files.md` an arrow means "imports". On the
    other pages it means "data goes here", with a label saying what data:
-   `agent -->|tools/call request| src_index_ts`.
-9. **Every file box links to its file.** Mermaid's own links don't work on
+   `agent -->|request| src_index_ts`.
+10. **Every file box links to its file.** Mermaid's own links don't work on
    every viewer, so list the links under the diagram instead:
 
    ```markdown
@@ -92,7 +108,7 @@ them.
    Use a path relative to the page: `../../src/` from `docs/architecture/`,
    `../../../src/` from `flows/`. A planned file has no link, because it
    has nothing to link to. A folder box links to the folder.
-10. **Failure boxes.** In a flow, a box for a way it can fail uses the class
+11. **Failure boxes.** In a flow, a box for a way it can fail uses the class
     `fail`, and holds the tool's exact words from `docs/design.md`:
 
     ```text

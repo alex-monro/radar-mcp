@@ -333,6 +333,17 @@ checked, each with a source. Its triggers name this project's cases.
 **Why:** the old skill was long and written for a React app. The team wanted
 it short, honest about what is known, and useful for learning.
 
+### GRAVITY-46 · A start-ticket skill
+
+**What:** a short `start-ticket` skill. It writes a ticket in the team's format
+(Why, What to build, Done when, Out of scope), shows it for an OK, then creates
+it under an epic in the active sprint. Starting a ticket, new or existing, also
+moves it to In Progress and makes its branch. `AGENTS.md` and the README point
+to it.
+
+**Why:** new tickets landed outside the sprint, and starting one took several
+steps by hand. The team wanted it kept basic.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on
@@ -365,5 +376,8 @@ it short, honest about what is known, and useful for learning.
 - **prior-art-check reports claims, not a comparison table.** Every claim is
   marked checked, from the project, or not checked, with a source. Comparing
   several packages side by side was dropped to keep the skill short.
+- **start-ticket uses the Jira connection in Claude Code, not `twg`.** The
+  connection can put a new ticket in the active sprint when it creates it.
+  `twg` wasn't installed, and no sprint command for it was found.
 
 The full list, with sources, is in `docs/decisions.md`.

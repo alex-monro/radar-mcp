@@ -313,6 +313,16 @@ notes are optional and stay on your machine. Claude Code reads
 **Why:** no tool the team uses reads `AGENTS.local.md`, so notes written there
 were silently ignored.
 
+### GRAVITY-54 · verify-change uses the inspect scripts
+
+**What:** step 2 of the `verify-change` skill now runs `npm run inspect:modern`
+and `npm run inspect:legacy` instead of the long Inspector command. It also
+says that `"tools": []` is the right answer until `scan_page` exists.
+
+**Why:** `AGENTS.md` setup already used the two scripts, so the skill and setup
+said different things. Without the note, an agent could report the empty tool
+list as a failure.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

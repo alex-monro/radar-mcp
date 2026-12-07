@@ -254,7 +254,8 @@ every rule and every number are unchanged. The planned import check now points
 to GRAVITY-53, which replaced GRAVITY-23 for that job.
 
 The README roadmap also gets the two new tools from GRAVITY-58, so it
-matches the design doc.
+matches the design doc. A follow-up pull request adds a short guide to the
+README on which "Type of change" box to tick and how to tick it.
 
 **Why:** anyone adding a file reads this first, and it was hard to read.
 

@@ -241,10 +241,21 @@ part of the template:
 | --- | --- |
 | First line | The ticket key, like `GRAVITY-##` |
 | Why this change | One or two sentences. The ticket tells you why. |
-| Type of change | Tick one box only: **Code** or **Not code** |
+| Type of change | Tick one box only. See below. |
 | What changed | A short list, in plain words |
 | What was checked | What you ran or looked at, and what happened. For a docs change, "read it through, every link opens" is fine. |
 | Not checked | Anything you couldn't test. Only write "Nothing" if that's true. |
+
+**Ticking the "Type of change" box**
+
+| If your change... | Tick |
+| --- | --- |
+| Changes anything in `src/`, or adds a package | **Code** |
+| Only changes docs, Jira or settings | **Not code** |
+
+**How to tick it:** in the description box, put an `x` between the brackets:
+change `- [ ]` to `- [x]`. Don't add spaces. After you create the pull
+request, you can also just click the box.
 
 **d. Wait for the checks.** GitHub runs three checks on every pull request:
 

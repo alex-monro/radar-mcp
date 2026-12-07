@@ -212,6 +212,19 @@ edited.
 **Why:** only Claude Code has a setting that turns attribution off. Other
 tools add it by default, and once merged it is public on GitHub.
 
+### GRAVITY-51 · A pull request template
+
+**What:** every new pull request now starts from a template: the ticket key,
+why, the type of change, what changed, what was checked and what was not.
+Step 7 of `plan-build-review` now hands back a filled-in description, and the
+README tells people to use it and what to look for when reviewing. The
+README was also rewritten in simpler words, with the pull request steps split
+into smaller parts.
+
+**Why:** the skill leaves no trace in the repo, so nothing showed whether a
+`src/` change went through it or what it left unchecked. Review is where that
+gets caught.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

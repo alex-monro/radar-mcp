@@ -1,28 +1,32 @@
 # Codebase structure
 
-GRAVITY-31. This is the authoritative layout. `AGENTS.md` carries the short
-version as rules.
+This is the official layout for the code. `AGENTS.md` has the
+short version, written as rules.
 
-## There is no convention to follow
+## There is no standard to follow
 
-Worth stating plainly, because it shapes everything below. The Model Context
-Protocol publishes no guidance on project layout. The official server
-quickstart's entire scaffold is `mkdir src` and `touch src/index.ts`, with
-helpers in the same file. Of the four live TypeScript reference servers, two
-are a flat `index.ts` plus `lib.ts`, one has a `tools/` directory, and one
-registers nine tools in `index.ts`. An archived browser-automation server was
-488 lines in a single file.
+This shapes everything below, so it's worth saying plainly: **MCP gives no
+advice on how to lay out a project.**
 
-So this layout is a decision, not a standard. It is written down so that it
-holds as the project grows and as agents work in it.
+- The official server quickstart's whole setup is `mkdir src` and
+  `touch src/index.ts`, with helper code in the same file.
+- There are four live TypeScript reference servers. Two are a flat `index.ts`
+  plus `lib.ts`. One has a `tools/` folder. One registers nine tools in
+  `index.ts`.
+- An archived browser-automation server was 488 lines in a single file.
 
-The pattern copied is `src/filesystem` from the reference servers: a launcher,
-a file holding the MCP surface, and the logic in its own module that imports
-nothing from the SDK.
+So this layout is **our decision, not a standard.** We wrote it down so it
+holds up as the project grows and as agents work in it.
+
+We copied the pattern from `src/filesystem` in the reference servers:
+
+- a launcher
+- a file that holds the MCP part
+- the real logic in its own module, which imports nothing from the MCP SDK
 
 ## The tree
 
-```
+```text
 radar-mcp/
 ├── src/
 │   ├── index.ts              bin. shebang, entry guard, transport. nothing else
@@ -45,78 +49,107 @@ radar-mcp/
 └── package.json              files: ["build"], so only build/ is published
 ```
 
-Every directory here is empty, held by a `.gitkeep` so the shape of the
-project is visible the moment you open it. `src/index.ts` is still the single
-file from the official tutorial. Nothing below has been built yet. This
-document is the plan, and each ticket fills in one part of it.
+**Nothing in this tree is built yet.** This document is the plan, and each
+ticket fills in one part.
 
-## Dependency direction
+- Every folder is empty for now. Each one holds a `.gitkeep` file so you can
+  see the shape of the project as soon as you open it.
+- `src/index.ts` is still the single file from the official tutorial.
 
-One way only.
+## Which way imports go
 
-```
+Imports only go one way:
+
+```text
 index.ts → server.ts → tools/ → scan/
                        tools/ → findings/
 ```
 
-`findings/` is the leaf. It imports nothing from this project and no
-third-party package. No MCP SDK, no Playwright, no axe-core, no node builtins.
-It takes axe results as plain data and returns text.
+**`findings/` is the end of the line.** It imports nothing from this project
+and no outside package: no MCP SDK, no Playwright, no axe-core, no Node
+built-ins. It takes axe results in as plain data and gives text back.
 
-Three things follow from that, and they are the whole reason for the rule:
+That rule exists for three reasons:
 
-1. The Radar web app and the Orbit extension can consume the same code, so all
-   three products say the same thing in the same words.
-2. It can be lifted into its own published package later without touching its
-   contents. The expensive parts of that move are workspace plumbing and peer
-   dependency decisions, not the code.
-3. Its tests run in milliseconds with no browser, because there is nothing to
-   start.
+1. **Radar and Orbit can use the same code.** The Radar web app and the Orbit
+   extension can use it too, so all three products say the same thing in the
+   same words.
+2. **It can become its own package later without changing.** The hard parts of
+   that move are setting up the package and deciding its dependencies, not
+   the code itself.
+3. **Its tests are very fast.** They run in milliseconds with no browser,
+   because there's nothing to start.
 
-This rule needs a check, not a comment. Seven real MCP repositories were
-checked for `eslint-plugin-boundaries` and `dependency-cruiser` and none use
-either, so the plan is a small script that reads the imports under
-`findings/` and fails on a forbidden one, rather than a lint plugin for a
-single rule. Not written yet. It belongs with the test suite in GRAVITY-23.
+**This rule needs a check, not just a comment.** We looked at seven real MCP
+projects for the lint tools `eslint-plugin-boundaries` and
+`dependency-cruiser`. None of them use either. So the plan is a small script
+that reads the imports in `findings/` and fails if it finds a forbidden one.
+That's simpler than a lint plugin for one rule. It isn't written yet. It's
+planned in GRAVITY-53.
 
-## Five mistakes this layout exists to prevent
+## Five mistakes this layout prevents
 
-Each of these passes every unit test and breaks after publish.
+Each of these passes every unit test, then breaks after the package is
+published.
 
-**A browser launched at module load.** An MCP client spawns the server and
-waits on the `initialize` handshake. Work done at import time reads to the
-user as the server never starting. One survey of 922 published MCP servers put
-28% of them in an init-timeout bucket for contacting something upstream during
-`initialize`. `browser.ts` is a separate file precisely so the launch is lazy
-and nothing at module scope touches Playwright.
+### 1. Starting a browser when the code loads
 
-**The bin file doing work when imported.** If `index.ts` attaches a transport
-at module load, a test that imports it hijacks the test runner's stdin and
-stdout. Hence `isEntryPoint()`, which resolves both sides through `realpath`
-because the npm bin shim `npx` runs is a symlink to `build/index.js`.
+An MCP client starts the server, then waits for the first message
+(`initialize`). If the server does slow work while its code is loading, it
+looks like the server never started.
 
-**`tsc` does not copy non-TS files.** Any `.html`, `.md`, `.json` or `.sql`
-file inside `src/` silently vanishes from `build/`, and `files: ["build"]`
-then publishes a package that crashes on first use. So test pages are served
-from inline strings by a test server rather than kept as files, and any asset
-that must ship needs an explicit copy step in the build script.
+One survey of 922 published MCP servers found 28% of them timed out at start
+because they contacted something during `initialize`.
 
-**Relative imports without `.js`.** `moduleResolution` is `Node16`, so it is
-`./server.js` even though the file is `server.ts`. Omitting it typechecks and
-then fails at runtime with `ERR_MODULE_NOT_FOUND`, only after publish.
+That's why `browser.ts` is its own file. The browser only starts when it's
+first needed, and nothing touches Playwright while the code loads.
 
-**Tests compiled into the output.** With plain `tsc`, a colocated `*.test.ts`
-lands in `build/` and ships. `tsconfig.json` excludes `**/__tests__/**` and
-`**/*.test.ts` for that reason. A second `tsconfig.test.json` covering
-everything belongs with the test suite in GRAVITY-23.
+### 2. The start-up file doing work when imported
 
-## Anything written to stdout breaks the protocol
+If `index.ts` connects to stdin and stdout as soon as it loads, a test that
+imports it takes over the test runner's stdin and stdout.
 
-`stdout` carries the JSON-RPC stream. `console.log` corrupts it. Use
-`console.error`.
+That's why `index.ts` gets an `isEntryPoint()` guard: it only starts the
+server when it's run directly. The guard compares both file paths with
+`realpath`, because the file `npx` runs is a link (symlink) to
+`build/index.js`.
 
-This is a layout concern and not only a code one, because it applies to every
-package in the import graph. A dependency that prints a banner or a progress
-bar on stdout breaks the server. It also constrains the core: `findings/` is
-shared with a web app where logging is reasonable, and it must still never
-write to stdout.
+### 3. `tsc` doesn't copy files that aren't TypeScript
+
+Any `.html`, `.md`, `.json` or `.sql` file inside `src/` quietly disappears
+from `build/`. Then `files: ["build"]` publishes a package that crashes the
+first time it's used.
+
+So:
+
+- Test pages are served from strings in the code by a test server, not kept
+  as files.
+- Any other file that has to ship needs its own copy step in the build script.
+
+### 4. Relative imports without `.js`
+
+`moduleResolution` is `Node16`, so the import is `./server.js` even though the
+file is `server.ts`. Leaving off `.js` still type-checks, but fails when it
+runs with `ERR_MODULE_NOT_FOUND`, and only after publish.
+
+### 5. Tests built into the package
+
+With plain `tsc`, a test file next to the code (`*.test.ts`) ends up in
+`build/` and ships with the package.
+
+That's why `tsconfig.json` leaves out `**/__tests__/**` and `**/*.test.ts`. A
+second `tsconfig.test.json` that covers everything belongs with the test suite
+in GRAVITY-23.
+
+## Anything printed to stdout breaks the server
+
+`stdout` carries the JSON-RPC messages between the agent and the server.
+`console.log` writes to it and corrupts them. Use `console.error`, which
+writes to stderr instead.
+
+This is about layout, not just code, because it applies to **every package
+the server imports**. A dependency that prints a banner or a progress bar to
+stdout breaks the server.
+
+It matters for the shared core too. `findings/` will also run in a web app,
+where logging is normal. Even so, it must **never** write to stdout.

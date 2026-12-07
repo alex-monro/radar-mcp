@@ -245,6 +245,19 @@ summary. The ticket was wording only, but the team also added two things:
 **Why:** the doc was accurate but hard to read, and new teammates read it
 early.
 
+### GRAVITY-59 · structure.md in plain language
+
+**What:** `docs/structure.md` is rewritten at about an 8th-grade reading
+level. Each of the five mistakes now has its own heading, long sentences are
+shorter, and terms like lazy launch and symlink are explained. The folder tree,
+every rule and every number are unchanged. The planned import check now points
+to GRAVITY-53, which replaced GRAVITY-23 for that job.
+
+The README roadmap also gets the two new tools from GRAVITY-58, so it
+matches the design doc.
+
+**Why:** anyone adding a file reads this first, and it was hard to read.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

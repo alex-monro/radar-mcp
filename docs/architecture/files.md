@@ -5,8 +5,8 @@ Only `src/index.ts` exists today. The rest is planned in
 [`docs/structure.md`](../structure.md).
 
 To import is to use code from another file or package. A package is code from
-npm that the project installs. The MCP SDK is the official package for
-building an MCP server, a program that gives an AI agent tools to use.
+npm that the project installs. The
+[MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk) is the official package for building an MCP server, a program that gives an AI agent tools to use.
 
 ## Imports today, and the next files planned
 
@@ -79,7 +79,7 @@ exist but are empty. Packages: [playwright](https://playwright.dev),
 
 | File | Takes in | Does | Gives back |
 | --- | --- | --- | --- |
-| [src/index.ts](../../src/index.ts) | Nothing. Node runs it when the agent starts the server. | Builds a server named `radar`, version `1.0.0`, with no tools yet. Connects it to stdin and stdout with `serveStdio`, which builds a fresh server whenever it needs one. Writes errors and a "running" line to stderr. | A running server that answers MCP messages |
+| [src/index.ts](../../src/index.ts) | Nothing. Node runs it when the agent starts the server. | Builds a server named `radar`, version `1.0.0`, with no tools yet. Connects it to stdin and stdout with [`serveStdio`](https://github.com/modelcontextprotocol/typescript-sdk), which builds a fresh server whenever it needs one. Writes errors and a "running" line to stderr. | A running server that answers MCP messages |
 | `src/server.ts` (planned) | Nothing | `createServer()`: builds the server and registers its tools | A server with its tools |
 | `src/version.ts` (planned) | `package.json` | Reads the version, so it can't drift | The version |
 | `src/tools/index.ts` (planned) | A server | `registerTools()`: the only place tools are registered | Nothing |

@@ -14,9 +14,14 @@
 //
 // The conventions it relies on are in .claude/skills/data-flow-diagrams.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, normalize, relative } from "node:path";
+import { posix } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = process.cwd();
+// Paths use "/" on every system, to match Markdown links and box labels.
+const { dirname, join, normalize } = posix;
+
+// Run from the repo root, wherever the script was started from.
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const docsDir = "docs/architecture";
 const filesDoc = join(docsDir, "files.md");
 const problems = [];
@@ -43,17 +48,32 @@ if (docs.length === 0) {
   process.exit(1);
 }
 
+// Read a file with Windows line endings turned into plain "\n".
+const read = (file) => readFileSync(file, "utf8").replace(/\r\n?/g, "\n");
+
 // Every import in a file: the package name, or the src/ path it points to.
+// Comments are removed first. Only real import statements count, so a
+// string or comment that mentions "from" or "import" is not an import.
 function importsOf(file) {
-  const text = readFileSync(file, "utf8");
-  const specs = [
-    ...text.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g),
-  ].map((m) => m[1]);
+  const text = read(file)
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+  const patterns = [
+    /^\s*(?:import|export)\b[^;]*?\bfrom\s*["']([^"']+)["']/gm,
+    /^\s*import\s*["']([^"']+)["']/gm,
+    /\bimport\(\s*["']([^"']+)["']\s*\)/g,
+  ];
+  const specs = patterns.flatMap((re) =>
+    [...text.matchAll(re)].map((m) => m[1]),
+  );
   return specs.map((spec) => {
     if (!spec.startsWith(".")) return spec;
     return normalize(join(dirname(file), spec)).replace(/\.js$/, ".ts");
   });
 }
+
+// The only arrow forms allowed: one per line, between two box ids.
+const ARROW = /^\s*\w+\s*(?:-->|-\.->|<-->|<-\.->)\s*(?:\|[^|]*\|\s*)?\w+\s*$/;
 
 // The mermaid blocks of a page, as lists of lines.
 function mermaidBlocks(text) {
@@ -64,7 +84,7 @@ function mermaidBlocks(text) {
 
 // AC-1 and AC-5, page by page.
 for (const doc of docs) {
-  const text = readFileSync(doc, "utf8");
+  const text = read(doc);
   const links = [...text.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)]
     .map((m) => m[1])
     .filter((href) => !/^[a-z]+:/i.test(href));
@@ -76,11 +96,16 @@ for (const doc of docs) {
     }
   }
   const linked = new Set(
-    links.map((href) => relative(root, join(root, dirname(doc), href))),
+    links.map((href) => normalize(join(dirname(doc), href))),
   );
 
   for (const lines of mermaidBlocks(text)) {
     for (const line of lines) {
+      if (/[-=.]>|--|==|&/.test(line) && !/^\s*(classDef|linkStyle|style)\b/.test(line) && !ARROW.test(line)) {
+        problems.push(
+          `${doc}: "${line.trim()}" is not an arrow the check can read. Use one arrow per line: a --> b, a -.-> b, a <--> b or a <-.-> b, with an optional |label|`,
+        );
+      }
       const box = line.match(/^\s*(\w+)\["?(src\/[^"\]\s<]+\.ts)[^\]]*\]/);
       if (!box) continue;
       const [, id, path] = box;
@@ -109,7 +134,7 @@ for (const doc of docs) {
 if (!existsSync(filesDoc)) {
   problems.push(`${filesDoc} is missing (AC-2)`);
 } else {
-  const text = readFileSync(filesDoc, "utf8");
+  const text = read(filesDoc);
   for (const file of srcFiles) {
     if (!text.includes(`](../../${file})`)) {
       problems.push(`${filesDoc}: ${file} is not linked (AC-2)`);
@@ -121,7 +146,7 @@ if (!existsSync(filesDoc)) {
   const drawn = new Set();
   for (const lines of mermaidBlocks(text)) {
     for (const line of lines) {
-      const edge = line.match(/^\s*(\w+)(?:\[[^\]]*\])?\s*-->\s*(?:\|[^|]*\|\s*)?(\w+)/);
+      const edge = line.match(/^\s*(\w+)\s*-->\s*(?:\|[^|]*\|\s*)?(\w+)\s*$/);
       if (edge) drawn.add(`${edge[1]} -> ${edge[2]}`);
     }
   }

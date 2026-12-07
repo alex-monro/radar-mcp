@@ -56,7 +56,7 @@ them.
 Dashed parts aren't built yet.
 
 An agent is the AI coding assistant a developer works with, like Claude Code.
-MCP (the Model Context Protocol) is the set of rules the agent uses to talk to
+[MCP](https://modelcontextprotocol.io) (the Model Context Protocol) is the set of rules the agent uses to talk to
 the server and use its tools. stdio means the server's standard input and
 output, the plain text channel the agent and server use to send each other
 messages.

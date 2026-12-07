@@ -4,9 +4,10 @@ Every shape of data in the server: what's in it, where it is made and where it
 goes. Only `src/index.ts` exists today, so most shapes are planned.
 
 A data shape is the form a piece of data takes, such as an object with named
-fields. JSON-RPC is the message format MCP uses. Each message is a JSON object
-that asks for something or answers a request. MCP (the Model Context Protocol)
-is the set of rules an AI agent uses to talk to the server. stdout is the
+fields. [JSON-RPC](https://www.jsonrpc.org/specification) is the message
+format MCP uses. Each message is a JSON object that asks for something or
+answers a request. [MCP](https://modelcontextprotocol.io) (the Model Context
+Protocol) is the set of rules an AI agent uses to talk to the server. stdout is the
 channel the server writes its replies to. stderr is a second channel for logs
 and errors, which the agent doesn't read as messages.
 
@@ -20,17 +21,20 @@ Its label names the data. The two-headed arrow means data goes both ways.
 ```mermaid
 flowchart TD
   agent["AI agent"]:::outside
-  src_index_ts["src/index.ts"]:::code
+  subgraph server["Inside the server"]
+    src_index_ts["src/index.ts"]:::code
+  end
   stderr["stderr"]:::outside
 
   agent <-->|JSON-RPC messages| src_index_ts
-  src_index_ts -->|error text| stderr
+  src_index_ts -->|status and errors| stderr
 
   classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
   classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
   classDef package fill:#EDE9FE,stroke:#6D28D9,color:#2E1065
   classDef planned fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-dasharray:5 5
   linkStyle default stroke:#6E7781,stroke-width:2px
+  style server fill:#F8FAFC,stroke:#334155,color:#0F172A
 ```
 
 Files in this diagram: [src/index.ts](../../src/index.ts)
@@ -39,39 +43,40 @@ Files in this diagram: [src/index.ts](../../src/index.ts)
 
 **What it shows:** the data `scan_page` will pass between parts. None of it
 is built yet.
-**How to read it:** follow the dashed arrows from the top, where the agent
-asks, to the bottom, where it gets its reply.
+**How to read it:** start at the agent at the top. Each two-headed arrow is a
+request and its answer. Its label names both.
 
-axe-core is a library that finds accessibility problems in a web page. A
+[axe-core](https://github.com/dequelabs/axe-core) is a library that finds accessibility problems in a web page. A
 selector is the CSS address of one element on a page.
 
 ```mermaid
 flowchart TD
   agent["AI agent"]:::outside
-  src_tools["src/tools/<br/>(planned)"]:::planned
-  src_scan["src/scan/<br/>(planned)"]:::planned
-  src_findings["src/findings/<br/>(planned)"]:::planned
-  reply["Reply to the agent<br/>(planned)"]:::planned
+  subgraph server["Inside the server"]
+    src_tools["src/tools/<br/>(planned)"]:::planned
+    src_scan["src/scan/<br/>(planned)"]:::planned
+    src_findings["src/findings/<br/>(planned)"]:::planned
+  end
 
-  agent -.->|scan_page input| src_tools
-  src_tools -.->|address| src_scan
-  src_scan -.->|axe-core results| src_findings
-  src_findings -.->|plain text| reply
+  agent <-.->|input, reply| src_tools
+  src_tools <-.->|address, results| src_scan
+  src_tools <-.->|results, text| src_findings
 
   classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
   classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
   classDef package fill:#EDE9FE,stroke:#6D28D9,color:#2E1065
   classDef planned fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-dasharray:5 5
   linkStyle default stroke:#6E7781,stroke-width:2px
+  style server fill:#F8FAFC,stroke:#334155,color:#0F172A
 ```
 
 Files in this diagram: [src/tools/](../../src/tools),
 [src/scan/](../../src/scan), [src/findings/](../../src/findings). The folders
 exist but are empty.
 
-The diagram follows the data, not the imports. `src/scan/` and
-`src/findings/` never call each other: `src/tools/` takes the results from
-one and hands them to the other.
+`src/scan/` and `src/findings/` never call each other. `src/tools/` takes
+axe-core's results from one, hands them to the other, and sends the text back
+to the agent.
 
 ## Every shape
 
@@ -80,6 +85,7 @@ one and hands them to the other.
 | JSON-RPC request | `jsonrpc`, `id`, `method` (for example `initialize` or `tools/list`), `params` | The agent | `src/index.ts`, through the MCP SDK on stdin |
 | JSON-RPC reply | `jsonrpc`, `id`, and `result` or `error` | The MCP SDK, inside `src/index.ts` | The agent, on stdout |
 | Server info | `name: "radar"`, `version: "1.0.0"` | [src/index.ts](../../src/index.ts) | The agent, in the reply to `initialize` |
+| Status line | `"Radar MCP Server running on stdio"`, once at start | [src/index.ts](../../src/index.ts) | stderr |
 | Error text | `"Radar MCP Server error:"` and the error | [src/index.ts](../../src/index.ts) | stderr |
 | `scan_page` input (planned) | an address, a selector (optional), a problem id (optional) | The agent | `src/tools/` |
 | axe-core results (planned) | the problems axe-core found, each with its rule id and where it is on the page | `src/scan/` | `src/findings/`, through `src/tools/` |

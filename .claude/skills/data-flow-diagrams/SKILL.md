@@ -74,10 +74,17 @@ them.
    - Box labels are at most two short lines: the name, then `(planned)` or a
      few words on what it does.
    - No pair of arrows going back and forth between the same two boxes. Draw
-     one two-headed arrow (`<-->`) and say in the text what goes each way.
-   - Put the parts inside the server in a labelled `subgraph`, so the reader
-     can see what is inside and what is outside.
-5. **One box per line, arrows on their own lines.** Define each box on its own
+     one two-headed arrow (`<-->`, or `<-.->` if planned) and label both
+     directions, for example `|address, results|`.
+   - When a diagram shows our code together with something outside the
+     server, like the agent, put our code in `subgraph server["Inside the
+     server"]`. Diagrams of our code alone, like the import diagrams in
+     `files.md`, have no subgraph.
+5. **One box per line, one arrow per line.** The only arrows the check can
+   read are `a --> b`, `a -.-> b`, `a <--> b` and `a <-.-> b`, each with an
+   optional `|label|`, between two box ids. No chains (`a --> b --> c`), no
+   `&`, and no other arrow styles. The check reports any other form.
+   Define each box on its own
    line, then draw the arrows between box ids.
 6. **A box id is its name, in lower case, with every other character turned
    into `_`.** `src/index.ts` is `src_index_ts`.
@@ -118,7 +125,9 @@ them.
     Don't rely on colour alone to tell a failure apart. Its label starts with
     "Couldn't check".
 12. **Colour every box by its kind.** Give every box one class, and end every
-    diagram with this block, unchanged, so every page uses the same colours:
+    diagram with this block, so every page uses the same colours. Copy it
+    unchanged, but leave out the `fail` line unless the diagram has a fail
+    box:
 
     ```text
       classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
@@ -137,6 +146,7 @@ them.
     | `outside` | anything outside the server: the agent, a browser, stderr | yellow |
     | `fail` | a way a tool can fail | red, thick border |
 
+    The key in `README.md` has no arrows, so it has no `linkStyle` line.
     A diagram with a `subgraph server` also gets
     `style server fill:#F8FAFC,stroke:#334155,color:#0F172A`.
 

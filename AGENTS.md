@@ -78,10 +78,13 @@ the AI checks all come after V1. Do not start them without agreement.
 - **Agents never push.** Commit when asked, then stop. The person who ran the
   agent pushes the branch and opens the pull request.
 - **No agent attribution anywhere in git history.** Commit messages and pull
-  request descriptions carry no `Co-Authored-By` line, no "Generated with"
-  line, no session or chat link, and no agent or model name. These show up
-  publicly on GitHub. The commit author stays the human who ran the commit.
-  This applies to every agent and every tool, whatever its own default is.
+  request descriptions carry no `Co-Authored-By` line for an agent, no
+  "Generated with" line, no session or chat link, and no agent or model name.
+  A person may still be credited with `Co-Authored-By`. These show up publicly
+  on GitHub. The commit author stays the human who ran the commit. This
+  applies to every agent and every tool, whatever its own default is. The
+  `attribution` check on every pull request enforces it
+  (`scripts/check-attribution.sh`).
 
 ## Working from Jira
 

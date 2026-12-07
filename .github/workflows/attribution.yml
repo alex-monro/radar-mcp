@@ -1,0 +1,25 @@
+name: Attribution check
+
+# Its own workflow so that editing a pull request description reruns only
+# this check, not the build.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Commit messages
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git log --format=%B "origin/$BASE_REF..$HEAD_SHA" | bash scripts/check-attribution.sh
+      - name: Pull request description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n' "$PR_BODY" | bash scripts/check-attribution.sh

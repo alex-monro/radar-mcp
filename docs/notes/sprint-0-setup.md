@@ -136,6 +136,16 @@ the pull request changes nothing in `docs/notes/`, and says to run the
 agent. A person working without the agent, or an agent that skips the step,
 could merge with no note and nobody would notice.
 
+### GRAVITY-38 · Mark planned files in AGENTS.md
+
+**What:** the "Where code goes" section of `AGENTS.md` now marks every file
+that is not built yet as "(planned)". That covers `server.ts`, `version.ts`,
+`tools/index.ts`, `scan/browser.ts` and the entry guard in `index.ts`. The
+rule about importing `index.ts` now says it starts the server on import today.
+
+**Why:** an agent reading `AGENTS.md` would trust a safety check that does
+not exist yet.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

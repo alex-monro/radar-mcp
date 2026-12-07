@@ -15,31 +15,42 @@ is a way to write a diagram as plain text. GitHub draws it as a picture.
 
 - **A box** is one part: a file, a folder, a package, or something outside the
   server. A package is code from npm that the project installs.
-- **The colour of a box** says what kind of part it is. The shape and the
-  label say it too, so the colour is never the only clue:
-  - **Blue, solid:** our code that exists today.
-  - **Grey, dashed, labelled "(planned)":** in the plan in
-    [`docs/structure.md`](../structure.md), but nobody has built it yet.
-  - **Purple, labelled "package":** a package the code imports.
-  - **Yellow:** something outside the server, like the agent.
-  - **Red, thick border, starting "Couldn't check":** a way a tool can fail.
-    It only appears on the tool flow pages.
+- **The colour and shape of a box** say what kind of part it is. The label
+  says it too, so you never need to see colour to read a diagram:
+  - **Blue rectangle:** our code that exists today.
+  - **Grey dashed rectangle, labelled "(planned)":** in the plan in
+    [`docs/structure.md`](../structure.md), but nobody has built it yet. A
+    planned part outside the server keeps its shape and turns grey.
+  - **Purple box with double sides, labelled "package":** a package the code
+    imports.
+  - **Yellow rounded box:** something outside the server, like the agent.
+  - **Yellow cylinder:** a stream of text, like stderr.
+  - **Red six-sided box with a thick border, starting "Couldn't check":** a
+    way a tool can fail. It only appears on the tool flow pages.
 - **An arrow** points the way data moves. Its label says what data. In
   [`files.md`](files.md) an arrow means "imports" instead. A two-headed arrow
   means data goes both ways.
+- **A number on an arrow** gives the order things happen. The numbered list
+  under the diagram explains each step.
 - **A solid arrow** happens today. **A dashed arrow** is planned.
 - **Under each diagram** is a list of links to the files in it. Links inside a
   diagram don't work on every viewer, so they're listed there instead.
+- **For screen readers,** every diagram has a title and a short description
+  in words.
 
 **Key:** one box of each kind.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart LR
+  accTitle: Key to the diagrams
+  accDescr: Blue rectangle, our code that is built. Grey dashed rectangle, our code that is planned. Purple box with double sides, a package. Yellow rounded box, something outside the server. Yellow cylinder, a stream of text such as stderr. Red six-sided box with a thick border, a way a tool can fail.
   key_code["Our code, built"]:::code
   key_planned["Our code<br/>(planned)"]:::planned
-  key_package["A package"]:::package
-  key_outside["Outside the server"]:::outside
-  key_fail["Couldn't check:<br/>a way a tool fails"]:::fail
+  key_package[["A package"]]:::package
+  key_outside(["Outside the server"]):::outside
+  key_stream[("A stream of text,<br/>like stderr")]:::outside
+  key_fail{{"Couldn't check:<br/>a way a tool fails"}}:::fail
 
   classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
   classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
@@ -50,8 +61,12 @@ flowchart LR
 
 ## The big picture
 
-**What it shows:** the parts of the system and the data that moves between
-them.
+**What it shows:** The AI agent sends a request to `src/index.ts`, and the
+reply comes back the same way. Inside the server, the request will pass
+through `src/server.ts` to a tool in `src/tools/`. The tool will use
+`src/scan/` to check the page in a browser, and `src/findings/` to turn the
+results into short text. Only `src/index.ts` is built so far.
+
 **How to read it:** start at the agent at the top and follow the arrows down.
 Dashed parts aren't built yet.
 
@@ -62,8 +77,11 @@ output, the plain text channel the agent and server use to send each other
 messages.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart TD
-  agent["AI agent"]:::outside
+  accTitle: The big picture of Radar MCP
+  accDescr: The AI agent sends a request to src/index.ts, and the reply comes back the same way. Inside the server, the request will pass through src/server.ts to a tool in src/tools/. The tool will use src/scan/ to check the page in a browser, and src/findings/ to turn the results into short text. Only src/index.ts is built so far.
+  agent(["AI agent"]):::outside
   subgraph server["Inside the server"]
     src_index_ts["src/index.ts"]:::code
     src_server_ts["src/server.ts<br/>(planned)"]:::planned
@@ -71,14 +89,14 @@ flowchart TD
     src_scan["src/scan/<br/>(planned)"]:::planned
     src_findings["src/findings/<br/>(planned)"]:::planned
   end
-  browser["Browser<br/>(planned)"]:::planned
+  browser(["Browser<br/>(planned)"]):::planned
 
-  agent <-->|MCP messages| src_index_ts
-  src_index_ts -.-> src_server_ts
-  src_server_ts -.-> src_tools
-  src_tools -.->|address| src_scan
-  src_tools -.->|results| src_findings
-  src_scan -.->|opens page| browser
+  agent <-->|"1: request, 7: reply"| src_index_ts
+  src_index_ts -.->|"2: request"| src_server_ts
+  src_server_ts -.->|"3: request"| src_tools
+  src_tools -.->|"4: address"| src_scan
+  src_scan -.->|"5: opens page"| browser
+  src_tools -.->|"6: results"| src_findings
 
   classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
   classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
@@ -92,16 +110,19 @@ Files in this diagram: [src/index.ts](../../src/index.ts),
 [src/tools/](../../src/tools), [src/scan/](../../src/scan),
 [src/findings/](../../src/findings). The folders exist but are empty.
 
-The two-headed arrow means messages go both ways: the agent asks, the server
-answers. Once `scan_page` is built, a scan will go like this:
+Only step 1 and step 7 work today, and there are no tools yet, so the reply
+lists none. Once `scan_page` is built, a scan will go like this:
 
-1. The agent asks for a scan, and `src/index.ts` passes the request to
-   `src/tools/`.
-2. `src/tools/` gives the address to `src/scan/`, which opens the page in the
-   browser and gets axe-core's results back.
-3. `src/tools/` gives the results to `src/findings/`, which turns them into
-   short text.
-4. `src/tools/` sends that text back to the agent.
+1. The agent sends a request to `src/index.ts`.
+2. `src/index.ts` hands it to the server that `src/server.ts` builds.
+3. The server passes it to the tool in `src/tools/`.
+4. The tool gives the page's address to `src/scan/`.
+5. `src/scan/` opens the page in the browser, runs axe-core, and hands the
+   results back to the tool.
+6. The tool gives the results to `src/findings/`, which turns them into short
+   text.
+7. The tool sends that text back to the agent, the same way the request came
+   in.
 
 What the planned parts will do, from [`docs/structure.md`](../structure.md):
 

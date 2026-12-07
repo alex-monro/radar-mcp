@@ -13,18 +13,23 @@ and errors, which the agent doesn't read as messages.
 
 ## Where data goes today
 
-**What it shows:** the data that moves in and out of the server as it is
-today.
+**What it shows:** Today the agent and `src/index.ts` send each other JSON-RPC
+messages. `src/index.ts` also writes a short status line, and any errors, to
+stderr.
+
 **How to read it:** an arrow points from where data is made to where it goes.
 Its label names the data. The two-headed arrow means data goes both ways.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart TD
-  agent["AI agent"]:::outside
+  accTitle: Where data goes today
+  accDescr: Today the agent and src/index.ts send each other JSON-RPC messages. src/index.ts also writes a short status line, and any errors, to stderr.
+  agent(["AI agent"]):::outside
   subgraph server["Inside the server"]
     src_index_ts["src/index.ts"]:::code
   end
-  stderr["stderr"]:::outside
+  stderr[("stderr")]:::outside
 
   agent <-->|JSON-RPC messages| src_index_ts
   src_index_ts -->|status and errors| stderr
@@ -41,8 +46,11 @@ Files in this diagram: [src/index.ts](../../src/index.ts)
 
 ## Where `scan_page`'s data will go
 
-**What it shows:** the data `scan_page` will pass between parts. None of it
-is built yet.
+**What it shows:** None of this is built yet. The agent will send `scan_page`
+its input. `src/tools/` will pass the page's address to `src/scan/` and get
+axe-core's results back. It will pass those results to `src/findings/` and get
+short text back, then send that text to the agent.
+
 **How to read it:** start at the agent at the top. Each two-headed arrow is a
 request and its answer. Its label names both.
 
@@ -50,17 +58,20 @@ request and its answer. Its label names both.
 selector is the CSS address of one element on a page.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart TD
-  agent["AI agent"]:::outside
+  accTitle: Where the data of scan_page will go
+  accDescr: None of this is built yet. The agent will send scan_page its input. src/tools/ will pass the page's address to src/scan/ and get axe-core's results back. It will pass those results to src/findings/ and get short text back, then send that text to the agent.
+  agent(["AI agent"]):::outside
   subgraph server["Inside the server"]
     src_tools["src/tools/<br/>(planned)"]:::planned
     src_scan["src/scan/<br/>(planned)"]:::planned
     src_findings["src/findings/<br/>(planned)"]:::planned
   end
 
-  agent <-.->|input, reply| src_tools
-  src_tools <-.->|address, results| src_scan
-  src_tools <-.->|results, text| src_findings
+  agent <-.->|"1: input, 4: reply"| src_tools
+  src_tools <-.->|"2: address, results"| src_scan
+  src_tools <-.->|"3: results, text"| src_findings
 
   classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
   classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
@@ -74,9 +85,15 @@ Files in this diagram: [src/tools/](../../src/tools),
 [src/scan/](../../src/scan), [src/findings/](../../src/findings). The folders
 exist but are empty.
 
-`src/scan/` and `src/findings/` never call each other. `src/tools/` takes
-axe-core's results from one, hands them to the other, and sends the text back
-to the agent.
+1. The agent sends the `scan_page` input to `src/tools/`.
+2. `src/tools/` sends the address to `src/scan/`, and gets axe-core's results
+   back.
+3. `src/tools/` sends the results to `src/findings/`, and gets short text
+   back.
+4. `src/tools/` replies to the agent with that text.
+
+`src/scan/` and `src/findings/` never call each other. `src/tools/` goes
+between them.
 
 ## Every shape
 

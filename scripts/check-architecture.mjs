@@ -11,6 +11,8 @@
 //         import diagram matches a real import, and the other way round.
 //   AC-5  Every box that is a file has a link to that file in the same page,
 //         and every link to a file goes somewhere real.
+// It also checks every diagram has an accTitle and an accDescr, the title
+// and description a screen reader reads out.
 //
 // The conventions it relies on are in .claude/skills/data-flow-diagrams.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -100,8 +102,14 @@ for (const doc of docs) {
   );
 
   for (const lines of mermaidBlocks(text)) {
+    for (const key of ["accTitle", "accDescr"]) {
+      if (!lines.some((line) => line.trim().startsWith(`${key}:`))) {
+        const first = lines.find((line) => line.trim().startsWith("flowchart"));
+        problems.push(`${doc}: a diagram has no ${key}: line for screen readers (${first?.trim() ?? "no flowchart line"})`);
+      }
+    }
     for (const line of lines) {
-      if (/[-=.]>|--|==|&/.test(line) && !/^\s*(classDef|linkStyle|style)\b/.test(line) && !ARROW.test(line)) {
+      if (/[-=.]>|--|==|&/.test(line) && !/^\s*(classDef|linkStyle|style|accTitle|accDescr|%%)/.test(line) && !ARROW.test(line)) {
         problems.push(
           `${doc}: "${line.trim()}" is not an arrow the check can read. Use one arrow per line: a --> b, a -.-> b, a <--> b or a <-.-> b, with an optional |label|`,
         );

@@ -10,16 +10,22 @@ npm that the project installs. The
 
 ## Imports today, and the next files planned
 
-**What it shows:** what `src/index.ts` imports today, and the files it will
-import once they exist.
+**What it shows:** `src/index.ts` is the only file of our code so far. It uses
+two parts of the MCP SDK package: one builds the server, and one connects it
+to the agent. Three more files are planned. `src/index.ts` will use
+`src/server.ts`, which will use the other two.
+
 **How to read it:** an arrow points from a file to what it imports. Dashed
 boxes and arrows are planned.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart TD
+  accTitle: Imports today, and the next files planned
+  accDescr: src/index.ts is the only file of our code so far. It uses two parts of the MCP SDK package: one builds the server, and one connects it to the agent. Three more files are planned. src/index.ts will use src/server.ts, which will use the other two.
   src_index_ts["src/index.ts"]:::code
-  modelcontextprotocol_server["@modelcontextprotocol/server<br/>package"]:::package
-  modelcontextprotocol_server_stdio["@modelcontextprotocol/server/stdio<br/>package"]:::package
+  modelcontextprotocol_server[["@modelcontextprotocol/server<br/>package"]]:::package
+  modelcontextprotocol_server_stdio[["@modelcontextprotocol/server/stdio<br/>package"]]:::package
   src_server_ts["src/server.ts<br/>(planned)"]:::planned
   src_version_ts["src/version.ts<br/>(planned)"]:::planned
   src_tools_index_ts["src/tools/index.ts<br/>(planned)"]:::planned
@@ -42,8 +48,10 @@ Files in this diagram: [src/index.ts](../../src/index.ts). Packages:
 
 ## Imports below the tools, planned
 
-**What it shows:** which folder will import which, once `scan_page` is built.
-None of it exists yet.
+**What it shows:** None of this is built yet. `src/tools/` will use
+`src/scan/` and `src/findings/`. `src/scan/` will use two packages to drive a
+browser and run axe-core. `src/findings/` will use nothing at all.
+
 **How to read it:** an arrow points from a folder to what it imports.
 `src/findings/` imports nothing, so no arrow leaves it.
 
@@ -51,12 +59,15 @@ None of it exists yet.
 from code.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart TD
+  accTitle: Imports below the tools, planned
+  accDescr: None of this is built yet. src/tools/ will use src/scan/ and src/findings/. src/scan/ will use two packages to drive a browser and run axe-core. src/findings/ will use nothing at all.
   src_tools["src/tools/<br/>(planned)"]:::planned
   src_scan["src/scan/<br/>(planned)"]:::planned
   src_findings["src/findings/<br/>(planned)"]:::planned
-  playwright["playwright<br/>package"]:::package
-  axe_core_playwright["@axe-core/playwright<br/>package"]:::package
+  playwright[["playwright<br/>package"]]:::package
+  axe_core_playwright[["@axe-core/playwright<br/>package"]]:::package
 
   src_tools -.-> src_scan
   src_tools -.-> src_findings

@@ -53,13 +53,40 @@ them.
    diagram squashes everything into one wide row, and GitHub shrinks the
    text to fit. The one exception is the key in `README.md`, which is
    `flowchart LR` with no arrows, so its boxes stack in a column.
-2. **Two lines before every diagram.** First, what it shows. Then how to
-   read it.
+
+   Start every diagram with this line, unchanged, for bigger text and lines
+   with right angles:
+
+   ```text
+   %%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
+   ```
+
+   Then, straight after the `flowchart` line, a title and a description for
+   screen readers. The description is the "What it shows" text from rule 2.
+   The check fails a diagram without them.
+
+   ```text
+   accTitle: Imports today
+   accDescr: src/index.ts imports two packages, @modelcontextprotocol/server and @modelcontextprotocol/server/stdio.
+   ```
+2. **A description and a guide before every diagram.** First, "What it
+   shows": two or three short sentences, at about an 8th-grade reading level,
+   that say in words what the diagram shows. Someone who skips the diagram
+   should still learn what it says. Then "How to read it": what the arrows
+   and boxes mean in this diagram. Put a blank line between them, or
+   Markdown joins them into one paragraph.
 
    ```markdown
-   **What it shows:** which file imports which, today.
+   **What it shows:** `src/index.ts` is the only file of our code so far. It
+   uses two parts of the MCP SDK package: one builds the server, and one
+   connects it to the agent.
+
    **How to read it:** an arrow points from a file to what it imports.
    ```
+
+   The diagram's `accDescr` is the same text as "What it shows", without the
+   backticks, so a screen reader and a sighted reader get the same
+   description.
 
 3. **At most about 12 boxes, and aim for 8.** If a diagram needs more, split
    it into two diagrams, each with its own two lines. One clear view beats
@@ -71,6 +98,12 @@ them.
      still cross, split the diagram.
    - Arrow labels are one to three words. Put anything longer in a numbered
      list under the diagram.
+   - When a diagram shows steps in order, like the big picture, data flows
+     and tool flows, number the arrows: `|"4: address"|`. Write the number,
+     a colon, then the label, in quotes. Never `4.`, which Mermaid reads as
+     a list. A two-headed arrow takes both numbers: `|"1: request, 7: reply"|`.
+     Under the diagram, a numbered list explains each step with the same
+     numbers. Import diagrams have no numbers, because imports have no order.
    - Box labels are at most two short lines: the name, then `(planned)` or a
      few words on what it does.
    - No pair of arrows going back and forth between the same two boxes. Draw
@@ -91,7 +124,8 @@ them.
    `@modelcontextprotocol/server/stdio` is `modelcontextprotocol_server_stdio`.
    The check matches arrows to imports by these ids.
 7. **A file box shows the file's path** from the repo root:
-   `src_index_ts["src/index.ts"]`. A second line in the label can say what it
+   `src_index_ts["src/index.ts"]`. Our code is always a rectangle, `[" "]`,
+   because the check only reads file boxes in that shape. A second line in the label can say what it
    does: `src_index_ts["src/index.ts<br/>starts the server"]`.
 8. **Only code that exists is solid.** A file that `docs/structure.md` plans
    but that doesn't exist yet is drawn dashed and labelled planned:
@@ -119,7 +153,7 @@ them.
     `fail`, and holds the tool's exact words from `docs/design.md`:
 
     ```text
-    fail_no_server["Couldn't check. Nothing answered at this address."]:::fail
+    fail_no_server{{"Couldn't check. Nothing answered at this address."}}:::fail
     ```
 
     Don't rely on colour alone to tell a failure apart. Its label starts with
@@ -138,13 +172,14 @@ them.
       linkStyle default stroke:#6E7781,stroke-width:2px
     ```
 
-    | Class | For | Colour |
-    | --- | --- | --- |
-    | `code` | our code that exists | blue, solid |
-    | `planned` | our code not built yet. Wins over every other class. | grey, dashed |
-    | `package` | a package the code imports. Label ends "package". | purple |
-    | `outside` | anything outside the server: the agent, a browser, stderr | yellow |
-    | `fail` | a way a tool can fail | red, thick border |
+    | Class | For | Colour | Shape |
+    | --- | --- | --- | --- |
+    | `code` | our code that exists | blue, solid | rectangle `id["..."]` |
+    | `planned` | anything not built yet. Wins over every other class, but the box keeps its kind's shape. | grey, dashed | its kind's shape |
+    | `package` | a package the code imports. Label ends "package". | purple | double sides `id[["..."]]` |
+    | `outside` | anything outside the server: the agent, a browser | yellow | rounded `id(["..."])` |
+    | `outside` | a stream of text: stderr, stdout | yellow | cylinder `id[("...")]` |
+    | `fail` | a way a tool can fail | red, thick border | six sides `id{{"..."}}` |
 
     The key in `README.md` has no arrows, so it has no `linkStyle` line.
     A diagram with a `subgraph server` also gets
@@ -172,8 +207,9 @@ them.
 
 - What this folder is, in two sentences.
 - How to read the diagrams: what each colour and shape means, the two kinds
-  of arrow, failure boxes, and the link lists. Then the key: one box of each
-  class, in a `flowchart LR` with no arrows.
+  of arrow, the numbers on arrows, failure boxes, the link lists, and the
+  screen-reader text. Then the key: one box of each kind, in a
+  `flowchart LR` with no arrows.
 - The big picture: the agent, the server's folders in `src/`, the browser and
   the page, with the data that moves between them.
 - A table of the other pages, and a list of the tool flows (or "No tools yet").
@@ -237,11 +273,16 @@ them.
      arrow in `files.md` matches a real import, and the other way round
    - AC-5: every solid file box has a link to its file on the same page, and
      every link goes somewhere real
+   - every diagram has an `accTitle` and an `accDescr`, and every arrow is
+     one the check can read
 
    It prints each problem with the page and the AC. Fix them all and run it
    again until it prints `OK`. It does not check the rest, so do that by
    reading:
    - every diagram has its two lines and at most about 12 boxes
+   - every "What it shows" is two or three plain sentences that match the
+     diagram, and its `accDescr` is the same text
+   - every numbered list matches the numbers on the arrows
    - every term is explained the first time it appears on each page
    - every flow shows every way the tool can fail, and none ends as a pass
 6. **Stage and report.** Stage the changed pages with the code

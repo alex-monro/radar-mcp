@@ -97,7 +97,7 @@ most of them when they're needed, and the table says when to ask.
 | `plan-build-review` | Plans, builds and reviews a code change | **Only when you type it.** Every ticket that changes `src/` or adds a package. See below. |
 | `verify-change` | Builds the server and runs the checks | Inside `plan-build-review`. Otherwise, ask Claude. |
 | `project-notes` | Adds your branch's entry to `docs/notes/` | Inside `plan-build-review`. Otherwise, ask Claude. |
-| `prior-art-check` | Looks for the standard way to do something before writing it by hand | When Claude is about to build something big |
+| `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand |
 
 ### Building with the `plan-build-review` skill
 

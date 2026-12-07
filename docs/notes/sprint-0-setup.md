@@ -305,14 +305,13 @@ set of written steps that Claude follows.
 
 ### GRAVITY-63 · prior-art-check fits this project
 
-**What:** the `prior-art-check` skill now warns about this project's real
-risks: waiting written by hand around Playwright, managing a browser by hand,
-reshaping axe-core results, checking tool input without Zod (the library that
-checks input), and redoing what the MCP SDK does. Each links to its docs. Step
-1 got a new example. The other steps are unchanged.
+**What:** the `prior-art-check` skill is rewritten around one idea: assume you
+don't know, and research first. It ends with a report that teaches the reader
+in plain words and marks every claim as checked, from the project, or not
+checked, each with a source. Its triggers name this project's cases.
 
-**Why:** the old signs were written for a React app, so they would never come
-up in this server.
+**Why:** the old skill was long and written for a React app. The team wanted
+it short, honest about what is known, and useful for learning.
 
 ## Decisions
 
@@ -340,5 +339,8 @@ up in this server.
 - **A person can still be a co-author.** The attribution check only fails a
   `Co-Authored-By` line that names an agent, so a teammate can be credited for
   pair work. The catch is a list of agent names to keep up to date.
+- **prior-art-check reports claims, not a comparison table.** Every claim is
+  marked checked, from the project, or not checked, with a source. Comparing
+  several packages side by side was dropped to keep the skill short.
 
 The full list, with sources, is in `docs/decisions.md`.

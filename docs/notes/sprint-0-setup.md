@@ -136,6 +136,15 @@ the pull request changes nothing in `docs/notes/`, and says to run the
 agent. A person working without the agent, or an agent that skips the step,
 could merge with no note and nobody would notice.
 
+### GRAVITY-40 · State the Node version
+
+**What:** setup in `AGENTS.md` and the README now asks for Node 24, and
+`package.json` says the server needs Node 22.12 or newer. npm warns anyone
+installing on an older Node.
+
+**Why:** on Node 20, npm does not fail. It quietly installs an old Inspector
+that cannot run the protocol checks. This happened during GRAVITY-34.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

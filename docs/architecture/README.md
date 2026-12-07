@@ -13,6 +13,8 @@ as planned.
 The diagrams are written in [Mermaid](https://mermaid.js.org/intro/). Mermaid
 is a way to write a diagram as plain text. GitHub draws it as a picture.
 
+- **Before each diagram,** a blue "Note" box describes it in words, and a
+  green "Tip" box says how to read it.
 - **A box** is one part: a file, a folder, a package, or something outside the
   server. A package is code from npm that the project installs.
 - **The colour and shape of a box** say what kind of part it is. The label
@@ -61,14 +63,16 @@ flowchart LR
 
 ## The big picture
 
-**What it shows:** The AI agent sends a request to `src/index.ts`, and the
-reply comes back the same way. Inside the server, the request will pass
-through `src/server.ts` to a tool in `src/tools/`. The tool will use
-`src/scan/` to check the page in a browser, and `src/findings/` to turn the
-results into short text. Only `src/index.ts` is built so far.
+> [!NOTE]
+> **What it shows:** The AI agent sends a request to `src/index.ts`, and the
+> reply comes back the same way. Inside the server, the request will pass
+> through `src/server.ts` to a tool in `src/tools/`. The tool will use
+> `src/scan/` to check the page in a browser, and `src/findings/` to turn the
+> results into short text. Only `src/index.ts` is built so far.
 
-**How to read it:** start at the agent at the top and follow the arrows down.
-Dashed parts aren't built yet.
+> [!TIP]
+> **How to read it:** start at the agent at the top and follow the arrows down.
+> Dashed parts aren't built yet.
 
 An agent is the AI coding assistant a developer works with, like Claude Code.
 [MCP](https://modelcontextprotocol.io) (the Model Context Protocol) is the set of rules the agent uses to talk to

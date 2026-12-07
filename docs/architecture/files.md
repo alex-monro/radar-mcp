@@ -10,13 +10,15 @@ npm that the project installs. The
 
 ## Imports today, and the next files planned
 
-**What it shows:** `src/index.ts` is the only file of our code so far. It uses
-two parts of the MCP SDK package: one builds the server, and one connects it
-to the agent. Three more files are planned. `src/index.ts` will use
-`src/server.ts`, which will use the other two.
+> [!NOTE]
+> **What it shows:** `src/index.ts` is the only file of our code so far. It uses
+> two parts of the MCP SDK package: one builds the server, and one connects it
+> to the agent. Three more files are planned. `src/index.ts` will use
+> `src/server.ts`, which will use the other two.
 
-**How to read it:** an arrow points from a file to what it imports. Dashed
-boxes and arrows are planned.
+> [!TIP]
+> **How to read it:** an arrow points from a file to what it imports. Dashed
+> boxes and arrows are planned.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
@@ -48,12 +50,14 @@ Files in this diagram: [src/index.ts](../../src/index.ts). Packages:
 
 ## Imports below the tools, planned
 
-**What it shows:** None of this is built yet. `src/tools/` will use
-`src/scan/` and `src/findings/`. `src/scan/` will use two packages to drive a
-browser and run axe-core. `src/findings/` will use nothing at all.
+> [!NOTE]
+> **What it shows:** None of this is built yet. `src/tools/` will use
+> `src/scan/` and `src/findings/`. `src/scan/` will use two packages to drive a
+> browser and run axe-core. `src/findings/` will use nothing at all.
 
-**How to read it:** an arrow points from a folder to what it imports.
-`src/findings/` imports nothing, so no arrow leaves it.
+> [!TIP]
+> **How to read it:** an arrow points from a folder to what it imports.
+> `src/findings/` imports nothing, so no arrow leaves it.
 
 [Playwright](https://playwright.dev) is a package that drives a real browser
 from code.

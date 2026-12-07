@@ -13,12 +13,14 @@ and errors, which the agent doesn't read as messages.
 
 ## Where data goes today
 
-**What it shows:** Today the agent and `src/index.ts` send each other JSON-RPC
-messages. `src/index.ts` also writes a short status line, and any errors, to
-stderr.
+> [!NOTE]
+> **What it shows:** Today the agent and `src/index.ts` send each other JSON-RPC
+> messages. `src/index.ts` also writes a short status line, and any errors, to
+> stderr.
 
-**How to read it:** an arrow points from where data is made to where it goes.
-Its label names the data. The two-headed arrow means data goes both ways.
+> [!TIP]
+> **How to read it:** an arrow points from where data is made to where it goes.
+> Its label names the data. The two-headed arrow means data goes both ways.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
@@ -46,13 +48,15 @@ Files in this diagram: [src/index.ts](../../src/index.ts)
 
 ## Where `scan_page`'s data will go
 
-**What it shows:** None of this is built yet. The agent will send `scan_page`
-its input. `src/tools/` will pass the page's address to `src/scan/` and get
-axe-core's results back. It will pass those results to `src/findings/` and get
-short text back, then send that text to the agent.
+> [!NOTE]
+> **What it shows:** None of this is built yet. The agent will send `scan_page`
+> its input. `src/tools/` will pass the page's address to `src/scan/` and get
+> axe-core's results back. It will pass those results to `src/findings/` and get
+> short text back, then send that text to the agent.
 
-**How to read it:** start at the agent at the top. Each two-headed arrow is a
-request and its answer. Its label names both.
+> [!TIP]
+> **How to read it:** start at the agent at the top. Each two-headed arrow is a
+> request and its answer. Its label names both.
 
 [axe-core](https://github.com/dequelabs/axe-core) is a library that finds accessibility problems in a web page. A
 selector is the CSS address of one element on a page.

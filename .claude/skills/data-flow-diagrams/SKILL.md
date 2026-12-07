@@ -73,16 +73,26 @@ them.
    shows": two or three short sentences, at about an 8th-grade reading level,
    that say in words what the diagram shows. Someone who skips the diagram
    should still learn what it says. Then "How to read it": what the arrows
-   and boxes mean in this diagram. Put a blank line between them, or
-   Markdown joins them into one paragraph.
+   and boxes mean in this diagram. Put each in a GitHub alert
+   ([GitHub docs](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts)):
+   `[!NOTE]` for "What it shows", which GitHub draws blue, and `[!TIP]` for
+   "How to read it", which it draws green. Each has its own icon and title,
+   so the colour is never the only clue. Leave a blank line between the two
+   alerts, and between the second alert and the diagram.
 
    ```markdown
-   **What it shows:** `src/index.ts` is the only file of our code so far. It
-   uses two parts of the MCP SDK package: one builds the server, and one
-   connects it to the agent.
+   > [!NOTE]
+   > **What it shows:** `src/index.ts` is the only file of our code so far.
+   > It uses two parts of the MCP SDK package: one builds the server, and one
+   > connects it to the agent.
 
-   **How to read it:** an arrow points from a file to what it imports.
+   > [!TIP]
+   > **How to read it:** an arrow points from a file to what it imports.
    ```
+
+   Use no other alert types, and no other way of colouring text. GitHub
+   strips colour set by hand, and colour tricks with maths formatting read
+   badly in a screen reader.
 
    The diagram's `accDescr` is the same text as "What it shows", without the
    backticks, so a screen reader and a sighted reader get the same

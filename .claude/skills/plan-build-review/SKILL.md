@@ -162,7 +162,7 @@ Output:
 Structure:
 
 - `src/findings/` imports nothing: no MCP SDK, Playwright, axe-core, node builtins, `scan/` or `tools/`.
-- Imports run one way: `index.ts` to `server.ts` to `tools/` to `scan/` to `findings/`, and `tools/` may reach `findings/`.
+- Imports run one way: `index.ts` to `server.ts` to `tools/`. `tools/` uses both `scan/` and `findings/`, which never import each other.
 - A tool file only validates input and shapes the reply, and is registered only from `tools/index.ts`.
 
 Browser and process:

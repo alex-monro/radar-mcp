@@ -183,6 +183,15 @@ says both print an empty tool list until `scan_page` exists.
 **Why:** the scripts already existed, and an empty list looked like a broken
 server.
 
+### GRAVITY-43 · Fix the import rule
+
+**What:** `AGENTS.md`, `docs/structure.md` and the overview now say `tools/`
+uses both `scan/` and `findings/`, and that `scan/` and `findings/` never
+import each other.
+
+**Why:** the old rule allowed `scan/` to import `findings/`, but `scan/` only
+returns raw axe-core results, so it never needs to. Only `tools/` does.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

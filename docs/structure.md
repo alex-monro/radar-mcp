@@ -55,8 +55,8 @@ document is the plan, and each ticket fills in one part of it.
 One way only.
 
 ```
-index.ts → server.ts → tools/ → scan/ → findings/
-                       tools/ ────────→ findings/
+index.ts → server.ts → tools/ → scan/
+                       tools/ → findings/
 ```
 
 `findings/` is the leaf. It imports nothing from this project and no

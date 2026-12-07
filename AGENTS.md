@@ -118,8 +118,9 @@ scripts/          dev only, never shipped
 
 Files marked (planned) do not exist yet. `docs/structure.md` has the full plan.
 
-Imports run one way: `index.ts` to `server.ts` to `tools/` to `scan/` to
-`findings/`, and `tools/` may reach `findings/` directly. Nothing points back.
+Imports run one way: `index.ts` to `server.ts` to `tools/`. `tools/` uses both
+`scan/` and `findings/`. `scan/` and `findings/` never import each other, and
+nothing points back.
 
 - **`src/findings/` imports nothing.** No MCP SDK, no Playwright, no axe-core,
   no node builtins, nothing from `scan/` or `tools/`. It is the code Radar and

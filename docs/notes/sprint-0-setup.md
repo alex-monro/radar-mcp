@@ -278,6 +278,18 @@ need to be easy to read. Nothing told anyone how to write new entries, and
 no skill added them, so decisions only reached the file when someone
 remembered.
 
+### GRAVITY-61 · AGENTS.md in plain language
+
+**What:** `AGENTS.md` is rewritten at about an 8th-grade reading level. Long
+sentences became short ones or lists. Every rule, link, command and number is
+kept, and no "never" got weaker. The scope now names all five pieces after
+version one. The "say what was and wasn't checked" rule from the design is now
+listed with the others. The folder map and the two finishing skills are now
+tables, and the map says which folders are still empty.
+
+**Why:** every person and every agent reads this file first, so it has to be
+the easiest doc to follow.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

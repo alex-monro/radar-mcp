@@ -19,6 +19,16 @@ meant to fail a check is opened as a draft until that check is green again.
 A line limit blocked review fixes. Its pull request was merged with a test file
 still in it, which broke `main`.
 
+### GRAVITY-80 · The diagrams skill's rules match the stricter check
+
+**What:** the `data-flow-diagrams` skill's drawing rules now say what the
+`diagrams` check enforces since GRAVITY-68: both ends of an arrow are boxes,
+code boxes are rectangles with a path, links are plain `[text](path)`, folder
+boxes end in `/`, and every `src/` file has a box in `files.md`.
+
+**Why:** the rules still described the old, looser check, so an agent
+following them could draw a page the check rejects.
+
 ## Decisions
 
 - **Size limits in a plan are "Ask first".** A limit that blocks a fix the

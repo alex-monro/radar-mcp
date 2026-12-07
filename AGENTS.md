@@ -24,9 +24,14 @@ the AI checks all come after V1. Do not start them without agreement.
 
 ## Setup
 
-1. `npm install`
-2. `npm run build`
-3. Check the server answers both protocol eras, which are the current 2026-07-28
+1. Node 24. Check with `node -v`. With nvm:
+   `nvm install 24 && nvm alias default 24`.
+   Node 22.12 is the minimum to run the server; the checks need 22.23.4 or
+   newer, or 24.22.1 or newer. On an older Node, npm installs a broken
+   Inspector without failing.
+2. `npm ci`. Not `npm install`, which can change `package-lock.json`.
+3. `npm run build`
+4. Check the server answers both protocol eras, which are the current 2026-07-28
    handshake and the older 2025 one:
    `npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list`
    then the same command with `--protocol-era legacy`.

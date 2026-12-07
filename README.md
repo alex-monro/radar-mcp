@@ -26,9 +26,10 @@ Ask *Alex*, the **maintainer**, to add you to:
 
 ## 2. Install the tools
 
-- **[Node.js](https://nodejs.org) 20 or newer.** The MCP server package and
-  Playwright refuse anything older. GitHub checks pull requests on Node 24, so
-  24 is the safest choice. Check yours with `node -v`.
+- **[Node.js](https://nodejs.org) 24.** 22.12 is the minimum to run the
+  server, and the protocol checks need 22.23.4 or newer. On an older Node, npm
+  quietly installs a broken Inspector instead of failing. GitHub checks pull
+  requests on Node 24. Check yours with `node -v`.
 - **[git](https://git-scm.com).**
 - **[Claude Code](https://code.claude.com/docs)**. The repo's instructions and
   skills are written for agents, and the team builds with one. If you use
@@ -48,6 +49,14 @@ Use `npm ci`, not `npm install`. It installs exactly the versions in
 `package-lock.json`, so everyone has identical code, while `npm install` can
 change the lock file. The build should finish with no errors and create
 `build/index.js`.
+
+If you ran `npm install` by mistake, put the lock file back and install again
+properly:
+
+```sh
+git checkout package-lock.json
+npm ci
+```
 
 Then check the server starts and answers both versions of the MCP protocol.
 Real clients still use both, the current one and an older one.

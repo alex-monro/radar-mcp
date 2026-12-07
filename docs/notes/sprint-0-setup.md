@@ -323,6 +323,16 @@ says that `"tools": []` is the right answer until `scan_page` exists.
 said different things. Without the note, an agent could report the empty tool
 list as a failure.
 
+### GRAVITY-63 · prior-art-check fits this project
+
+**What:** the `prior-art-check` skill is rewritten around one idea: assume you
+don't know, and research first. It ends with a report that teaches the reader
+in plain words and marks every claim as checked, from the project, or not
+checked, each with a source. Its triggers name this project's cases.
+
+**Why:** the old skill was long and written for a React app. The team wanted
+it short, honest about what is known, and useful for learning.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on
@@ -352,5 +362,8 @@ list as a failure.
 - **Personal notes are optional, and the file depends on the tool.**
   `CLAUDE.local.md` for Claude Code, `~/.codex/AGENTS.md` for Codex, which
   covers every repo. Neither reaches GitHub.
+- **prior-art-check reports claims, not a comparison table.** Every claim is
+  marked checked, from the project, or not checked, with a source. Comparing
+  several packages side by side was dropped to keep the skill short.
 
 The full list, with sources, is in `docs/decisions.md`.

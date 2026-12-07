@@ -397,6 +397,15 @@ parse. A `src/` file now needs a box in `files.md`, not just a link.
 **Why:** GRAVITY-65 merged before its review. The review found ways the check
 passed while a diagram was wrong.
 
+### GRAVITY-68 · Remove the test file left on main
+
+**What:** `src/leaf.ts` and its temporary row in `docs/architecture/files.md`
+are removed. They were only there to prove the `diagrams` check fails on
+GitHub.
+
+**Why:** #36 was merged before the commit that removed them, so `main`'s own
+`diagrams` check failed.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

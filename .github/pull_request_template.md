@@ -17,4 +17,4 @@ Tick one box only.
 
 ---
 
-**Reviewer:** follow the steps in [9. Get it reviewed](https://github.com/alex-monro/radar-mcp/blob/main/README.md#9-get-it-reviewed) in the README. Whoever approves also merges and moves the ticket to Done.
+**Reviewer:** follow the steps in [8. Get it reviewed](https://github.com/alex-monro/radar-mcp/blob/main/README.md#8-get-it-reviewed) in the README. Whoever approves also merges and moves the ticket to Done.

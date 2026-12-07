@@ -97,7 +97,7 @@ most of them when they're needed, and the table says when to ask.
 
 | Skill | What it does | When it runs |
 | --- | --- | --- |
-| `plan-build-review` | Plans, builds and reviews a code change | **Only when you type it.** Every ticket that changes `src/` or adds a package. See below. |
+| `plan-build-review` | Plans, builds and reviews a code change | **Only when you type it.** Every ticket that changes `src/`, `scripts/` or `.github/workflows/`, or adds a package. See below. |
 | `verify-change` | Builds the server and runs the checks | Inside `plan-build-review`. Otherwise, ask Claude. |
 | `project-notes` | Adds your branch's entry to `docs/notes/` | Inside `plan-build-review`. Otherwise, ask Claude. |
 | `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that your change touched, and checks them against the code | Inside `plan-build-review`, before every commit that changes `src/`. Otherwise, ask Claude. |
@@ -164,7 +164,8 @@ ticket.
 
 ### 3. Build it, check it, write the note
 
-- **Changes `src/` or adds a package?** Type `/plan-build-review GRAVITY-##`.
+- **Changes `src/`, `scripts/` or `.github/workflows/`, or adds a package?**
+  Type `/plan-build-review GRAVITY-##`.
   It does all three. See
   [Building with the `plan-build-review` skill](#building-with-the-plan-build-review-skill).
 - **Docs, Jira or settings only?** Ask Claude to make the change, then ask it
@@ -224,7 +225,7 @@ git push -u origin GRAVITY-##-example-title-message
 
 | If your change... | Tick |
 | --- | --- |
-| Changes anything in `src/`, or adds a package | **Code** |
+| Changes anything in `src/`, `scripts/` or `.github/workflows/`, or adds a package | **Code** |
 | Only changes docs, Jira or settings | **Not code** |
 
 To tick a box, put an `x` between the brackets: `- [ ]` becomes `- [x]`, with
@@ -257,7 +258,7 @@ The reviewer approves it, merges it and moves your ticket to Done.
 | --- | --- | --- |
 | 1. Read the description | Read "Why this change" and "What changed" so you know what to expect. | **Conversation** tab |
 | 2. Check the checks | All four should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
-| 3. Check the box | Changes `src/` or `package.json`? **Code** should be ticked. Otherwise **Not code**. If it's wrong, ask. | "Type of change" |
+| 3. Check the box | Changes `src/`, `scripts/`, `.github/workflows/` or `package.json`? **Code** should be ticked. Otherwise **Not code**. If it's wrong, ask. | "Type of change" |
 | 4. Read what was checked | If "What was checked" is empty on a **Code** change, ask before you approve. Ask about anything risky in "Not checked". | The description |
 | 5. Look at the changes | Read each file. To ask about a line, hover over it, click the blue **+** and write your question. | **Files changed** tab |
 | 6. Approve or ask for changes | Click **Review changes**. Pick **Approve**, **Request changes** (say what to fix) or **Comment** (questions only). Click **Submit review**. | Top right of **Files changed** |

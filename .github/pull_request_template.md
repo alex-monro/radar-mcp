@@ -6,7 +6,7 @@ GRAVITY-##
 
 Tick one box only.
 
-- [ ] **Code:** changes `src/` or adds a package, and went through `/plan-build-review`
+- [ ] **Code:** changes `src/`, `scripts/` or `.github/workflows/`, or adds a package, and went through `/plan-build-review`
 - [ ] **Not code:** docs, Jira or settings only
 
 ## What changed

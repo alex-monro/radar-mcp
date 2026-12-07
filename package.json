@@ -23,6 +23,9 @@
     "typescript": "^7.0.2"
   },
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "bin": {
     "radar-mcp": "./build/index.js"
   },

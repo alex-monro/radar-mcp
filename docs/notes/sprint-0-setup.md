@@ -366,6 +366,17 @@ and the diagrams go in the same commit as the code.
 **Why:** the docs said where code goes, but nothing showed how data moves
 from the agent's request to the reply. A new teammate needs a picture.
 
+### GRAVITY-67 · Agents test their checks harder
+
+**What:** tickets that change `scripts/` or `.github/workflows/` now go
+through `/plan-build-review`, like `src/`, so a second agent tries to break
+them. `verify-change` gained a step: every check or script is tested with a
+case it must fail, one it must pass, and one where it can't run, which must
+fail. It also says to re-read skills, not work from memory.
+
+**Why:** the agents writing GRAVITY-53's check missed two holes that only an
+outside review caught.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on
@@ -407,5 +418,7 @@ from the agent's request to the reply. A new teammate needs a picture.
 - **Diagrams in Mermaid, not mind maps.** Data moves between parts in more
   than one direction, and a mind map can only draw a tree. Each diagram stays
   under about 12 boxes, because one big map was too hard to read.
+- **Scripts and workflows count as code.** They go through
+  `/plan-build-review`, because they decide what reaches `main`.
 
 The full list, with sources, is in `docs/decisions.md`.

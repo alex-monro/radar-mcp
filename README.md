@@ -230,13 +230,14 @@ git push -u origin GRAVITY-##-example-title-message
 To tick a box, put an `x` between the brackets: `- [ ]` becomes `- [x]`, with
 no spaces. After you create the pull request, you can also just click it.
 
-**Then wait for the checks.** GitHub runs four:
+**Then wait for the checks.** GitHub runs five:
 
 | Check | It fails if... |
 | --- | --- |
 | `build-and-start` | The server doesn't build, or doesn't start |
 | `notes` | Nothing was added to `docs/notes/` |
 | `attribution` | A commit or the description credits an AI agent |
+| `diagrams` | A diagram in `docs/architecture/` no longer matches the code in `src/`: a file is missing or drawn wrong, an import has no arrow, or a link goes nowhere. Ask Claude to run `data-flow-diagrams`. |
 | `src-rules` | `src/` uses `console.log`, `console.info`, `console.debug` or `console.dir`, or `src/findings/` imports something outside itself |
 
 A failed check tells you what to fix. Fix it and push again.

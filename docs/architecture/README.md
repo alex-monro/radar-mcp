@@ -5,8 +5,10 @@ agent's request to the reply, so you can see what each file does and how the
 pieces connect.
 
 The diagrams are kept up to date by the `data-flow-diagrams` skill after every
-change to `src/`. Only `src/index.ts` exists today. Everything else is drawn
-as planned.
+change to `src/`. Every pull request also runs
+`scripts/check-architecture.mjs` as the `diagrams` check, which fails if a
+diagram no longer matches the code. Only `src/index.ts` exists today.
+Everything else is drawn as planned.
 
 ## How to read the diagrams
 

@@ -4,18 +4,24 @@ under 200 lines: only things that cause damage when forgotten. -->
 
 # Radar MCP
 
-An MCP server for the Radar and Orbit accessibility tools. MCP, the Model
-Context Protocol, is the way an AI coding agent is given tools it can call.
-This server gives an agent one tool, `scan_page`, which opens a page in a real
-browser, runs axe-core on it, and returns the problems as short plain text.
+An MCP server for the Radar and Orbit accessibility tools.
+[MCP](https://modelcontextprotocol.io), the Model Context Protocol, is the way
+an AI coding agent is given tools it can call. This server gives an agent one
+tool, `scan_page`, which opens a page in a real browser, runs
+[axe-core](https://github.com/dequelabs/axe-core) on it, and returns the
+problems as short plain text.
 
 The goal is the least friction of any accessibility checker: one command to
 install, nothing to configure, and output a person can read. Full design in
 `docs/design.md`. Decisions and their reasons in `docs/decisions.md`.
 
-Stack: TypeScript, `@modelcontextprotocol/server` 2.x over stdio, Zod 4,
-Playwright with `@axe-core/playwright`. Built from the official MCP TypeScript
-tutorial, with no framework on top.
+Stack: [TypeScript](https://www.typescriptlang.org),
+[`@modelcontextprotocol/server`](https://github.com/modelcontextprotocol/typescript-sdk)
+2.x over stdio, [Zod](https://zod.dev) 4, [Playwright](https://playwright.dev)
+with [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright).
+Built from the official
+[MCP TypeScript tutorial](https://modelcontextprotocol.io/docs/develop/build-server),
+with no framework on top.
 
 ## Scope
 
@@ -24,11 +30,12 @@ the AI checks all come after V1. Do not start them without agreement.
 
 ## Setup
 
-1. Node 24. Check with `node -v`. With nvm:
-   `nvm install 24 && nvm alias default 24`.
+1. [Node](https://nodejs.org) 24. Check with `node -v`. With
+   [nvm](https://github.com/nvm-sh/nvm): `nvm install 24 && nvm alias default 24`.
    Node 22.12 is the minimum to run the server; the checks need 22.23.4 or
    newer, or 24.22.1 or newer. On an older Node, npm installs a broken
-   Inspector without failing.
+   [MCP Inspector](https://github.com/modelcontextprotocol/inspector) without
+   failing.
 2. `npm ci`. Not `npm install`, which can change `package-lock.json`.
 3. `npx playwright install chromium`. Scans use Chrome or Edge if installed,
    but development needs Playwright's own Chromium to test the fallback and

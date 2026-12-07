@@ -192,6 +192,15 @@ import each other.
 **Why:** the old rule allowed `scan/` to import `findings/`, but `scan/` only
 returns raw axe-core results, so it never needs to. Only `tools/` does.
 
+### GRAVITY-44 · Link the libraries AGENTS.md names
+
+**What:** every library and tool `AGENTS.md` names now links to its official
+page: MCP, axe-core, TypeScript, the MCP server package, Zod, Playwright, the
+axe-core Playwright package, the MCP tutorial, Node, nvm and the MCP Inspector.
+
+**Why:** `AGENTS.md` has a rule never to name a library without a link, and
+it broke that rule itself.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on

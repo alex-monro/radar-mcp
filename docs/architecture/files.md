@@ -102,3 +102,4 @@ exist but are empty. Packages: [playwright](https://playwright.dev),
 | `src/scan/index.ts` (planned) | An address and a selector | Runs a scan with Playwright and axe-core | axe-core's results |
 | `src/scan/browser.ts` (planned) | Nothing | Starts a browser the first time one is needed, reuses it, and closes it | A browser |
 | `src/findings/index.ts`, `rules.ts`, `group.ts`, `format.ts` (planned) | axe-core's results, as plain data | Sorts the worst first, groups them by problem, and writes a plain-language sentence for each | Short text a person can read |
+| [src/leaf.ts](../../src/leaf.ts) (temporary) | Nothing | Nothing | Nothing |

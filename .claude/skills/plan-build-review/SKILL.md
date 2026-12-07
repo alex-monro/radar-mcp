@@ -135,6 +135,10 @@ disable-model-invocation: true
      `docs/architecture/` changes go in the same commit, never apart.
    - Never push, and never open the pull request. The user pastes the
      description in.
+   - When the plan has a temporary commit that is pushed only to see a check
+     fail on GitHub, tell the user to open the pull request as a draft. They
+     mark it ready only after the revert is pushed and that check is green.
+     Put the same warning at the top of the report.
 
    **Done when** the user can see all of these, the notes entry is written
    and the diagrams check prints `OK`.
@@ -247,6 +251,10 @@ context.
      same setup: a case that must succeed.
    - (b) When the AC has more than one "If X, then" branch, name one check per
      branch.
+   - (c) When an AC says the change catches something the code on `main`
+     lets through, its Verify case must pass on `main` today. Run the case
+     against `main` before writing the line, and say in the line that it
+     does.
 4. **Core or deferred.** Mark every AC `[core]` (in this ticket) or `[deferred]`
    (a real requirement, left out for now, with a one-line reason). Write tasks
    only for `[core]` ACs.
@@ -257,7 +265,10 @@ context.
    - Tool Interface, only if a tool's input or output changes: the Zod schema
      and an example result
    - Tasks, each with its files, the ACs it covers, and the rules that apply
-   - Boundaries, in three tiers: Always do, Ask first, Never do
+   - Boundaries, in three tiers: Always do, Ask first, Never do. A size
+     limit (lines, files or modules) goes under Ask first with its number,
+     never under Never do, so a review fix that crosses it reaches the user
+     at step 6.
    - Known Risks
 6. **Risk check.** Go through each of these:
    - **stdout.** Anything that could write to stdout, including a dependency's

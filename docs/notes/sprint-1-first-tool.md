@@ -1,0 +1,27 @@
+# Sprint 1, the first tool
+
+**Goal:** build the first working tool, an axe-core scan. An agent calls it on
+a local page, and gets every problem back in plain English, worst first, with
+enough detail to fix it. Done when the scan finds every problem planted on a
+test page, the agent fixes them from that output alone, and a second scan
+comes back clean. axe-core only this sprint. Ends Thursday, December 10.
+
+## What happened
+
+### GRAVITY-78 · Three lessons from GRAVITY-68 added to plan-build-review
+
+**What:** the `plan-build-review` skill gained three rules. A test meant to
+show a new catch must pass on `main` first, to prove it's new. A size limit is
+an "Ask first" item, not a "Never do". A pull request that pushes a commit
+meant to fail a check is opened as a draft until that check is green again.
+
+**Why:** the GRAVITY-68 run hit all three. Its first test proved nothing new.
+A line limit blocked review fixes. Its pull request was merged with a test file
+still in it, which broke `main`.
+
+## Decisions
+
+- **Size limits in a plan are "Ask first".** A limit that blocks a fix the
+  review confirmed should reach a person, not stop the fix silently.
+
+The full list, with sources, is in `docs/decisions.md`.

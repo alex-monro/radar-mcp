@@ -35,9 +35,9 @@ the AI checks all come after V1. Do not start them without agreement.
    compare results ([Playwright browsers](https://playwright.dev/docs/browsers)).
 4. `npm run build`
 5. Check the server answers both protocol eras, which are the current 2026-07-28
-   handshake and the older 2025 one:
-   `npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list`
-   then the same command with `--protocol-era legacy`.
+   handshake and the older 2025 one: `npm run inspect:modern`, then
+   `npm run inspect:legacy`. Until `scan_page` is registered, both print
+   `"tools": []`. That is correct, not a failure.
 
 ## Rules
 

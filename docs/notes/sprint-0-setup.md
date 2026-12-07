@@ -136,31 +136,6 @@ the pull request changes nothing in `docs/notes/`, and says to run the
 agent. A person working without the agent, or an agent that skips the step,
 could merge with no note and nobody would notice.
 
-### GRAVITY-41 · Install Playwright's browser during setup
-
-**What:** setup in `AGENTS.md` now installs Playwright's own Chromium with
-`npx playwright install chromium`. Chromium is the open-source browser that
-Chrome is built on.
-
-**Why:** scans use Chrome or Edge when one is installed, so users rarely need
-it. Developers do, to test what happens when neither is there and to compare
-results between browsers.
-### GRAVITY-40 · State the Node version
-
-**What:** setup in `AGENTS.md` and the README now asks for Node 24, and
-`package.json` says the server needs Node 22.12 or newer. npm warns anyone
-installing on an older Node.
-
-**Why:** on Node 20, npm does not fail. It quietly installs an old Inspector
-that cannot run the protocol checks. This happened during GRAVITY-34.
-### GRAVITY-39 · Say who pushes and opens pull requests
-
-**What:** `AGENTS.md` now says agents commit when asked and then stop. The
-person who ran the agent pushes the branch, opens the pull request, and moves
-the ticket to In Review with the link.
-
-**Why:** the old rule said "Never push" but every ticket needs a pull request,
-and nothing said who pushes.
 ### GRAVITY-38 · Mark planned files in AGENTS.md
 
 **What:** the "Where code goes" section of `AGENTS.md` now marks every file
@@ -170,6 +145,43 @@ rule about importing `index.ts` now says it starts the server on import today.
 
 **Why:** an agent reading `AGENTS.md` would trust a safety check that does
 not exist yet.
+
+### GRAVITY-39 · Say who pushes and opens pull requests
+
+**What:** `AGENTS.md` now says agents commit when asked and then stop. The
+person who ran the agent pushes the branch, opens the pull request, and moves
+the ticket to In Review with the link.
+
+**Why:** the old rule said "Never push" but every ticket needs a pull request,
+and nothing said who pushes.
+
+### GRAVITY-40 · State the Node version
+
+**What:** setup in `AGENTS.md` and the README now asks for Node 24, and
+`package.json` says the server needs Node 22.12 or newer. npm warns anyone
+installing on an older Node.
+
+**Why:** on Node 20, npm does not fail. It quietly installs an old Inspector
+that cannot run the protocol checks. This happened during GRAVITY-34.
+
+### GRAVITY-41 · Install Playwright's browser during setup
+
+**What:** setup in `AGENTS.md` now installs Playwright's own Chromium with
+`npx playwright install chromium`. Chromium is the open-source browser that
+Chrome is built on.
+
+**Why:** scans use Chrome or Edge when one is installed, so users rarely need
+it. Developers do, to test what happens when neither is there and to compare
+results between browsers.
+
+### GRAVITY-42 · Point setup at the inspect scripts
+
+**What:** the last setup step in `AGENTS.md` now runs `npm run inspect:modern`
+and `npm run inspect:legacy` instead of the long Inspector commands. It also
+says both print an empty tool list until `scan_page` exists.
+
+**Why:** the scripts already existed, and an empty list looked like a broken
+server.
 
 ## Decisions
 

@@ -136,6 +136,15 @@ the pull request changes nothing in `docs/notes/`, and says to run the
 agent. A person working without the agent, or an agent that skips the step,
 could merge with no note and nobody would notice.
 
+### GRAVITY-41 · Install Playwright's browser during setup
+
+**What:** setup in `AGENTS.md` now installs Playwright's own Chromium with
+`npx playwright install chromium`. Chromium is the open-source browser that
+Chrome is built on.
+
+**Why:** scans use Chrome or Edge when one is installed, so users rarely need
+it. Developers do, to test what happens when neither is there and to compare
+results between browsers.
 ### GRAVITY-40 · State the Node version
 
 **What:** setup in `AGENTS.md` and the README now asks for Node 24, and

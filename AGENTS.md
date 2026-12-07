@@ -30,8 +30,11 @@ the AI checks all come after V1. Do not start them without agreement.
    newer, or 24.22.1 or newer. On an older Node, npm installs a broken
    Inspector without failing.
 2. `npm ci`. Not `npm install`, which can change `package-lock.json`.
-3. `npm run build`
-4. Check the server answers both protocol eras, which are the current 2026-07-28
+3. `npx playwright install chromium`. Scans use Chrome or Edge if installed,
+   but development needs Playwright's own Chromium to test the fallback and
+   compare results ([Playwright browsers](https://playwright.dev/docs/browsers)).
+4. `npm run build`
+5. Check the server answers both protocol eras, which are the current 2026-07-28
    handshake and the older 2025 one:
    `npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list`
    then the same command with `--protocol-era legacy`.

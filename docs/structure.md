@@ -84,8 +84,9 @@ That rule exists for three reasons:
 projects for the lint tools `eslint-plugin-boundaries` and
 `dependency-cruiser`. None of them use either. So the plan is a small script
 that reads the imports in `findings/` and fails if it finds a forbidden one.
-That's simpler than a lint plugin for one rule. It isn't written yet. It's
-planned in GRAVITY-53.
+That's simpler than a lint plugin for one rule. It's
+`scripts/check-src.sh`, run on every pull request by the `src-rules` check. It
+fails on any import in `findings/` whose path doesn't start with `./`.
 
 ## Five mistakes this layout prevents
 

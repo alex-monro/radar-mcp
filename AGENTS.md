@@ -25,8 +25,11 @@ the AI checks all come after V1. Do not start them without agreement.
 ## Setup
 
 1. `npm install`
-2. `npm run build`
-3. Check the server answers both protocol eras, which are the current 2026-07-28
+2. `npx playwright install chromium`. Scans use Chrome or Edge if installed,
+   but development needs Playwright's own Chromium to test the fallback and
+   compare results ([Playwright browsers](https://playwright.dev/docs/browsers)).
+3. `npm run build`
+4. Check the server answers both protocol eras, which are the current 2026-07-28
    handshake and the older 2025 one:
    `npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list`
    then the same command with `--protocol-era legacy`.

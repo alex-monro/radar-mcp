@@ -44,6 +44,7 @@ radar-mcp/
 │       ├── group.ts          sort worst first, group by problem
 │       └── format.ts         the text a person reads
 ├── scripts/                  dev only. never shipped
+├── .githooks/                git hooks. npm ci turns them on. never shipped
 ├── docs/
 ├── tsconfig.json             the build. excludes tests
 └── package.json              files: ["build"], so only build/ is published

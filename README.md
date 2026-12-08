@@ -184,6 +184,17 @@ ticket.
 Ask Claude to commit, or do it yourself. The message starts with the ticket
 key, like `GRAVITY-## example title message`.
 
+On a `GRAVITY-##-...` branch, a git hook
+([`prepare-commit-msg`](https://git-scm.com/docs/githooks#_prepare_commit_msg))
+adds the key for you when you commit with `git commit -m "..."` or `-F`. It
+also adds it to `git revert`, to a merge or squash merge you finish with
+`git commit -m`, to `git cherry-pick` of a commit with no key, and to commits
+made with `--no-verify`. A `git merge -m` message gets no key. It leaves a
+message that already starts with a key alone. A commit you write in the editor
+still needs the key typed. `npm ci` turns the hook on. To check, run
+`git config core.hooksPath`. It should print `.githooks`. While it's on, hooks
+in `.git/hooks`, and any global `core.hooksPath`, don't run in this clone.
+
 No line that credits the AI, like `Co-Authored-By: Claude` or "Generated
 with". The repo turns these off for Claude Code. Crediting a teammate with
 `Co-Authored-By` is fine.

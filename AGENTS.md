@@ -119,7 +119,9 @@ guess at scope will build the wrong thing and be sure it's right.
 - **Branch name starts with the ticket key.** `GRAVITY-##-example-title-message`.
   That links the branch, the commits and the pull request back to the ticket.
 - **Put the key in the commit message too.** `GRAVITY-## example title message`.
-  A `#comment` after the key posts the rest to the ticket.
+  A `#comment` after the key posts the rest to the ticket. A hook adds the key
+  to `-m` messages on a ticket branch, but it is off where `npm ci` never ran,
+  so write the key yourself.
 - **Order lives in the backlog, not in ticket titles.** Real dependencies are
   "blocks" and "is blocked by" links. Do not number ticket titles.
 - **No story points.** Count tickets.

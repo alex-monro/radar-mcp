@@ -1,0 +1,41 @@
+#!/bin/sh
+# Puts the ticket key from a GRAVITY-NN-... branch at the start of a
+# `git commit -m` or `-F` message. npm's prepare script turns it on.
+# It only ever adds the key, and every path exits 0, so it never stops a commit.
+
+msg_file=$1
+
+# Only messages typed with -m or -F. Editor, template, merge, squash and
+# reused-commit messages are left alone.
+[ "$2" = message ] || exit 0
+
+branch=$(git symbolic-ref --short -q HEAD 2>/dev/null) || exit 0
+key=$(printf '%s\n' "$branch" | sed -n 's/^\(GRAVITY-[0-9][0-9]*\).*/\1/p')
+[ -n "$key" ] || exit 0
+case $branch in
+  "$key" | "$key"-*) ;;
+  *) exit 0 ;;
+esac
+
+# Empty message: leave it, so git aborts as usual. git trims blank lines from
+# a -m or -F message before this hook runs, so a blank first line means there
+# is no message, even when -e or -s has put git's own lines under it. A line
+# starting with # is still text here. With --cleanup=verbatim git keeps a
+# leading blank line, so such a message just gets no key.
+# Trade-off: the hook isn't told git's cleanup mode, so a message git would
+# treat as empty (only # lines when git strips them, or only a sign-off) gets
+# the key and is committed.
+sed -n 1p "$msg_file" 2>/dev/null | grep -q '[^[:space:]]' || exit 0
+
+# Already keyed, or a fixup!/squash!/amend! that must match its target.
+# Checks the first non-blank line. A key may follow spaces or a [.
+sed -n '/[^[:space:]]/{p;q;}' "$msg_file" |
+  grep -qiE '^([[:space:]]*\[?GRAVITY-[0-9]|fixup! |squash! |amend! )' && exit 0
+
+tmp="$msg_file.gravity-key"
+if { printf '%s ' "$key"; cat "$msg_file"; } >"$tmp" 2>/dev/null; then
+  mv -f "$tmp" "$msg_file" 2>/dev/null || rm -f "$tmp"
+else
+  rm -f "$tmp"
+fi
+exit 0

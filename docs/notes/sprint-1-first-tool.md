@@ -39,9 +39,21 @@ box that GitHub shows with a coloured label.
 **Why:** a table and alerts are quicker to scan than a long list and loose
 paragraphs, so the README is easier for someone new to follow.
 
+### GRAVITY-81 · Epics, sprints, and no labels
+
+**What:** the `start-ticket` skill, `AGENTS.md` and the README now say how
+Jira tickets are grouped. A sprint is when a ticket is worked on. An epic is
+what it's for: GRAVITY-24 for setup, GRAVITY-6 for version one. Every task has
+an epic, and there are no labels for now.
+
+**Why:** the first tickets had labels that nothing else used, and nothing
+explained the difference between an epic and a sprint.
+
 ## Decisions
 
 - **Size limits in a plan are "Ask first".** A limit that blocks a fix the
   review confirmed should reach a person, not stop the fix silently.
+- **Epics group tickets, not labels.** Epics already say what a ticket is for.
+  A `code` label may come later if the team agrees.
 
 The full list, with sources, is in `docs/decisions.md`.

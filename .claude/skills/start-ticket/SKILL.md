@@ -45,6 +45,10 @@ check to pull requests". No numbers in titles.
 
 ## 2. Create it
 
+An epic says what a ticket is for: GRAVITY-24 for setup, GRAVITY-6 for version
+one. A sprint says when it's worked on, and an epic can run across sprints.
+Every task goes under an epic. No labels for now.
+
 Ask which epic it belongs under if it isn't obvious. Then create it in the
 GRAVITY space as a Task:
 

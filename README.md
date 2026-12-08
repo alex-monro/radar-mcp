@@ -151,8 +151,10 @@ It never pushes. That's your job (step 6).
 
 ### 1. Pick a ticket
 
-Pick one from the current sprint in Jira. Assign it to yourself and move it
-to **In Progress**. Only have one ticket in progress at a time. Or ask Claude
+Pick one from the current sprint in Jira. The sprint says when a ticket is
+worked on. Its epic says what it's for, like GRAVITY-24 for setup or GRAVITY-6
+for version one. We don't use labels for now. Assign it to yourself and move
+it to **In Progress**. Only have one ticket in progress at a time. Or ask Claude
 to "start GRAVITY-##" and the `start-ticket` skill does this and step 2 for
 you.
 

@@ -31,3 +31,11 @@ cookies and logins.
   agent.
 - **The whole scan stops after 60 seconds.** Why: axe-core's run has no time
   limit of its own, so a page that freezes would hang the tool forever.
+
+## Real pages scanned
+
+- **https://fake-university.com is the noisy test case for the ticket that
+  shapes the output.** It is a demo site full of accessibility mistakes. One
+  scan found 12 broken rules, and `color-contrast` alone listed 40 elements.
+  Use it to check that the shaped output stays short: three elements per
+  problem, then "and N more".

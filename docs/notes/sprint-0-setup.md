@@ -386,6 +386,16 @@ fail. It also says to re-read skills, not work from memory.
 **Why:** the agents writing GRAVITY-53's check missed two holes that only an
 outside review caught.
 
+### GRAVITY-47 · The ticket key goes into commit messages by itself
+
+**What:** a git hook, a small script git runs on each commit, adds the ticket
+key from the branch name to the start of a `git commit -m` message. A message
+that already has a key is left alone, and an empty one still aborts. `npm ci`
+turns the hook on, and it can never stop a commit or break an install.
+
+**Why:** people forget the key, and the key is what links a commit to its
+Jira ticket.
+
 ## Decisions
 
 - **Version one is one tool, `scan_page`.** Everything else depends on
@@ -432,5 +442,9 @@ outside review caught.
   `docs/architecture/` would also fail small fixes that change no diagram.
 - **Scripts and workflows count as code.** They go through
   `/plan-build-review`, because they decide what reaches `main`.
+- **A commit hook that only saves typing is fine.** It never blocks a
+  commit, and if it is off you type the key yourself. A diagrams hook was
+  turned down earlier because it had to enforce a rule, and a hook can be
+  skipped.
 
 The full list, with sources, is in `docs/decisions.md`.

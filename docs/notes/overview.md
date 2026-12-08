@@ -52,6 +52,7 @@ to turn the results into text. `scan/` and `findings/` never import each other.
 
 Every piece of work is a Jira ticket in the GRAVITY space, built on its own
 branch named after the ticket, and merged into `main` through a pull request.
+On a ticket branch, a git hook adds the ticket key to `git commit -m` messages.
 GitHub checks that every pull request builds and starts, that it adds an
 entry to the notes in this folder, that it carries no agent attribution, and
 that `src/` prints nothing to stdout and `src/findings/` imports nothing from

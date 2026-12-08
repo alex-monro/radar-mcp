@@ -189,7 +189,7 @@ Skills change, so never follow one from memory.
 | --- | --- | --- |
 | `verify-change` | Builds, checks both protocol versions, and runs the cases from the test plan | Before every commit |
 | `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that the change touched, then checks them against the code | Before every commit that changes `src/`. The diagrams go in the same commit as the code |
-| `project-notes` | Adds this branch's entry to the current sprint file in `docs/notes/`, adds any decisions to `docs/decisions.md`, and keeps `docs/notes/overview.md` true | Before the branch is pushed |
+| `project-notes` | Writes this ticket's own notes file, `docs/notes/sprint-<number>/GRAVITY-##.md`, adds any decisions to `docs/decisions.md`, and keeps `docs/notes/overview.md` true | Before the branch is pushed |
 
 Read `docs/notes/` first if you're new here.
 

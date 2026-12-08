@@ -133,16 +133,21 @@ them.
    read are `a --> b`, `a -.-> b`, `a <--> b` and `a <-.-> b`, each with an
    optional `|label|`, between two box ids. No chains (`a --> b --> c`), no
    `&`, and no other arrow styles. The check reports any other form.
-   Define each box on its own
-   line, then draw the arrows between box ids.
+   Define each box on its own line, then draw the arrows between box ids.
+   Both ends of every arrow must be boxes defined in the same diagram. In
+   `files.md`, arrows mean "imports", which only go one way, so two-headed
+   arrows fail there. A diagram starts with a line that is exactly
+   ```` ```mermaid ````, never inside a quote (`>`) or a list item, and
+   always has its closing fence. The check fails any other fence.
 6. **A box id is its name, in lower case, with every other character turned
    into `_`.** `src/index.ts` is `src_index_ts`.
    `@modelcontextprotocol/server/stdio` is `modelcontextprotocol_server_stdio`.
    The check matches arrows to imports by these ids.
 7. **A file box shows the file's path** from the repo root:
-   `src_index_ts["src/index.ts"]`. Our code is always a rectangle, `[" "]`,
-   because the check only reads file boxes in that shape. A second line in the label can say what it
-   does: `src_index_ts["src/index.ts<br/>starts the server"]`.
+   `src_index_ts["src/index.ts"]`. Our code is always a rectangle, `[" "]`.
+   The check fails a `src/` path in any other shape, and a box with a
+   `src_` id but no `src/` path in its label. A second line in the label
+   can say what it does: `src_index_ts["src/index.ts<br/>starts the server"]`.
 8. **Only code that exists is solid.** A file that `docs/structure.md` plans
    but that doesn't exist yet is drawn dashed and labelled planned:
 
@@ -165,6 +170,16 @@ them.
    Use a path relative to the page: `../../src/` from `docs/architecture/`,
    `../../../src/` from `flows/`. A planned file has no link, because it
    has nothing to link to. A folder box links to the folder.
+
+   Write every link as a plain `[text](path)`. An `#anchor` on the end is
+   fine. The check fails a link with a title, a path in `<angle brackets>`,
+   a reference-style link, and HTML links (`href=`), because it can't check
+   where they go.
+
+   A folder box ends in `/`: `src_scan["src/scan/"]`. It is planned while
+   the folder holds no file but `.gitkeep`, and solid once it holds code. A
+   solid arrow between two folder boxes, or from a folder to a package, is
+   right when a real import runs that way from a file inside the folder.
 11. **Failure boxes.** In a flow, a box for a way it can fail uses the class
     `fail`, and holds the tool's exact words from `docs/design.md`:
 
@@ -240,7 +255,9 @@ them.
 **`files.md`**
 
 - The import diagram: every file in `src/`, and every package a file imports.
-  Split it by folder when it passes about 12 boxes.
+  Every file in `src/` gets its own box, not only a row in the table. The
+  check fails a file that has a link but no box. Split it by folder when it
+  passes about 12 boxes.
 - A table with one row per file in `src/`: file (linked), takes in, does,
   gives back. Planned files get a row too, labelled planned, with no link.
 

@@ -386,6 +386,26 @@ fail. It also says to re-read skills, not work from memory.
 **Why:** the agents writing GRAVITY-53's check missed two holes that only an
 outside review caught.
 
+### GRAVITY-68 · Review and harden the diagrams check
+
+**What:** `scripts/check-architecture.mjs`, which the `diagrams` check runs,
+went through `/plan-build-review` after it merged. It now fails on anything
+it can't read, instead of skipping it: diagrams written in an unusual way,
+file boxes in other shapes, links in other forms, and import lines it can't
+parse. A `src/` file now needs a box in `files.md`, not just a link.
+
+**Why:** GRAVITY-65 merged before its review. The review found ways the check
+passed while a diagram was wrong.
+
+### GRAVITY-68 · Remove the test file left on main
+
+**What:** `src/leaf.ts` and its temporary row in `docs/architecture/files.md`
+are removed. They were only there to prove the `diagrams` check fails on
+GitHub.
+
+**Why:** #36 was merged before the commit that removed them, so `main`'s own
+`diagrams` check failed.
+
 ### GRAVITY-47 · The ticket key goes into commit messages by itself
 
 **What:** a git hook, a small script git runs on each commit, adds the ticket
@@ -442,6 +462,9 @@ Jira ticket.
   `docs/architecture/` would also fail small fixes that change no diagram.
 - **Scripts and workflows count as code.** They go through
   `/plan-build-review`, because they decide what reaches `main`.
+- **The diagrams check fails on what it can't read.** Learning every way to
+  write a diagram or an import would need a parser. Rejecting the rest keeps
+  the script small and never passes by accident.
 - **A commit hook that only saves typing is fine.** It never blocks a
   commit, and if it is off you type the key yourself. A diagrams hook was
   turned down earlier because it had to enforce a rule, and a hook can be

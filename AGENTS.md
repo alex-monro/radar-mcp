@@ -115,7 +115,7 @@ build, how we'll know it's done, and what is out of scope. An agent that has to
 guess at scope will build the wrong thing and be sure it's right.
 
 - **Write and start tickets with the `start-ticket` skill.** It keeps one
-  format and puts new tickets in the active sprint.
+  format, and puts tickets under an epic and in the sprint. No labels for now.
 - **Branch name starts with the ticket key.** `GRAVITY-##-example-title-message`.
   That links the branch, the commits and the pull request back to the ticket.
 - **Put the key in the commit message too.** `GRAVITY-## example title message`.

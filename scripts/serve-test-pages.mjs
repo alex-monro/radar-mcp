@@ -1,6 +1,6 @@
 /*
    Test pages for the scan tool, served from strings on http://localhost:4100.
-   Dev only, never shipped. Start with `npm run test-pages`, stop with Ctrl-C.
+   Dev only, never shipped. Start with `npm run serve-test-pages`, stop with Ctrl-C.
   
      /clean           A page with nothing wrong. Scan says no violations. (AC-6)
      /broken          Six planted problems: html-has-lang, image-alt (5 images),
@@ -104,7 +104,7 @@ const server = createServer((req, res) => {
 
 server.on("error", (error) => {
   if (error.code === "EADDRINUSE") {
-    console.error(`Port ${PORT} is in use. Stop the other test-pages server and try again.`);
+    console.error(`Port ${PORT} is in use. Stop the other serve-test-pages server and try again.`);
   } else {
     console.error(`Test pages could not start: ${error.message}`);
   }

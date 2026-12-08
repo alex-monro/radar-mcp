@@ -8,7 +8,7 @@
     "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
     "inspect:modern": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list",
     "inspect:legacy": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era legacy --method tools/list",
-    "test-pages": "node scripts/test-pages.mjs"
+    "serve-test-pages": "node scripts/serve-test-pages.mjs"
   },
   "keywords": [],
   "author": "",

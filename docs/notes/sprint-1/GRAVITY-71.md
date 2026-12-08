@@ -5,7 +5,7 @@
 **What:** the server has its first tool, `placeholder_scan`. It opens a page
 in the person's Google Chrome with a fresh, empty profile, runs axe-core, and
 returns the raw violations as text. A scan that can't finish says "Couldn't
-check" and why. `npm run test-pages` serves test pages to scan.
+check" and why. `npm run serve-test-pages` serves test pages to scan.
 
 **Why:** everything else in the sprint builds on one working scan, so the team
 built the thinnest version first, to look at real output before designing

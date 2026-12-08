@@ -8,9 +8,13 @@ sends back a short list in plain English: what's broken, who it affects, and
 what to fix first.
 
 It's an [MCP](https://modelcontextprotocol.io) server, which means an AI agent
-can use it as a tool. It runs on your own computer and uploads nothing. It's
-an assistant for building accessible sites, **not** a compliance guarantee or
-an accessibility audit.
+can use it as a tool. It runs on your own computer, and Radar itself uploads
+nothing. Your AI agent does send what it reads, including the scan results, to
+the company that runs the AI. A scan also loads the page and runs its scripts,
+the same as opening it in a browser, so it can change things on a dev server.
+[`docs/security.md`](docs/security.md) lists every known risk and how far each
+fix goes. It's an assistant for building accessible sites, **not** a
+compliance guarantee or an accessibility audit.
 
 Nothing is built yet. Version one is a single tool called `scan_page`.
 
@@ -90,6 +94,7 @@ If you see that, you're set up.
 | 5 | [`docs/structure.md`](docs/structure.md) | Where code goes. Read it before you add a file. |
 | 6 | [`docs/architecture/`](docs/architecture/README.md) | Diagrams of how data moves through the code, and what each file does. Start with its `README.md`. |
 | 7 | [`docs/decisions.md`](docs/decisions.md) | Every decision and the reason for it |
+| 8 | [`docs/security.md`](docs/security.md) | Every known security risk, what we do about it, and what that doesn't cover |
 
 > [!NOTE]
 > Your agent reads `AGENTS.md` on its own, at the start of every session. Read

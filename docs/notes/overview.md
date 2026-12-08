@@ -10,7 +10,8 @@ describe, or a button you cannot reach with a keyboard.
 MCP, the Model Context Protocol, is the standard way to give an AI agent tools
 it can call. This project is an MCP server, which is a small program on the
 developer's own computer. The agent starts it, talks to it, and closes it.
-Nothing is hosted anywhere.
+Nothing is hosted anywhere, and Radar itself uploads nothing. The agent does
+send what it reads, including scan results, to the company that runs its AI.
 
 ## Who it is for
 
@@ -60,6 +61,11 @@ outside itself.
 Every pull request starts from a template that says what changed, what was
 checked and what was not, so the reviewer can see it.
 
+Every known security risk is listed in `docs/security.md`, with what we do
+about it and what that fix doesn't cover. Every security problem, however it's
+found, becomes a ticket that adds or updates its row. `SECURITY.md` tells
+people how to report a problem privately.
+
 A ticket that changes code first goes through the `plan-build-review` skill. A
 skill is a written procedure an agent follows. This one has the agent ask
 questions, research, write a plan for a person to approve, build it, review
@@ -73,6 +79,7 @@ it, and report what was checked.
 - `docs/structure.md` for where code goes.
 - `docs/architecture/` for diagrams of how data moves through the code.
 - `docs/decisions.md` for every decision and its reason.
+- `docs/security.md` for every known security risk and how far each fix goes.
 - The notes in this folder for what has been done so far: one file per ticket
   in a folder per sprint, like `sprint-1/`, plus two older files from before
   that.

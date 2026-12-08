@@ -1,7 +1,7 @@
 # Data design
 
 Every shape of data in the server: what's in it, where it is made and where it
-goes. Only `src/index.ts` exists today, so most shapes are planned.
+goes. Shapes that aren't built yet are labelled planned.
 
 A data shape is the form a piece of data takes, such as an object with named
 fields. [JSON-RPC](https://www.jsonrpc.org/specification) is the message
@@ -46,36 +46,39 @@ flowchart TD
 
 Files in this diagram: [src/index.ts](../../src/index.ts)
 
-## Where `scan_page`'s data will go
+## Where `placeholder_scan`'s data goes
 
 > [!NOTE]
-> **What it shows:** None of this is built yet. The agent will send `scan_page`
-> its input. `src/tools/` will pass the page's address to `src/scan/` and get
-> axe-core's results back. It will pass those results to `src/findings/` and get
-> short text back, then send that text to the agent.
+> **What it shows:** The agent sends `placeholder_scan` an address.
+> `src/tools/` passes it to `src/scan/`, which opens the page in Google Chrome
+> and gets axe-core's results back. `src/tools/` turns the scan result into
+> text and replies to the agent. Later, `src/findings/` will write that text.
 
 > [!TIP]
 > **How to read it:** start at the agent at the top. Each two-headed arrow is a
-> request and its answer. Its label names both.
+> request and its answer. Its label names both. The dashed arrow is planned.
 
 [axe-core](https://github.com/dequelabs/axe-core) is a library that finds accessibility problems in a web page. A
-selector is the CSS address of one element on a page.
+selector is the CSS address of one element on a page. A violation is one rule
+that axe-core found broken, with every element that breaks it.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart TD
-  accTitle: Where the data of scan_page will go
-  accDescr: None of this is built yet. The agent will send scan_page its input. src/tools/ will pass the page's address to src/scan/ and get axe-core's results back. It will pass those results to src/findings/ and get short text back, then send that text to the agent.
+  accTitle: Where the data of placeholder_scan goes
+  accDescr: The agent sends placeholder_scan an address. src/tools/ passes it to src/scan/, which opens the page in Google Chrome and gets axe-core's results back. src/tools/ turns the scan result into text and replies to the agent. Later, src/findings/ will write that text.
   agent(["AI agent"]):::outside
   subgraph server["Inside the server"]
-    src_tools["src/tools/<br/>(planned)"]:::planned
-    src_scan["src/scan/<br/>(planned)"]:::planned
+    src_tools["src/tools/"]:::code
+    src_scan["src/scan/"]:::code
     src_findings["src/findings/<br/>(planned)"]:::planned
   end
+  browser(["Google Chrome"]):::outside
 
-  agent <-.->|"1: input, 4: reply"| src_tools
-  src_tools <-.->|"2: address, results"| src_scan
-  src_tools <-.->|"3: results, text"| src_findings
+  agent <-->|"1: url, 4: reply"| src_tools
+  src_tools <-->|"2: url, scan result"| src_scan
+  src_scan <-->|"3: page, violations"| browser
+  src_tools <-.->|"later: results, text"| src_findings
 
   classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
   classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
@@ -86,15 +89,14 @@ flowchart TD
 ```
 
 Files in this diagram: [src/tools/](../../src/tools),
-[src/scan/](../../src/scan), [src/findings/](../../src/findings). The folders
-exist but are empty.
+[src/scan/](../../src/scan). `src/findings/` is planned, so it has no link.
 
-1. The agent sends the `scan_page` input to `src/tools/`.
-2. `src/tools/` sends the address to `src/scan/`, and gets axe-core's results
-   back.
-3. `src/tools/` sends the results to `src/findings/`, and gets short text
-   back.
-4. `src/tools/` replies to the agent with that text.
+1. The agent sends `{ url }` to `src/tools/placeholder-scan.ts`.
+2. The tool gives the address to `scanPage()` in `src/scan/index.ts`, and
+   gets a scan result back.
+3. `src/scan/` opens the page in Google Chrome, runs axe-core inside it, and
+   gets the violations back.
+4. The tool turns the scan result into text and replies to the agent.
 
 `src/scan/` and `src/findings/` never call each other. `src/tools/` goes
 between them.
@@ -105,15 +107,20 @@ between them.
 | --- | --- | --- | --- |
 | JSON-RPC request | `jsonrpc`, `id`, `method` (for example `initialize` or `tools/list`), `params` | The agent | `src/index.ts`, through the MCP SDK on stdin |
 | JSON-RPC reply | `jsonrpc`, `id`, and `result` or `error` | The MCP SDK, inside `src/index.ts` | The agent, on stdout |
-| Server info | `name: "radar"`, `version: "1.0.0"` | [src/index.ts](../../src/index.ts) | The agent, in the reply to `initialize` |
+| Server info | `name: "radar"`, `version: "1.0.0"` | [src/server.ts](../../src/server.ts) | The agent, in the reply to `initialize` |
 | Status line | `"Radar MCP Server running on stdio"`, once at start | [src/index.ts](../../src/index.ts) | stderr |
 | Error text | `"Radar MCP Server error:"` and the error | [src/index.ts](../../src/index.ts) | stderr |
+| `placeholder_scan` input | `url`: an http or https address. Anything else is turned away before the tool runs. | The agent | [src/tools/placeholder-scan.ts](../../src/tools/placeholder-scan.ts) |
+| `Violation` | `id` (the axe-core rule id), `impact` (`minor`, `moderate`, `serious`, `critical` or none), `help` (one sentence), `nodes`: each with a `target`, the element's selectors | axe-core, inside Chrome. [src/scan/index.ts](../../src/scan/index.ts) checks its shape. | [src/tools/placeholder-scan.ts](../../src/tools/placeholder-scan.ts) |
+| `ScanResult` | Either `ok: true`, the page's final `url` and its `violations`, or `ok: false` and a `reason` | [src/scan/index.ts](../../src/scan/index.ts) | [src/tools/placeholder-scan.ts](../../src/tools/placeholder-scan.ts) |
+| `placeholder_scan` reply | Text: "axe-core found 6 violations on" the address, each violation with its selectors, and a last line saying what was checked. Or "Couldn't check." and the reason, marked as an error. | [src/tools/placeholder-scan.ts](../../src/tools/placeholder-scan.ts) | The agent |
 | `scan_page` input (planned) | an address, a selector (optional), a problem id (optional) | The agent | `src/tools/` |
-| axe-core results (planned) | the problems axe-core found, each with its rule id and where it is on the page | `src/scan/` | `src/findings/`, through `src/tools/` |
 | Tool result (planned) | short plain text: a summary first, then each problem, or "Couldn't check" and a next step | `src/findings/` and `src/tools/` | The agent |
 
 The MCP SDK is the official package for building an MCP server
 ([`@modelcontextprotocol/server`](https://github.com/modelcontextprotocol/typescript-sdk)).
 It reads and writes the JSON-RPC messages, so the project's code never
-touches them directly. The `scan_page` input comes from
+touches them directly. It also checks the tool's input against its
+[Zod](https://zod.dev) schema, a description of the shape the input must
+have. The `scan_page` input comes from
 [`docs/design.md`](../design.md#2-version-one-scan_page).

@@ -73,4 +73,6 @@ it, and report what was checked.
 - `docs/structure.md` for where code goes.
 - `docs/architecture/` for diagrams of how data moves through the code.
 - `docs/decisions.md` for every decision and its reason.
-- The sprint files in this folder for what has been done so far.
+- The notes in this folder for what has been done so far: one file per ticket
+  in a folder per sprint, like `sprint-1/`, plus two older files from before
+  that.

@@ -84,7 +84,7 @@ If you see that, you're set up.
 | Order | File | What you learn |
 | --- | --- | --- |
 | 1 | [`docs/notes/overview.md`](docs/notes/overview.md) | The project in plain English |
-| 2 | [The sprint files in `docs/notes/`](docs/notes/) | What we've done so far, and why |
+| 2 | [The notes in `docs/notes/`](docs/notes/) | What we've done so far, and why, one file per ticket |
 | 3 | [`AGENTS.md`](AGENTS.md) | The rules every person and every agent follows |
 | 4 | [`docs/design.md`](docs/design.md) | What we're building, who it's for, and why |
 | 5 | [`docs/structure.md`](docs/structure.md) | Where code goes. Read it before you add a file. |
@@ -105,7 +105,7 @@ most of them when they're needed, and the table says when to ask.
 | --- | --- | --- |
 | `plan-build-review` | Plans, builds and reviews a code change | **Only when you type it.** Every ticket that changes `src/`, `scripts/` or `.github/workflows/`, or adds a package. See below. |
 | `verify-change` | Builds the server and runs the checks | Inside `plan-build-review`. Otherwise, ask Claude. |
-| `project-notes` | Adds your branch's entry to `docs/notes/` | Inside `plan-build-review`. Otherwise, ask Claude. |
+| `project-notes` | Writes your ticket's own notes file in `docs/notes/sprint-<number>/` | Inside `plan-build-review`. Otherwise, ask Claude. |
 | `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that your change touched, and checks them against the code | Inside `plan-build-review`, before every commit that changes `src/`. Otherwise, ask Claude. |
 | `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand |
 | `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket |

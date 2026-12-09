@@ -10,8 +10,9 @@ November 30, 2026 · Maintainer: Alex Monro
   problems in plain English, worst first.
 - **Never a fake pass:** if a scan can't run, it says "couldn't check", never
   "no problems found".
-- **Nothing extra:** no account, no AI key, no upload. It runs on your own
-  computer.
+- **Nothing extra:** no account, no AI key, and Radar uploads nothing itself.
+  It runs on your own computer. Your AI agent still sends what it reads to the
+  company that runs the AI.
 - **An assistant, not an audit:** it helps while you build. It is not a
   compliance guarantee, and it always says what it couldn't check.
 
@@ -434,7 +435,9 @@ None of this is planned yet. These are ideas for after the tools above are built
   still counts.
 - **No upload to a Radar service by default.** Radar scans on your computer
   and sends the results to the coding agent. Uploading anything is the
-  person's choice.
+  person's choice. The agent does send what it reads to the company that runs
+  its AI, so we never claim that nothing leaves the computer. See
+  [`docs/security.md`](security.md).
 - **No claim that AI checks or keyboard testing are unique.**
   [Deque](https://docs.deque.com/devtools-for-web/4/en/devtools-igt-keyboard),
   [BrowserStack](https://www.browserstack.com/release-notes/en/meet-the-new-a11y-issue-detection-agent)

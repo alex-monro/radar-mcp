@@ -53,8 +53,8 @@ display conditions check. Do not start them without agreement.
 4. `npm run build`
 5. Check the server answers both versions of the protocol, the current
    2026-07-28 one and the older 2025 one: `npm run inspect:modern`, then
-   `npm run inspect:legacy`. Until `scan_page` is registered, both print
-   `"tools": []`. That is correct, not a failure.
+   `npm run inspect:legacy`. Both should list `placeholder_scan`, the first
+   version of `scan_page`.
 
 ## Rules
 

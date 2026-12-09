@@ -16,7 +16,9 @@ the same as opening it in a browser, so it can change things on a dev server.
 fix goes. It's an assistant for building accessible sites, **not** a
 compliance guarantee or an accessibility audit.
 
-Nothing is built yet. Version one is a single tool called `scan_page`.
+Version one is a single tool called `scan_page`. It isn't built yet. For now
+there is a first version called `placeholder_scan`, which sends back axe-core's
+raw results instead of plain English. Section 4 shows how to try it.
 
 Go through this README from top to bottom, in order.
 
@@ -68,22 +70,40 @@ npm run inspect:legacy
 ```
 
 These check the server answers both the newer and the older version of MCP.
-No tools are built yet, so each one should print:
-
-```text
-Radar MCP Server running on stdio
-{
-  "tools": []
-}
-```
-
-If you see that, you're set up.
+Each one should print `Radar MCP Server running on stdio`, then a list of
+tools that includes `"name": "placeholder_scan"`. If you see that, you're set
+up.
 
 > [!TIP]
 > If `npx` asks to install the Inspector, say yes. It's the testing tool these
 > two commands use.
 
-## 4. Read these, in this order
+## 4. Try the first tool
+
+You need [Google Chrome](https://www.google.com/chrome/) installed. For now,
+the tool only uses Chrome.
+
+1. Run `npm run build`, if you haven't already.
+2. Start Claude Code in the `radar-mcp` folder. The repo's `.mcp.json` tells
+   it about the server, called `radar`. Say yes when Claude Code asks whether
+   to use it.
+3. Ask: "use placeholder_scan on https://example.com". Use any page you like.
+
+It opens the page in Chrome, with a fresh profile that has no cookies or
+logins, and sends back every problem axe-core found, with the elements that
+have it. If the scan couldn't run, it says "Couldn't check" and why.
+
+**To practise on pages on your own computer,** run `npm run serve-test-pages`
+in a second terminal, then scan `http://localhost:4100/broken`. That page has
+six problems planted on purpose. `http://localhost:4100/clean` has none. The
+list of every test page is at the top of `scripts/serve-test-pages.mjs`.
+
+> [!NOTE]
+> The results are raw for now: rule names and CSS selectors, not plain
+> English, and every element is listed, so a busy page gives a long result.
+> The tool that writes the short plain-English version comes later.
+
+## 5. Read these, in this order
 
 | Order | File | What you learn |
 | --- | --- | --- |
@@ -100,7 +120,7 @@ If you see that, you're set up.
 > Your agent reads `AGENTS.md` on its own, at the start of every session. Read
 > it yourself too, so you know the rules it's following.
 
-## 5. The skills
+## 6. The skills
 
 A skill is a set of written steps that Claude follows. They live in
 `.claude/skills/`. You don't need to remember when to use them. Claude runs
@@ -133,13 +153,13 @@ What happens:
 3. It tells you what was checked and what wasn't, and gives you a pull request
    description ready to paste.
 
-It never pushes. That's your job (step 6).
+It never pushes. That's your job (section 7, step 5).
 
 > [!NOTE]
 > Skills load when a Claude Code session starts. After you pull a new or
 > changed skill, start a new session.
 
-## 6. Do a ticket
+## 7. Do a ticket
 
 ### Who does what
 

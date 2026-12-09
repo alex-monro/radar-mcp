@@ -36,17 +36,24 @@ found".
 
 ## Where things stand
 
-Nothing is built yet. `src/index.ts` is still the server from the official MCP
-tutorial, and it has no tools. The folders the code will go in exist but are
-empty:
+The server has one tool, `placeholder_scan`, a first version of `scan_page`.
+It opens a page in the person's own Google Chrome, with a fresh, empty profile
+so it sees none of their cookies or logins. It runs axe-core and returns
+axe-core's results as they are, not yet in plain English. If the scan can't
+finish, it says "Couldn't check" and why. Its name is a placeholder until the
+team picks one.
+
+The code sits in these folders:
 
 - `src/tools/` holds the tools the agent can call.
 - `src/scan/` holds the browser and axe-core code.
-- `src/findings/` turns results into plain English. It imports nothing, so the
-  Radar site and the Orbit extension can reuse it later.
+- `src/findings/` will turn results into plain English. It is still empty. It
+  will import nothing, so the Radar site and the Orbit extension can reuse it
+  later.
 
-Imports only go one way. `tools/` uses `scan/` to run the scan and `findings/`
-to turn the results into text. `scan/` and `findings/` never import each other.
+Imports only go one way. `tools/` uses `scan/` to run the scan and, later,
+`findings/` to turn the results into text. `scan/` and `findings/` never
+import each other.
 
 ## How the team works
 

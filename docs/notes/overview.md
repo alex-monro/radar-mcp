@@ -10,7 +10,8 @@ describe, or a button you cannot reach with a keyboard.
 MCP, the Model Context Protocol, is the standard way to give an AI agent tools
 it can call. This project is an MCP server, which is a small program on the
 developer's own computer. The agent starts it, talks to it, and closes it.
-Nothing is hosted anywhere.
+Nothing is hosted anywhere, and Radar itself uploads nothing. The agent does
+send what it reads, including scan results, to the company that runs its AI.
 
 ## Who it is for
 
@@ -36,17 +37,24 @@ found".
 
 ## Where things stand
 
-Nothing is built yet. `src/index.ts` is still the server from the official MCP
-tutorial, and it has no tools. The folders the code will go in exist but are
-empty:
+The server has one tool, `placeholder_scan`, a first version of `scan_page`.
+It opens a page in the person's own Google Chrome, with a fresh, empty profile
+so it sees none of their cookies or logins. It runs axe-core and returns
+axe-core's results as they are, not yet in plain English. If the scan can't
+finish, it says "Couldn't check" and why. Its name is a placeholder until the
+team picks one.
+
+The code sits in these folders:
 
 - `src/tools/` holds the tools the agent can call.
 - `src/scan/` holds the browser and axe-core code.
-- `src/findings/` turns results into plain English. It imports nothing, so the
-  Radar site and the Orbit extension can reuse it later.
+- `src/findings/` will turn results into plain English. It is still empty. It
+  will import nothing, so the Radar site and the Orbit extension can reuse it
+  later.
 
-Imports only go one way. `tools/` uses `scan/` to run the scan and `findings/`
-to turn the results into text. `scan/` and `findings/` never import each other.
+Imports only go one way. `tools/` uses `scan/` to run the scan and, later,
+`findings/` to turn the results into text. `scan/` and `findings/` never
+import each other.
 
 ## How the team works
 
@@ -59,6 +67,11 @@ that `src/` prints nothing to stdout and `src/findings/` imports nothing from
 outside itself.
 Every pull request starts from a template that says what changed, what was
 checked and what was not, so the reviewer can see it.
+
+Every known security risk is listed in `docs/security.md`, with what we do
+about it and what that fix doesn't cover. Every security problem, however it's
+found, becomes a ticket that adds or updates its row. `SECURITY.md` tells
+people how to report a problem privately.
 
 A ticket that changes code first goes through the `plan-build-review` skill. A
 skill is a written procedure an agent follows. This one has the agent ask
@@ -73,6 +86,7 @@ it, and report what was checked.
 - `docs/structure.md` for where code goes.
 - `docs/architecture/` for diagrams of how data moves through the code.
 - `docs/decisions.md` for every decision and its reason.
+- `docs/security.md` for every known security risk and how far each fix goes.
 - The notes in this folder for what has been done so far: one file per ticket
   in a folder per sprint, like `sprint-1/`, plus two older files from before
   that.

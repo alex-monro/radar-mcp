@@ -7,8 +7,8 @@ pieces connect.
 The diagrams are kept up to date by the `data-flow-diagrams` skill after every
 change to `src/`. Every pull request also runs
 `scripts/check-architecture.mjs` as the `diagrams` check, which fails if a
-diagram no longer matches the code. Only `src/index.ts` exists today.
-Everything else is drawn as planned.
+diagram no longer matches the code. The server has one tool today,
+`placeholder_scan`. Parts that aren't built yet are drawn as planned.
 
 ## How to read the diagrams
 
@@ -67,10 +67,10 @@ flowchart LR
 
 > [!NOTE]
 > **What it shows:** The AI agent sends a request to `src/index.ts`, and the
-> reply comes back the same way. Inside the server, the request will pass
-> through `src/server.ts` to a tool in `src/tools/`. The tool will use
-> `src/scan/` to check the page in a browser, and `src/findings/` to turn the
-> results into short text. Only `src/index.ts` is built so far.
+> reply comes back the same way. Inside the server, the request passes through
+> `src/server.ts` to a tool in `src/tools/`. The tool uses `src/scan/` to check
+> the page in Google Chrome. Later, `src/findings/` will turn the results into
+> short text.
 
 > [!TIP]
 > **How to read it:** start at the agent at the top and follow the arrows down.
@@ -86,22 +86,22 @@ messages.
 %%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart TD
   accTitle: The big picture of Radar MCP
-  accDescr: The AI agent sends a request to src/index.ts, and the reply comes back the same way. Inside the server, the request will pass through src/server.ts to a tool in src/tools/. The tool will use src/scan/ to check the page in a browser, and src/findings/ to turn the results into short text. Only src/index.ts is built so far.
+  accDescr: The AI agent sends a request to src/index.ts, and the reply comes back the same way. Inside the server, the request passes through src/server.ts to a tool in src/tools/. The tool uses src/scan/ to check the page in Google Chrome. Later, src/findings/ will turn the results into short text.
   agent(["AI agent"]):::outside
   subgraph server["Inside the server"]
     src_index_ts["src/index.ts"]:::code
-    src_server_ts["src/server.ts<br/>(planned)"]:::planned
-    src_tools["src/tools/<br/>(planned)"]:::planned
-    src_scan["src/scan/<br/>(planned)"]:::planned
+    src_server_ts["src/server.ts"]:::code
+    src_tools["src/tools/"]:::code
+    src_scan["src/scan/"]:::code
     src_findings["src/findings/<br/>(planned)"]:::planned
   end
-  browser(["Browser<br/>(planned)"]):::planned
+  browser(["Google Chrome"]):::outside
 
   agent <-->|"1: request, 7: reply"| src_index_ts
-  src_index_ts -.->|"2: request"| src_server_ts
-  src_server_ts -.->|"3: request"| src_tools
-  src_tools -.->|"4: address"| src_scan
-  src_scan -.->|"5: opens page"| browser
+  src_index_ts -->|"2: request"| src_server_ts
+  src_server_ts -->|"3: request"| src_tools
+  src_tools -->|"4: address"| src_scan
+  src_scan -->|"5: opens page"| browser
   src_tools -.->|"6: results"| src_findings
 
   classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
@@ -113,32 +113,34 @@ flowchart TD
 ```
 
 Files in this diagram: [src/index.ts](../../src/index.ts),
-[src/tools/](../../src/tools), [src/scan/](../../src/scan),
-[src/findings/](../../src/findings). The folders exist but are empty.
+[src/server.ts](../../src/server.ts), [src/tools/](../../src/tools),
+[src/scan/](../../src/scan). `src/findings/` is planned, so it has no link.
 
-Only step 1 and step 7 work today, and there are no tools yet, so the reply
-lists none. Once `scan_page` is built, a scan will go like this:
+A scan goes like this today:
 
 1. The agent sends a request to `src/index.ts`.
 2. `src/index.ts` hands it to the server that `src/server.ts` builds.
 3. The server passes it to the tool in `src/tools/`.
 4. The tool gives the page's address to `src/scan/`.
-5. `src/scan/` opens the page in the browser, runs axe-core, and hands the
+5. `src/scan/` opens the page in Google Chrome, runs axe-core, and hands the
    results back to the tool.
-6. The tool gives the results to `src/findings/`, which turns them into short
-   text.
-7. The tool sends that text back to the agent, the same way the request came
+6. Planned: the tool will give the results to `src/findings/`, which will
+   turn them into short text. Today the tool skips this step and writes
+   axe-core's results out as they are.
+7. The tool sends its text back to the agent, the same way the request came
    in.
 
-What the planned parts will do, from [`docs/structure.md`](../structure.md):
+What each part does, from [`docs/structure.md`](../structure.md):
 
 - `src/tools/` holds one file per tool. A tool is an action the agent can ask
-  the server to do. The first one is `scan_page`.
+  the server to do. The only one today is `placeholder_scan`. Its name is a
+  placeholder until the team picks one.
 - `src/scan/` opens the page in a real browser and runs
   [axe-core](https://github.com/dequelabs/axe-core), a library that finds
   accessibility problems in a web page.
-- `src/findings/` turns axe-core's results into short text a person can read.
-  It imports nothing, so other Radar products can share it.
+- `src/findings/` (planned) will turn axe-core's results into short text a
+  person can read. It will import nothing, so other Radar products can share
+  it.
 
 ## The pages
 
@@ -152,5 +154,5 @@ What the planned parts will do, from [`docs/structure.md`](../structure.md):
 A tool flow page shows one tool from the request to the reply, and every way
 it can fail. Each one lives in `flows/`.
 
-No tools yet. `scan_page` gets its flow page once its file exists in
-`src/tools/`.
+- [placeholder_scan](flows/placeholder_scan.md): opens a page in Google
+  Chrome, runs axe-core, and returns its raw results.

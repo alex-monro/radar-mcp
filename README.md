@@ -8,11 +8,17 @@ sends back a short list in plain English: what's broken, who it affects, and
 what to fix first.
 
 It's an [MCP](https://modelcontextprotocol.io) server, which means an AI agent
-can use it as a tool. It runs on your own computer and uploads nothing. It's
-an assistant for building accessible sites, **not** a compliance guarantee or
-an accessibility audit.
+can use it as a tool. It runs on your own computer, and Radar itself uploads
+nothing. Your AI agent does send what it reads, including the scan results, to
+the company that runs the AI. A scan also loads the page and runs its scripts,
+the same as opening it in a browser, so it can change things on a dev server.
+[`docs/security.md`](docs/security.md) lists every known risk and how far each
+fix goes. It's an assistant for building accessible sites, **not** a
+compliance guarantee or an accessibility audit.
 
-Nothing is built yet. Version one is a single tool called `scan_page`.
+Version one is a single tool called `scan_page`. It isn't built yet. For now
+there is a first version called `placeholder_scan`, which sends back axe-core's
+raw results instead of plain English. Section 4 shows how to try it.
 
 Go through this README from top to bottom, in order.
 
@@ -64,22 +70,40 @@ npm run inspect:legacy
 ```
 
 These check the server answers both the newer and the older version of MCP.
-No tools are built yet, so each one should print:
-
-```text
-Radar MCP Server running on stdio
-{
-  "tools": []
-}
-```
-
-If you see that, you're set up.
+Each one should print `Radar MCP Server running on stdio`, then a list of
+tools that includes `"name": "placeholder_scan"`. If you see that, you're set
+up.
 
 > [!TIP]
 > If `npx` asks to install the Inspector, say yes. It's the testing tool these
 > two commands use.
 
-## 4. Read these, in this order
+## 4. Try the first tool
+
+You need [Google Chrome](https://www.google.com/chrome/) installed. For now,
+the tool only uses Chrome.
+
+1. Run `npm run build`, if you haven't already.
+2. Start Claude Code in the `radar-mcp` folder. The repo's `.mcp.json` tells
+   it about the server, called `radar`. Say yes when Claude Code asks whether
+   to use it.
+3. Ask: "use placeholder_scan on https://example.com". Use any page you like.
+
+It opens the page in Chrome, with a fresh profile that has no cookies or
+logins, and sends back every problem axe-core found, with the elements that
+have it. If the scan couldn't run, it says "Couldn't check" and why.
+
+**To practise on pages on your own computer,** run `npm run serve-test-pages`
+in a second terminal, then scan `http://localhost:4100/broken`. That page has
+six problems planted on purpose. `http://localhost:4100/clean` has none. The
+list of every test page is at the top of `scripts/serve-test-pages.mjs`.
+
+> [!NOTE]
+> The results are raw for now: rule names and CSS selectors, not plain
+> English, and every element is listed, so a busy page gives a long result.
+> The tool that writes the short plain-English version comes later.
+
+## 5. Read these, in this order
 
 | Order | File | What you learn |
 | --- | --- | --- |
@@ -90,12 +114,13 @@ If you see that, you're set up.
 | 5 | [`docs/structure.md`](docs/structure.md) | Where code goes. Read it before you add a file. |
 | 6 | [`docs/architecture/`](docs/architecture/README.md) | Diagrams of how data moves through the code, and what each file does. Start with its `README.md`. |
 | 7 | [`docs/decisions.md`](docs/decisions.md) | Every decision and the reason for it |
+| 8 | [`docs/security.md`](docs/security.md) | Every known security risk, what we do about it, and what that doesn't cover |
 
 > [!NOTE]
 > Your agent reads `AGENTS.md` on its own, at the start of every session. Read
 > it yourself too, so you know the rules it's following.
 
-## 5. The skills
+## 6. The skills
 
 A skill is a set of written steps that Claude follows. They live in
 `.claude/skills/`. You don't need to remember when to use them. Claude runs
@@ -109,6 +134,7 @@ most of them when they're needed, and the table says when to ask.
 | `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that your change touched, and checks them against the code | Inside `plan-build-review`, before every commit that changes `src/`. Otherwise, ask Claude. |
 | `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand |
 | `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket |
+| `security-check` | Checks a change against [`docs/security.md`](docs/security.md), asks this project's security questions, and writes any new risks into the list | Type `/security-check plan` while planning a code change and `/security-check review` before you commit it. GRAVITY-85 will run it inside `plan-build-review`. |
 
 ### Building with the `plan-build-review` skill
 
@@ -130,13 +156,13 @@ What happens:
 3. It tells you what was checked and what wasn't, and gives you a pull request
    description ready to paste.
 
-It never pushes. That's your job (step 6).
+It never pushes. That's your job (section 7, step 5).
 
 > [!NOTE]
 > Skills load when a Claude Code session starts. After you pull a new or
 > changed skill, start a new session.
 
-## 6. Do a ticket
+## 7. Do a ticket
 
 ### Who does what
 

@@ -53,8 +53,8 @@ display conditions check. Do not start them without agreement.
 4. `npm run build`
 5. Check the server answers both versions of the protocol, the current
    2026-07-28 one and the older 2025 one: `npm run inspect:modern`, then
-   `npm run inspect:legacy`. Until `scan_page` is registered, both print
-   `"tools": []`. That is correct, not a failure.
+   `npm run inspect:legacy`. Both should list `placeholder_scan`, the first
+   version of `scan_page`.
 
 ## Rules
 
@@ -79,8 +79,13 @@ display conditions check. Do not start them without agreement.
   anything an AI judged are shown in separate sections, always.
 - **No AI call inside the server.** The agent using the tool is the AI. There
   is no Radar account and no AI API key.
-- **No upload anywhere by default.** Scans run locally and the results go back
-  to the agent.
+- **Radar uploads nothing itself.** Scans run locally and the results go back
+  to the agent. The agent then sends what it reads to the company that runs
+  its AI, so never write that nothing leaves the computer.
+- **Every security problem becomes a ticket, however it's found.** That covers
+  a Dependabot alert, a private report, a reviewer, or anyone else. The
+  ticket's first step is to add or update its row in `docs/security.md`. Never
+  call a fix "stopped" if it only makes a risk smaller.
 - **Output stays short.** Claude Code warns past 10,000 tokens in one tool
   result. Summary first, three locations per problem, then "and N more".
 - **Full details stay reachable.** Every problem carries its axe-core rule id,

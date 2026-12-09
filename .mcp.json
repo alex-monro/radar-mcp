@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "radar": {
+      "command": "node",
+      "args": ["build/index.js"]
+    }
+  }
+}

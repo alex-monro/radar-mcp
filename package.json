@@ -7,7 +7,8 @@
     "prepare": "node -e \"if(require('fs').existsSync('.git'))try{require('child_process').execFileSync('git',['--git-dir=.git','config','core.hooksPath','.githooks'],{stdio:'ignore',env:Object.fromEntries(Object.entries(process.env).filter(e=>!/^GIT_/i.test(e[0])))})}catch(e){}\"",
     "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
     "inspect:modern": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list",
-    "inspect:legacy": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era legacy --method tools/list"
+    "inspect:legacy": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era legacy --method tools/list",
+    "serve-test-pages": "node scripts/serve-test-pages.mjs"
   },
   "keywords": [],
   "author": "",

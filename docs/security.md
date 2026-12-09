@@ -1,0 +1,133 @@
+# Security
+
+Every security risk we know of, what we do about it, and how far that goes.
+
+Radar MCP opens any web address an AI agent gives it, in a real browser, and
+sends what it finds back to the agent. A hostile page can try to steer the
+agent, and a steered agent can choose where the browser goes. This list keeps
+track of what can go wrong.
+
+**Being open about limits matters as much as the fixes.** AI can now be used to
+find and use security holes. So every row says plainly what its fix covers and
+what it doesn't. A fix that only makes a risk smaller is never called
+"stopped".
+
+## How this list grows
+
+- **Every code ticket checks this list.** The plan names the rows the change
+  adds, changes or stops. The review checks that against the code. A new risk
+  gets a row with all seven columns, an honest limit, and a source in
+  [Sources](#sources).
+- **Every security problem becomes a ticket, however it's found.** That covers
+  a Dependabot alert, a private report, a reviewer, or anyone else. The
+  ticket's first step is to add or update its row here.
+- **Update the status of any row your change affects.** Status describes
+  `main`, not open pull requests.
+- **Keep the table sorted by priority.** Within a priority, put the most
+  harmful risk first.
+
+**Not automatic yet.** The `security-check` skill (GRAVITY-84), running it
+from `plan-build-review` (GRAVITY-85), and the notes check for a Security line
+(GRAVITY-87) aren't built yet. Until they are, each code ticket checks this
+list and updates its rows by hand.
+
+## The columns
+
+- **Priority** is how bad the risk is and how soon to deal with it. One of:
+  - **Critical:** in the code today, and lets a page reach past the browser
+    onto the computer.
+  - **Very High:** in the code today, and lets a page harm the person's files
+    or other machines, or turn the AI against them.
+  - **High:** serious harm, but the fix is already being built, or it's cheap
+    and could be lost any day.
+  - **Medium:** must be fixed before the first public release on npm.
+  - **Low:** leads to a wrong answer, wasted time or a local side effect, but
+    not harm to the computer.
+  - **Very Low:** already mostly stopped, or belongs to a feature that isn't
+    built yet.
+- **Risk** is what could go wrong, in plain words: who or what does it, and
+  what it harms.
+- **How we stop it** is the fix: the setting, code, check or rule that deals
+  with the risk.
+- **Status** is where `main` is today. One of: stopped, partly stopped, not
+  stopped yet, not checked. "Not checked" means we can't see whether the fix
+  is on, and says who can.
+- **How far the fix goes** is what the fix can do once it's built. One of:
+  - **fully:** the fix closes the risk as described.
+  - **partly:** it makes the risk harder or smaller, but doesn't close it.
+  - **can't be stopped by us:** only the agent, Chrome or the person can.
+- **What it covers and what it doesn't** is the honest limit of the fix.
+  Every row needs one.
+- **Where** is the test, check, file or ticket that does it.
+
+## The list
+
+| Priority | Risk | How we stop it | Status | How far the fix goes | What it covers and what it doesn't | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| Critical | Chrome runs with its sandbox off. The sandbox is Chrome's wall between a web page and your computer. Playwright turns it off unless asked not to, and the scan code from GRAVITY-71 doesn't ask. | Set `chromiumSandbox: true` when Chrome starts. | Not stopped yet | Fully | Turns Chrome's normal protection back on. Doesn't protect against a bug in Chrome nobody has fixed yet. For that we rely on the person keeping Chrome updated. | GRAVITY-88 |
+| Very High | The AI is steered into scanning an internal address (your router, the company intranet, the cloud address `169.254.169.254`), or into sending data out inside an address such as `https://evil.example/?data=SECRET` | Scan localhost by default, enforced in the server. Other addresses need an opt-in setting. When it's on, all browser traffic goes through a small local proxy that looks up each real address and refuses private and cloud ranges. Block service workers and route WebSockets, because both slip past Playwright's request interception. Use a tested library for address checks, not our own code. | Not stopped yet | Fully by default, partly when opted in | Localhost stays allowed, because scanning your own site is the point of the tool. In the default mode a page on your localhost can still reach anything, because it's your own code. When opted in, the AI can still be tricked into scanning an attacker's address with data in it. Only the person's permission prompt catches that. DNS rebinding (an address that changes what it points to after it's checked) means checking the first address alone is not enough. | GRAVITY-89 (a decision first) |
+| Very High | A page hides instructions in its text to trick the AI (prompt injection) | Show page text as a quote, cut it short, and label it as text from the page, not instructions. Take each problem's help text from axe-core's own rule list, read in Node, not from the page. Accept only rule ids on that list. Cap the length of selectors. | Not stopped yet | Partly | Quoting stops a page from faking the layout of our output. Using axe-core's own help text removes most page-written text. Selectors are written by the page, so some page text always reaches the AI. Nobody knows a complete fix for prompt injection (OWASP). The last line of defence is the agent asking the person before risky actions. | GRAVITY-74 |
+| Very High | A page attacks the computer through downloads, permissions or background scripts | Turn downloads off (`acceptDownloads: false`, which defaults to on). Grant no permissions, such as camera or location. Block service workers (`serviceWorkers: 'block'`). | Not stopped yet | Fully, for those three paths | Covers only downloads, permissions and service workers. Other attacks on the browser are covered by the sandbox row. | GRAVITY-88 |
+| High | The scan sees your logged-in browser, with your cookies and accounts | Start a fresh, empty browser profile for every scan, never your own. Playwright makes a temporary profile and deletes it when the browser closes. Test that no cookies come through. | Not stopped yet | Fully | Covers your own Chrome's cookies, saved logins and extensions. Doesn't cover a local site that logs you in by itself, or a dev server that trusts any request from your own computer. | GRAVITY-71 |
+| High | A page sends the AI to a bad address, or redirects to a file on your computer | Only open `http` and `https` addresses. After the page loads, check where it really ended up. If that isn't `http` or `https`, return "Couldn't check". | Not stopped yet | Fully | Covers `file:`, `javascript:`, `data:` and other non-web addresses, both at the start and after redirects. Doesn't decide which web addresses are safe. That's the "internal address" row above. | GRAVITY-71 |
+| High | A password or key gets committed to the repo. The repo is public, so anyone can read it the moment it's pushed. | GitHub secret scanning and push protection block it. | Not checked: Alex to confirm it's on | Partly | Catches the kinds of key GitHub knows how to spot. A password in a format of our own can still get through. Only repo admins can see whether it's on. On 2026-12-08 Mike, who has push rights but not admin, got no answer from GitHub's settings API. Back to Very Low once Alex confirms. | GitHub settings, GRAVITY-83 |
+| High | Someone finds a security hole and has no private way to tell us, so they post it in a public issue where attackers read it before we've fixed it | `SECURITY.md` says how to report privately. Alex turns on GitHub's private vulnerability reporting, which only admins can. | Not stopped yet | Partly | Gives people a private way to report. Doesn't make them use it, and doesn't fix the hole: every report still becomes a ticket and a row here. The repo is public, so anyone can read the code and look for holes. | `SECURITY.md` (GRAVITY-82), GRAVITY-83 |
+| High | Someone takes our package name on npm before we do | Claim `radar-mcp` on npm early. It was unclaimed on 2026-12-08. | Not stopped yet | Partly | Stops someone taking our exact name. Doesn't stop lookalike names such as `radar-mcp-server`. | GRAVITY-90 |
+| High | Someone publishes a fake version of our package with a stolen npm token | Publish only from GitHub Actions with npm trusted publishing. Turn on "Require two-factor authentication and disallow tokens". Provenance, a signed record of which commit built the package, then comes automatically. | Not stopped yet | Fully, for stolen tokens | There's no long-lived token left to steal. Doesn't stop bad code that gets reviewed and merged into `main`. | GRAVITY-91 |
+| Medium | A new risk gets into the code and nobody writes it down, so this list goes out of date | A security skill that `plan-build-review` runs on every code ticket, at the plan and at the review. Every route a risk comes in by leads to a ticket and a row (see [How this list grows](#how-this-list-grows)). Each ticket's notes file has a Security line, and the `notes` check makes sure it's there. | Not stopped yet | Partly | Covers risks found while building, and those reported by Dependabot, a person or a reviewer. Doesn't catch a risk nobody notices. The check only proves the line was written, not that it's right. That's what the review is for. | GRAVITY-84, GRAVITY-85, GRAVITY-87 |
+| Medium | People who install our package get package versions we never tested | Pin our packages to the exact versions we tested. Also ship `npm-shrinkwrap.json`, a lockfile that npm publishes with the package. Pinning only `package.json` fixes our own packages, but the packages they depend on can still change. `package-lock.json` is not used by people who install us. Dependabot tells us when a safer version comes out. | Not stopped yet | Fully, for surprise updates | People get exactly the versions we tested. If one of those has a flaw, they get the flaw too until we release again. npm advises against shrinkwrap for libraries, but it fits a tool people install and run, like ours. | GRAVITY-86 |
+| Medium | A package we use has a known security hole | Dependabot alerts warn us. | Not stopped yet | Partly | Covers holes that are already known and reported. An alert doesn't fix anything: a person has to update and release. Unknown holes aren't covered. | GRAVITY-83 |
+| Medium | Our GitHub checks are attacked through a changed Action or an over-powered token | Pin every Action to a full commit SHA (today all use tags like `@v7`). Set `permissions: contents: read` in every workflow (none do today). Keep using `pull_request`, never `pull_request_target`. | Partly stopped | Fully, for those paths | The trigger is already right. Doesn't protect against a GitHub account with merge rights being taken over. | `.github/workflows/`, GRAVITY-92 |
+| Medium | Page text reaches the company that runs the AI | Can't be stopped, because the agent has to read the result. Say so honestly in the docs instead of "nothing is uploaded". Send as little as we can: never return axe-core's `html` field or the page's text. Make screenshots opt-in when they arrive. | Not stopped yet | Can't be stopped by us | Sending less cuts what leaves the computer, but every result is about the page, and it all goes to the AI's company. GRAVITY-71's scan returns only rule ids, help text and selectors. | GRAVITY-82 |
+| Low | A page fakes a clean result. axe-core runs inside the page, so the page can replace it and report "no problems". | Run axe-core in an "isolated world": a separate copy of JavaScript that sees the page's elements but none of the page's scripts. `@axe-core/playwright` doesn't offer this, so we build it with Chrome's DevTools Protocol. | Not stopped yet | Partly | Stops the page's scripts swapping or changing axe-core. Doesn't stop a page changing its own elements while it's scanned, for example hiding problems. It's more of our own code to keep secure. | GRAVITY-93 |
+| Low | A page or many scans use up the computer: a page that never finishes, a huge page, huge output, many scans at once | A time limit on each scan. A limit on how many scans run at once. A cap on output size. The MCP spec says servers must rate limit tool calls. | Not stopped yet | Fully | GRAVITY-71 adds a 60-second time limit. The limit on scans at once and the output cap don't exist yet. Protects the person's own computer, nothing beyond that. | GRAVITY-71, GRAVITY-94 |
+| Low | A scan changes things on your dev server | Can't be stopped by us. Say so in the docs. Every scan uses a fresh profile, so it's never logged in. | Not stopped yet | Can't be stopped by us | A scan loads the page and runs its scripts. If loading `/logout` or `/reset-db` changes something, the scan changes it too. The fresh profile limits the harm to what a logged-out visitor can do. | GRAVITY-82 |
+| Very Low | Something prints to the output the server uses to talk to the agent, and the server breaks | The `src-rules` check fails any pull request that does it. | Partly stopped | Partly | Catches `console.log`, `console.info`, `console.debug` and `console.dir` in `src/`. Doesn't catch `process.stdout.write`, or a package we use printing to stdout. | `scripts/check-src.sh` |
+| Very Low | An agent follows a bad instruction in a ticket, or pushes code | Ticket text is untrusted input. Agents never push. A check rejects agent attribution in git history. | Partly stopped | Partly | These are rules in `AGENTS.md`. Only the attribution rule is enforced by code. The rest rely on the agent and the person. | `AGENTS.md`, `scripts/check-attribution.sh` |
+| Very Low | Features after V1 bring new risks: the keyboard test pressing "Delete" or "Pay", a local results viewer open to other websites through DNS rebinding, requests to support logins | Each of those tickets adds its rows here before it's built. | Not stopped yet | Partly | A process step, not code. It works only if the ticket is written with it. | Each future ticket |
+
+Don't block `localhost` or other local addresses. Scanning your own local site
+is the whole point of the tool. The risk is opening an address the person
+didn't mean to.
+
+## Sources
+
+- Playwright's `chromiumSandbox` defaults to off:
+  [launch options](https://playwright.dev/docs/api/class-browsertype#browser-type-launch).
+  Confirmed in Playwright 1.65.1's own code, which adds `--no-sandbox` unless
+  it's `true`.
+- `acceptDownloads` defaults to on, and `serviceWorkers` defaults to "allow":
+  [newContext options](https://playwright.dev/docs/api/class-browser#browser-new-context).
+- Request interception misses service workers, and WebSockets need
+  `routeWebSocket`:
+  [BrowserContext.route](https://playwright.dev/docs/api/class-browsercontext#browser-context-route).
+- Servers must rate limit tools and clean their output, and tool annotations
+  are untrusted:
+  [MCP tools spec](https://modelcontextprotocol.io/specification/latest/server/tools).
+- Blocking private addresses, DNS rebinding, and not writing our own address
+  checks:
+  [MCP security best practices](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices).
+- No complete fix for prompt injection:
+  [OWASP LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
+- Running axe-core in an isolated world: prior art in
+  [iris #501](https://github.com/frankbria/iris/pull/501) and
+  [browser-valet #43](https://github.com/ThilinaTLM/browser-valet/pull/43).
+  These are other projects, not official docs.
+- axe-core's rule list and help text load in Node: tested on 2026-12-08 with
+  [`axe.getRules()`](https://github.com/dequelabs/axe-core/blob/develop/doc/API.md#api-name-axegetrules)
+  in axe-core 4.14.1, which returned 105 rules.
+- `npm-shrinkwrap.json` is published with the package, and npm advises against
+  it for libraries:
+  [npm docs](https://docs.npmjs.com/cli/v11/configuring-npm/npm-shrinkwrap-json).
+- Trusted publishing, automatic provenance, and "disallow tokens":
+  [npm trusted publishers](https://docs.npmjs.com/trusted-publishers).
+- Pin Actions to commit SHAs, keep token permissions minimal, and avoid
+  `pull_request_target`:
+  [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use).
+- GitHub only shows a repo's security settings to admins: checked on
+  2026-12-08. For a user with push rights but not admin,
+  `gh api repos/alex-monro/radar-mcp` returned no `security_and_analysis`.
+- Not checked yet: whether Chrome skips a proxy for localhost by default (the
+  Chromium docs page returned an error), and whether Chrome's
+  [Local Network Access](https://developer.chrome.com/blog/local-network-access)
+  rules apply to automated scans.

@@ -150,7 +150,9 @@ What happens:
 
 1. It asks you a few questions, then writes a plan. **It builds nothing until
    you approve the plan.**
-2. It builds it, checks it, and a second agent tries to break it.
+2. It builds it, checks it, and a second agent tries to break it. The
+   `security-check` skill checks it against [`docs/security.md`](docs/security.md)
+   at the plan and at the review.
 3. It tells you what was checked and what wasn't, and gives you a pull request
    description ready to paste.
 

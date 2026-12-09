@@ -193,6 +193,7 @@ Skills change, so never follow one from memory.
 | Skill | What it does | When |
 | --- | --- | --- |
 | `verify-change` | Builds, checks both protocol versions, and runs the cases from the test plan | Before every commit |
+| `security-check` | Checks the change against `docs/security.md` and this project's security questions, writes any new rows, and adds a Security line to the notes file | At the plan and at the review of every code ticket. `/plan-build-review` runs it. Otherwise, `/security-check plan` and `/security-check review` |
 | `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that the change touched, then checks them against the code | Before every commit that changes `src/`. The diagrams go in the same commit as the code |
 | `project-notes` | Writes this ticket's own notes file, `docs/notes/sprint-<number>/GRAVITY-##.md`, adds any decisions to `docs/decisions.md`, and keeps `docs/notes/overview.md` true | Before the branch is pushed |
 

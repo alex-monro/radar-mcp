@@ -83,9 +83,10 @@ Run it as `/learning-check predict`, before any code is written.
 3. **What was asked.** The ticket key, and what was asked in one or two
    sentences, in their words.
 4. **Review question.** In their `concepts.md`, find the concept with the
-   earliest **Review on** date that has passed. Ask one question on it. First
-   ask how sure they are: sure, unsure or guessing. If no date has passed,
-   skip this and say so.
+   earliest **Next review** date that has passed. Only that one comes up this
+   ticket. Ask one question that tests its **What to review**, not some other
+   part of the concept. First ask how sure they are: sure, unsure or
+   guessing. If no date has passed, skip this and say so.
 5. **3 to 5 questions** about what the change should do and how. Pick
    questions where a wrong guess teaches something: where the code will go,
    what can fail, what a package does, what the agent sees. Before each
@@ -188,13 +189,17 @@ questions on the code):
 - In both columns, join steps with `→`, oldest first. Put **—** in a column if
   the concept hasn't come up that way yet. Replace the **—** the first time
   it does.
-- **Review on:** set from the newest step in either column, with the rule in
-  brackets, like `2026-12-12 (Wrong: 3 days)`:
+- **Next review:** set from the newest step in either column, with the rule
+  in brackets, like `2026-12-12 (Wrong: 3 days)`:
   - Wrong: in 3 days
   - Partly: in 1 week
   - Right: in 1 month. If the step before was also Right, double the last
     gap: 2 months, then 4.
   - A Wrong or Partly starts the gaps over.
+- **What to review:** the specific point they missed, in a few words, from
+  the newest Wrong or Partly, like "finally runs even after return". Take it
+  from the record's answer for that question. After a Right, write "the
+  concept in general".
 - **Where to learn:** the official docs link from Go deeper.
 
 

@@ -163,6 +163,7 @@ most of them when they're needed, and the table says when to ask.
 | `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand |
 | `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket |
 | `security-check` | Checks a change against [`docs/security.md`](docs/security.md), asks this project's security questions, and writes any new risks into the list | Type `/security-check plan` while planning a code change and `/security-check review` before you commit it. GRAVITY-85 will run it inside `plan-build-review`. |
+| `learning-check` | Asks you to predict what a change will do before the code is written, then checks how well you understand it after, and keeps a private record in `.learning/` | Type `/learning-check predict` before the code and `/learning-check understand` after it, on every code ticket. GRAVITY-100 will run it inside `plan-build-review`. |
 
 ### Building with the `plan-build-review` skill
 

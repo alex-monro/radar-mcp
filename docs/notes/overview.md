@@ -78,6 +78,10 @@ skill is a written procedure an agent follows. This one has the agent ask
 questions, research, write a plan for a person to approve, build it, review
 it, and report what was checked.
 
+The team keeps learning records, on how well each person understands the code,
+in a private repo. Each person clones it into `.learning/`, which git ignores,
+and nothing from it goes into this public repo.
+
 ## Where to read more
 
 - `README.md` for a new teammate's first steps, in order.

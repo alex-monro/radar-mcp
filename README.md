@@ -78,6 +78,34 @@ up.
 > If `npx` asks to install the Inspector, say yes. It's the testing tool these
 > two commands use.
 
+### Set up the learning records
+
+Every code ticket runs a learning check, and its records are kept in a
+private repo.
+
+1. Ask **Mike** to invite you to
+   [mtq01/gravity-learning](https://github.com/mtq01/gravity-learning), then
+   accept the invite.
+2. From the `radar-mcp` folder, clone it into `.learning`, then check git
+   ignores it:
+
+   ```sh
+   git clone https://github.com/mtq01/gravity-learning.git .learning
+   git check-ignore .learning
+   ```
+
+   The second command should print `.learning`. If it prints nothing, stop
+   and tell the team before you write any records.
+3. Commit and push records from inside `.learning/`, never from `radar-mcp`.
+
+For pushing, pulling and everything else, read
+[gravity-learning's README](https://github.com/mtq01/gravity-learning#readme).
+You'll get a 404 page until you've accepted the invite.
+
+> [!WARNING]
+> This repo is public. Never copy anything from a record into it: not into
+> notes, commits or pull requests.
+
 ## 4. Try the first tool
 
 You need [Google Chrome](https://www.google.com/chrome/) installed. For now,

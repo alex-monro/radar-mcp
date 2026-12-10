@@ -112,6 +112,11 @@ display conditions check. Do not start them without agreement.
   to every agent and every tool, whatever its own default is. The
   `attribution` check on every pull request enforces it
   (`scripts/check-attribution.sh`).
+- **Learning records never go in this repo.** They live in the private
+  gravity-learning repo, cloned into `.learning/`, which `.gitignore` keeps
+  out of git. Their contents never appear in this repo's notes, commits or
+  pull requests, because this repo is public. Commit and push records only
+  from inside `.learning/`.
 
 ## Working from Jira
 

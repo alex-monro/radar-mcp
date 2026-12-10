@@ -4,3 +4,6 @@ build
 # personal, not shared
 CLAUDE.local.md
 .claude/settings.local.json
+
+# private learning records, cloned from gravity-learning. Never commit them here.
+.learning/

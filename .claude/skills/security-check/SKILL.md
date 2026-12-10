@@ -173,8 +173,9 @@ Add one line to the ticket's notes file,
   `**Security:** stops "Chrome runs with its sandbox off" (now Stopped).`
 
 If the notes file doesn't exist yet, create it with only the heading, in the
-format the `project-notes` skill gives, and the Security line. `project-notes`
-fills in the rest later. It updates the file, so the line stays.
+format the `project-notes` skill gives, and the Security line. Find the
+sprint number the way `project-notes` does: from Jira, otherwise ask.
+`project-notes` fills in the rest later. It updates the file, so the line stays.
 
 ## The report
 

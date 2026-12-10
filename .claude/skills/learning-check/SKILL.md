@@ -21,12 +21,13 @@ fresh each time too. They change. Don't work from memory.
 - **Answers are kept as written.** Fix typos in everyday words only. Never
   change technical words, code names, commands or numbers, even if they're
   wrong. A wrong command is part of the record.
-- **Verdicts are blunt and come with evidence.** ✅ right, 🟡 partly, ❌ wrong.
+- **Verdicts are words, blunt, and come with evidence.** Right, Partly or
+  Wrong, never emojis: a screen reader reads ❌ as "cross mark".
   Each one gives the reason and the file and line, or the source.
 - **Every explanation links its source,** an official doc where one exists,
   per `.claude/skills/prior-art-check`. The AI can be wrong, so the person
   must be able to check.
-- **"I don't know" is a fine answer.** Mark it ❌, then teach it right there.
+- **"I don't know" is a fine answer.** Mark it Wrong, then teach it right there.
 - **One question at a time.** Ask, wait for the answer, then ask the next.
   Never show the answer before they've tried.
 - **Short.** About 10 minutes for each part.
@@ -118,11 +119,11 @@ the pull request.
    Record two things for each question, separately:
    - **Help needed:** alone (no help), with a hint (a nudge or a pointer), or
      explained (an explanation or a diagram).
-   - **Verdict:** ✅, 🟡 or ❌ on the answer itself. An answer given alone can
-     still be 🟡 or ❌. Then explain what was missing, with its source.
-3. **Predicted versus built.** Mark each prediction ✅, 🟡 or ❌, with the
+   - **Verdict:** Right, Partly or Wrong on the answer itself. An answer
+     given alone can still be Partly or Wrong. Then explain what was missing, with its source.
+3. **Predicted versus built.** Mark each prediction Right, Partly or Wrong, with the
    reason and the file and line in the code.
-4. **Go deeper.** For each concept they got 🟡 or ❌:
+4. **Go deeper.** For each concept they got Partly or Wrong:
    - **Sources:** the official docs page.
    - **Exercises:** one or two short ones, as a tick list. They're done on a
      scratch branch, never on `main` or the ticket branch.
@@ -181,17 +182,18 @@ questions on the code):
   history splits in half.
 - **Seen in:** add a link to the record.
 - **Guesses (before the code):** for a prediction or the review question, add
-  how sure they were, then the verdict, like `Sure ❌`.
+  how sure they were, then the verdict, like `Sure, wrong`.
 - **Code questions (after):** for a question on the code, add the verdict
-  alone, like `🟡`. There was no guess first, so there's no "how sure".
+  alone, like `Partly`. There was no guess first, so there's no "how sure".
 - In both columns, join steps with `→`, oldest first. Leave a column empty if
   the concept hasn't come up that way yet.
-- **Review on:** set from the newest step in either column:
-  - ❌: in 3 days
-  - 🟡: in 1 week
-  - ✅: in 1 month. If the step before was also ✅, double the last gap: 2
-    months, then 4.
-  - A ❌ or 🟡 starts the gaps over.
+- **Review on:** set from the newest step in either column, with the rule in
+  brackets, like `2026-12-12 (Wrong: 3 days)`:
+  - Wrong: in 3 days
+  - Partly: in 1 week
+  - Right: in 1 month. If the step before was also Right, double the last
+    gap: 2 months, then 4.
+  - A Wrong or Partly starts the gaps over.
 - **Where to learn:** the official docs link from Go deeper.
 
 
@@ -207,7 +209,7 @@ columns:
 | Answered by | Name |
 | Prompted by | Name |
 | What was built | A few words |
-| Predictions | Count of verdicts on the predictions, like `✅ 2 · 🟡 1 · ❌ 2` |
+| Predictions | Count of verdicts on the predictions, like `2 right · 1 partly · 2 wrong` |
 | Understanding | Count of help needed, like `3 alone · 1 with a hint · 1 explained` |
 | Focus next | The one thing to study |
 
@@ -219,7 +221,8 @@ Add 1 to the project's **Records** count in the Projects table.
 
 - **Records:** add the record to each part of the code the change touched.
 - **The person's column:** set it from this record's verdicts on that part:
-  the most common one, and the lower one if there's a tie.
+  the most common one, and the lower one if there's a tie. Write it as Right,
+  Partly or Wrong.
 - **New parts:** add a row for any part of the code that isn't there yet,
   with `—` for everyone else.
 - **Built now:** remove "(planned)" from a part once it exists in the code.

@@ -30,7 +30,7 @@ disable-model-invocation: true
      only those inputs.
 4. **The task folder.** Save each step's output in a temporary folder outside
    the repo, `$TMPDIR/plan-build-review-<task-slug>/`, as `research.md`,
-   `plan.md` and `review.md`.
+   `plan.md`, `goldfish.md` and `review.md`.
    - `<task-slug>` is the ticket key plus a short kebab-case name, for example
      `GRAVITY-##-example-title-message`.
    - The work itself goes in the repo.
@@ -78,13 +78,21 @@ disable-model-invocation: true
      the plan) on the task and the research. Save its list as `security.md`
      in the task folder. Then hand the Planner the inputs the step lists and
      that list.
-   - **Output.** Its plan.
-   - **Done when** its plan is saved, and it has a Security heading that
-     covers every row in the security-check list.
+   - **Goldfish review.** Once the plan is saved, run
+     `.claude/skills/goldfish-review` on it, with the task confirmed at
+     step 1 as the intent. Save its report as `goldfish.md` in the task
+     folder. If it has Fix findings, hand them to the Planner with its inputs
+     and the plan, for one round of changes. Don't run the goldfish again.
+   - **Output.** Its plan, and the goldfish report.
+   - **Done when** its plan is saved, it has a Security heading that covers
+     every row in the security-check list, and `goldfish.md` is saved.
 4. **Plan approval.**
    - Show a short version of the plan, and the decisions the user has to make.
    - Show the security-check list: the rows the change stops or changes, the
      rows it must not break, and any new risks.
+   - Show the goldfish report, and what the Planner changed for each Fix. If
+     the review said "Couldn't check" or a goldfish didn't run, say that the
+     plan wasn't read cold, or which part wasn't.
    - Ask: approve, or change (say what).
    - On "approve", write the user's answers to the decisions into the plan.
    - "Change" goes back to step 3. Add the current plan and the user's change

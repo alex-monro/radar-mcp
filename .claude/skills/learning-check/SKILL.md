@@ -185,8 +185,9 @@ questions on the code):
   how sure they were, then the verdict, like `Sure, wrong`.
 - **Code questions (after):** for a question on the code, add the verdict
   alone, like `Partly`. There was no guess first, so there's no "how sure".
-- In both columns, join steps with `→`, oldest first. Leave a column empty if
-  the concept hasn't come up that way yet.
+- In both columns, join steps with `→`, oldest first. Put **—** in a column if
+  the concept hasn't come up that way yet. Replace the **—** the first time
+  it does.
 - **Review on:** set from the newest step in either column, with the rule in
   brackets, like `2026-12-12 (Wrong: 3 days)`:
   - Wrong: in 3 days

@@ -67,7 +67,11 @@ folder if it doesn't exist yet. A sprint's goal lives on the sprint in Jira.
 3. Add any decisions, to the ticket's file and to `docs/decisions.md`.
 4. Reread `overview.md` against the code, `docs/structure.md` and
    `docs/design.md`. Update it if this branch changed the big picture.
-5. Show the diff. Commit only when asked, and never push.
+5. Show the diff. Next to it, list what you left out of the notes and why:
+   a change too small to mention, a commit later undone, a detail that
+   lives in another file. Show the list to the person, and never write it
+   into the notes. Write "Nothing left out" only if that is true. Commit only
+   when asked, and never push.
 
 ## Writing rules
 

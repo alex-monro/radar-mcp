@@ -271,8 +271,11 @@ context.
 1. **Choices.** For each real choice, list the options from the research.
    Weigh them against the friction rules in `docs/design.md`, how easy the code
    will be to maintain, and the shared core's boundary. Pick one, with a
-   one-line reason. A new dependency is always an open decision, with two or
-   three options and a recommended default. Never pick one quietly.
+   one-line reason. A choice that sets the project's direction is always an
+   open decision for the user, with two or three options, the trade-offs in
+   plain language and a recommended default: a dependency, the output format,
+   the tool's inputs, the shared core's boundary, or scope. Never pick one
+   quietly.
 2. **Requirements.** Write them as AC-1, AC-2 and so on (acceptance criteria).
    - Use these sentence patterns where they make it clearer: "The system shall
      X", "When X, the system shall Y", "If X, then the system shall Y".

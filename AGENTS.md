@@ -98,6 +98,12 @@ display conditions check. Do not start them without agreement.
 - **Check the docs before choosing a pattern.** The MCP packages and Playwright
   both change often. `.claude/skills/prior-art-check` is the process for this.
   Never name a library or API without a link.
+- **The person makes the decisions, not the agent.** When a choice would set
+  the project's direction (anything that belongs in `docs/decisions.md`), the
+  agent gives two or three options, the trade-offs in plain language, and a
+  recommended default. The person chooses. Asked to "just pick", the agent
+  gives its recommendation and why, and waits for a yes. Small choices with
+  an obvious default, like a variable name, the agent makes and says so.
 - **Agents never push.** Commit when asked, then stop. The person who ran the
   agent pushes the branch and opens the pull request.
 - **No agent attribution anywhere in git history.** Commit messages and pull

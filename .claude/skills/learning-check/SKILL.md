@@ -18,6 +18,9 @@ fresh each time too. They change. Don't work from memory.
   private gravity-learning repo. Never put anything from a record in this
   repo: not in `docs/notes/`, commits, pull requests or Jira. This repo is
   public.
+- **Their answer and the correct answer are never mixed.** Their words go
+  only under **Your answer**, **Your prediction** and Teach it back. The
+  right answer goes only under **Correct answer** or a **Correction** note.
 - **Answers are kept as written.** Fix typos in everyday words only. Never
   change technical words, code names, commands or numbers, even if they're
   wrong. A wrong command is part of the record.
@@ -92,7 +95,8 @@ Run it as `/learning-check predict`, before any code is written.
    what can fail, what a package does, what the agent sees. Before each
    answer, ask how sure they are.
 6. **Write the record.** Copy `.learning/templates/record.md` to
-   `.learning/projects/<project>/<KEY-##>.md`. Fill in the details table,
+   `.learning/projects/<project>/<KEY-##>-<name>.md`, with their name in
+   lowercase, like `GRAVITY-88-mike.md`. Fill in the details table,
    What was asked, and Predict. Leave the rest as it is in the template.
 7. Tell them the Predict part is saved, and to run
    `/learning-check understand` once the code is written.
@@ -122,25 +126,28 @@ the pull request.
      explained (an explanation or a diagram).
    - **Verdict:** Right, Partly or Wrong on the answer itself. An answer
      given alone can still be Partly or Wrong. Then explain what was missing, with its source.
-3. **Predicted versus built.** Mark each prediction Right, Partly or Wrong, with the
-   reason and the file and line in the code.
-4. **Go deeper.** For each concept they got Partly or Wrong:
-   - **Sources:** the official docs page.
-   - **Exercises:** one or two short ones, as a tick list. They're done on a
-     scratch branch, never on `main` or the ticket branch.
-   - **Diagram:** a Mermaid diagram, if it helps.
+3. **Predicted versus built.** Mark each prediction Right, Partly or Wrong.
+   Its **Correct answer** says what the code really does, with the file and
+   line.
+4. **Go deeper.** One row in the Go deeper table for each concept they got
+   Partly or Wrong:
+   - **Source:** the official docs page.
+   - **Exercises:** one or two short ones, numbered, joined with `<br>`.
+     They're done on a scratch branch, never on `main` or the ticket branch.
+   - **Diagram:** a Mermaid diagram below the table, if it helps.
    - **Front-end comparison:** what it's like in front-end code, such as
      React or the browser. Say where the comparison stops being true. Leave it
      out if there's no accurate one.
 5. **Teach it back.** Ask them to explain the main idea in two lines, as if
-   to a teammate. Keep their words. If it's wrong, say what's wrong.
+   to a teammate. Keep their words. If it's wrong, say what's wrong in a
+   **Correction** note below it.
 6. **Focus next.** The one thing to study next.
 7. **Fill in the rest of the record,** then update the tables. See
    [Updating the tables](#updating-the-tables).
 8. **Check the record will render** on GitHub: tables have the right number
-   of columns, collapsed sections have both `<details>` and `</details>`,
-   alerts start with `> [!NOTE]` and the like, and placeholders use `{}` not
-   `<>`.
+   of columns, a `|` inside a cell is written `\|`, collapsed sections have
+   both `<details>` and `</details>`, alerts start with `> [!NOTE]` and the
+   like, and placeholders use `{}` not `<>`.
 9. **Give them the command to push.** The agent never pushes. Commit before
    pulling: `git pull --rebase` refuses to run with uncommitted changes.
 
@@ -162,7 +169,7 @@ It's Part 1 and Part 2, with three changes:
 2. **"Prompted by"** is whoever built it. Read it from the builder's record or
    the pull request.
 3. **The record is their own:** `<KEY-##>-<name>.md`, like
-   `GRAVITY-71-alex.md`, with their name in lowercase. Never write into the
+   `GRAVITY-71-alex.md`, named like every record. Never write into the
    builder's record.
 
 For Part 2, read the change from the pull request: `git diff main...<branch>`
@@ -171,7 +178,7 @@ the tables as usual, for the person catching up.
 
 ## Updating the tables
 
-Do all four, every time. Read each file first.
+Do all five, every time. Read each file first.
 
 ### 1. The person's `concepts.md`
 
@@ -228,13 +235,27 @@ Add 1 to the project's **Records** count in the Projects table.
 - **Records:** add the record to each part of the code the change touched.
 - **The person's column:** set it from this record's verdicts on that part:
   the most common one, and the lower one if there's a tie. Write it as Right,
-  Partly or Wrong.
+  Partly or Wrong. If the change touched that part but no question covered
+  it, write **Not asked**, unless the cell already has a verdict. A verdict
+  always replaces **Not asked**. **—** means only "never worked on it".
 - **New parts:** add a row for any part of the code that isn't there yet,
   with `—` for everyone else.
 - **Built now:** remove "(planned)" from a part once it exists in the code.
 - **Diagrams:** add a link once that part has its own flow chart in
   `docs/architecture/flows/`. Use full GitHub links, like
   `https://github.com/alex-monro/radar-mcp/blob/main/docs/architecture/flows/<file>.md`.
+
+### 5. The person's **Next up**
+
+Last, rewrite the **Next up** box at the top of their `concepts.md` from the
+tables you just updated. Never add to it: replace all of it.
+
+- **Next review:** the earliest **Next review** date, and its concepts.
+- **Code to work on:** their Wrong and Partly parts in each project's
+  `map.md`, then their **Not asked** parts.
+- **Focus next:** from their newest record, linking to it.
+
+Link each line to where it comes from. Keep it to these three lines.
 
 ## A new person
 
@@ -243,7 +264,8 @@ The first time someone answers:
 1. Copy `.learning/templates/concepts.md` to
    `.learning/people/<name>/concepts.md`. Use their name in lowercase for the
    folder. Put their name in the heading, set the code map links, and delete
-   the example row.
+   the example row. Add a link to it under **Where to start** in
+   `.learning/README.md`.
 2. Add a column with their name to every project's `map.md`, with `—` in
    every row.
 3. Tell them to ask the owner of gravity-learning for an invite. Only the

@@ -8,10 +8,11 @@ sends back a short list in plain English: what's broken, who it affects, and
 what to fix first.
 
 It's an [MCP](https://modelcontextprotocol.io) server, which means an AI agent
-can use it as a tool. It runs on your own computer, and Radar itself uploads
-nothing. Your AI agent does send what it reads, including the scan results, to
-the company that runs the AI. A scan also loads the page and runs its scripts,
-the same as opening it in a browser, so it can change things on a dev server.
+can use it as a tool. It runs on your own computer, and Radar has no server of
+its own: results go only to your AI agent. Your agent does send what it reads,
+including the scan results, to the company that runs the AI. A scan also loads
+the page and runs its scripts, the same as opening it in a browser, so the
+page can send data where it likes and change things on a dev server.
 [`docs/security.md`](docs/security.md) lists every known risk and how far each
 fix goes. It's an assistant for building accessible sites, **not** a
 compliance guarantee or an accessibility audit.
@@ -162,7 +163,7 @@ most of them when they're needed, and the table says when to ask.
 | `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that your change touched, and checks them against the code | Inside `plan-build-review`, before every commit that changes `src/`. Otherwise, ask Claude. |
 | `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand |
 | `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket |
-| `security-check` | Checks a change against [`docs/security.md`](docs/security.md), asks this project's security questions, and writes any new risks into the list | Type `/security-check plan` while planning a code change and `/security-check review` before you commit it. GRAVITY-85 will run it inside `plan-build-review`. |
+| `security-check` | Checks a change against [`docs/security.md`](docs/security.md), asks this project's security questions, and writes any new risks into the list | Inside `plan-build-review`, at the plan and at the review. Otherwise, type `/security-check plan` or `/security-check review`. |
 | `learning-check` | Asks you to predict what a change will do before the code is written, then checks how well you understand it after, and keeps a private record in `.learning/` | Inside `plan-build-review`: predict at step 1, before you've seen a plan, and understand at step 7. Reviewing someone else's pull request? Type `/learning-check catch-up GRAVITY-##` (see section 7, step 8). |
 
 ### Building with the `plan-build-review` skill

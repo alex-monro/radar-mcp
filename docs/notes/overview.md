@@ -10,8 +10,9 @@ describe, or a button you cannot reach with a keyboard.
 MCP, the Model Context Protocol, is the standard way to give an AI agent tools
 it can call. This project is an MCP server, which is a small program on the
 developer's own computer. The agent starts it, talks to it, and closes it.
-Nothing is hosted anywhere, and Radar itself uploads nothing. The agent does
-send what it reads, including scan results, to the company that runs its AI.
+Nothing is hosted anywhere, and Radar sends its results only to the agent. The
+agent does send what it reads, including scan results, to the company that
+runs its AI, and the page being scanned can load whatever it asks for.
 
 ## Who it is for
 

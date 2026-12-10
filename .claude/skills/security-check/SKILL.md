@@ -63,18 +63,25 @@ step.
 Run these from the repo root:
 
 ```sh
-git diff --stat main...HEAD
+git fetch origin main
+git diff --stat origin/main...HEAD
+git diff --stat HEAD
 git status --short
 ```
 
-The first shows what this branch changed since it left `main`. The second
-shows changes not committed yet.
+The first updates `origin/main`, because the local `main` is often out of
+date. The second shows what this branch committed since it left `main`. The
+third shows changes not committed yet, and the fourth also lists new files git
+doesn't track yet. This check runs before the commit, so read all three kinds:
+committed, not committed, and new.
 
 - If `docs/security.md` isn't on this branch, stop. Report "Couldn't check:
   this branch has no `docs/security.md`. Merge `main` into it first." A
   branch made before the list existed has nothing to check against.
-- If both are empty, stop. Report "Nothing to review: this branch has no
+- If all three are empty, stop. Report "Nothing to review: this branch has no
   changes from `main`." Don't go on, and don't call it a pass.
+- If the fetch fails, for example with no network, compare against the local
+  `main` instead, and say so under "Not checked" in the report.
 - If `main` doesn't exist or git fails, stop and report "Couldn't check", with
   the error.
 - Otherwise, write down the files changed. The report lists them.
@@ -97,8 +104,8 @@ be "no" is a finding.
 | Area | Question |
 | --- | --- |
 | Page text | Does new text from the scanned page reach the agent? Is it quoted, cut short, and kept apart from our own words? |
-| Addresses | Can the change open a new kind of address, follow a redirect, or reach a private or cloud address (`10.x`, `192.168.x`, `169.254.169.254`)? Is anything other than `http` and `https` refused, after redirects too? |
-| Browser settings | Does every Chrome launch keep `chromiumSandbox: true`? Does every context keep `acceptDownloads: false`, `serviceWorkers: 'block'`, and grant no permissions? Is the person's own browser profile ever used? |
+| Addresses | Can the change open a new kind of address, follow a redirect, or reach a private or cloud address (`10.x`, `192.168.x`, `169.254.169.254`)? Is anything other than `http` and `https` refused, after redirects too? Once GRAVITY-89 is built, is anything other than `localhost`, `127.0.0.1` and `[::1]` refused? |
+| Browser settings | Does every Chrome launch keep `chromiumSandbox: true` ([launch options](https://playwright.dev/docs/api/class-browsertype#browser-type-launch))? Does every context keep `acceptDownloads: false`, `serviceWorkers: 'block'`, and `permissions: []` ([newContext options](https://playwright.dev/docs/api/class-browser#browser-new-context))? Is the person's own browser profile ever used? |
 | Scan results | Is axe-core's result checked against a schema before use? Can the page change the result? |
 | stdout | Can anything write to stdout: `console.log`, `console.info`, `console.debug`, `console.dir`, `process.stdout.write`, or a package that logs? |
 | Resources | Does every new wait have a time limit? Can output grow past the size cap? Can many calls start many browsers? |
@@ -147,6 +154,9 @@ that file:
 - Every new fix gets a source with a link under "Sources".
 - Keep the table sorted by Priority, most harmful first within a priority.
 - Never remove a row. A risk that no longer applies says so in its Status.
+- If an earlier run on this branch already wrote a row for the risk, update
+  that row. Never add the same risk twice. `git diff origin/main --
+  docs/security.md` shows the rows this branch has written so far.
 
 A finding this branch won't fix becomes a row, with its ticket in **Where**.
 If there is no ticket yet, write "new ticket (to create)", and say so in the
@@ -162,14 +172,16 @@ Add one line to the ticket's notes file,
   each with its new Status. For example:
   `**Security:** stops "Chrome runs with its sandbox off" (now Stopped).`
 
-If the notes file doesn't exist yet, the `project-notes` skill writes it. Add
-the line once it exists.
+If the notes file doesn't exist yet, create it with only the heading, in the
+format the `project-notes` skill gives, and the Security line. `project-notes`
+fills in the rest later. It updates the file, so the line stays.
 
 ## The report
 
 End the review with this report, in this order:
 
-1. **Reviewed:** the base (`main`), the number of files, and their names.
+1. **Reviewed:** the base (`origin/main`, or `main` if the fetch failed), the
+   number of files, and their names.
 2. **Rows:** each row the change touches, with still in place, added,
    weakened or removed.
 3. **Findings:** each with its Priority, file and line, the problem, the

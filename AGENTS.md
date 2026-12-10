@@ -17,19 +17,13 @@ nothing to set up, and output a person can read. It's an assistant, not a
 compliance guarantee or an audit. Full design in `docs/design.md`. Decisions
 and their reasons in `docs/decisions.md`.
 
-Stack:
-
-- [TypeScript](https://www.typescriptlang.org) 7
-- The [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk):
-  its server package, `@modelcontextprotocol/server` 2.x, talking over stdio
-  (the server's standard input and output)
-- [Zod](https://zod.dev) 4
-- [Playwright](https://playwright.dev) 1.x
-- [axe-core](https://github.com/dequelabs/axe-core) 4.x, which
-  [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright)
-  brings in and runs inside the page
-
-Built from the official
+Stack: [TypeScript](https://www.typescriptlang.org) 7, the
+[MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)'s
+`@modelcontextprotocol/server` 2.x over stdio (the server's standard input and
+output), [Zod](https://zod.dev) 4, [Playwright](https://playwright.dev) 1.x,
+and [axe-core](https://github.com/dequelabs/axe-core) 4.x, which
+[`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright)
+runs inside the page. Built from the official
 [MCP TypeScript tutorial](https://modelcontextprotocol.io/docs/develop/build-server),
 with no framework on top.
 
@@ -41,20 +35,14 @@ display conditions check. Do not start them without agreement.
 
 ## Setup
 
-1. [Node](https://nodejs.org) 24. Check with `node -v`. With
-   [nvm](https://github.com/nvm-sh/nvm): `nvm install 24 && nvm alias default 24`.
-   Node 22.12 is the minimum to run the server. The checks need 22.23.4 or
-   newer, or 24.22.1 or newer. On an older Node, npm quietly installs a broken
-   [MCP Inspector](https://github.com/modelcontextprotocol/inspector).
-2. `npm ci`. Not `npm install`, which can change `package-lock.json`.
-3. `npx playwright install chromium`. Scans use Chrome or Edge if installed,
-   but development needs Playwright's own Chromium to test the fallback and
-   compare results ([Playwright browsers](https://playwright.dev/docs/browsers)).
-4. `npm run build`
-5. Check the server answers both versions of the protocol, the current
-   2026-07-28 one and the older 2025 one: `npm run inspect:modern`, then
-   `npm run inspect:legacy`. Both should list `placeholder_scan`, the first
-   version of `scan_page`.
+Follow `README.md` sections 2 and 3. What agents most often get wrong:
+
+- [Node](https://nodejs.org) 24. 22.12 runs the server, but the checks need
+  22.23.4+ or 24.22.1+, or npm quietly installs a broken
+  [MCP Inspector](https://github.com/modelcontextprotocol/inspector).
+- `npm ci`, never `npm install`, which can change `package-lock.json`.
+- `npm run inspect:modern` and `npm run inspect:legacy` must both list
+  `placeholder_scan`, the first version of `scan_page`.
 
 ## Rules
 
@@ -79,9 +67,10 @@ display conditions check. Do not start them without agreement.
   anything an AI judged are shown in separate sections, always.
 - **No AI call inside the server.** The agent using the tool is the AI. There
   is no Radar account and no AI API key.
-- **Radar uploads nothing itself.** Scans run locally and the results go back
-  to the agent. The agent then sends what it reads to the company that runs
-  its AI, so never write that nothing leaves the computer.
+- **Radar has no server of its own.** Results go only to the agent. But the
+  browser loads whatever the page asks for, and the agent sends what it reads
+  to the company that runs its AI, so never write that nothing leaves the
+  computer.
 - **Every security problem becomes a ticket, however it's found.** That covers
   a Dependabot alert, a private report, a reviewer, or anyone else. The
   ticket's first step is to add or update its row in `docs/security.md`. Never
@@ -95,6 +84,7 @@ display conditions check. Do not start them without agreement.
   uses axe-core's own wording. Never write WCAG numbers in the default output.
 - **The shared core has no MCP or Playwright code in it.** It takes axe-core
   results in and returns text. Orbit and the Radar site will use it later.
+  One maintainer decides what goes in it.
 - **Check the docs before choosing a pattern.** The MCP packages and Playwright
   both change often. `.claude/skills/prior-art-check` is the process for this.
   Never name a library or API without a link.
@@ -107,12 +97,8 @@ display conditions check. Do not start them without agreement.
 - **Agents never push.** Commit when asked, then stop. The person who ran the
   agent pushes the branch and opens the pull request.
 - **No agent attribution anywhere in git history.** Commit messages and pull
-  request descriptions carry:
-  - no `Co-Authored-By` line for an agent
-  - no "Generated with" line
-  - no session or chat link
-  - no agent or model name
-
+  request descriptions carry no `Co-Authored-By` line for an agent, no
+  "Generated with" line, no session or chat link, and no agent or model name.
   A person may still be credited with `Co-Authored-By`. These show up publicly
   on GitHub. The commit author stays the human who ran the commit. This applies
   to every agent and every tool, whatever its own default is. The
@@ -140,8 +126,7 @@ guess at scope will build the wrong thing and be sure it's right.
   so write the key yourself.
 - **Order lives in the backlog, not in ticket titles.** Real dependencies are
   "blocks" and "is blocked by" links. Do not number ticket titles.
-- **No story points.** Count tickets.
-- **One ticket in progress per person.**
+- **One ticket in progress per person.** No story points: count tickets.
 - **Every code ticket runs through `/plan-build-review`.** That is any ticket
   that changes `src/`, `scripts/` or `.github/workflows/`, or adds a
   dependency. Scripts and workflows decide what reaches `main`, so they get
@@ -211,8 +196,3 @@ Skills change, so never follow one from memory.
 | `project-notes` | Writes this ticket's own notes file, `docs/notes/sprint-<number>/GRAVITY-##.md`, adds any decisions to `docs/decisions.md`, and keeps `docs/notes/overview.md` true | Before the branch is pushed |
 
 Read `docs/notes/` first if you're new here.
-
-## Team
-
-One maintainer decides what goes in the shared core. Everyone else works on a
-branch and opens a pull request.

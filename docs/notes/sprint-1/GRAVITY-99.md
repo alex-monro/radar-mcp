@@ -5,7 +5,8 @@
 **What:** a new `learning-check` skill. Before the code is written, the person
 predicts what it will do. After, they answer questions on the real code. The
 skill keeps a private record of both, and updates their concepts, the records
-table and the code map.
+table and the code map. `catch-up` does the same for a ticket someone else
+built. A trial run on GRAVITY-71's code found eight gaps, fixed here.
 
 **Why:** the team must understand the code the AI writes, not just ship it.
 
@@ -19,6 +20,9 @@ repo" (GRAVITY-104).
 - **Two commands: `predict` and `understand`.** Why: the two parts happen at
   different times, with the coding in between, so the record is saved after
   the first part and finished in the second.
-- **Code questions count toward a person's concepts.** Why: they have no
-  "how sure" rating, so the help needed stands in: alone is ✅, with a hint
-  is 🟡, explained is ❌.
+- **Questions on the code get a verdict and a help level, kept apart.**
+  Why: a trial run showed an answer given without help can still be partly
+  wrong.
+- **A `catch-up` command for tickets someone else built.** Why: reviewers and
+  anyone new to a part of the code should learn it too. Each person gets their
+  own record for the ticket.

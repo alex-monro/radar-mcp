@@ -1,6 +1,6 @@
 ---
 name: learning-check
-description: Use on every code ticket, with no skipping, and whenever someone asks to check how well they understand a change. Part 1 (predict) runs before any code is written, Part 2 (understand) after. Writes an honest learning record to the private records repo in .learning/, and updates the person's concepts, the project's records table and its code map. Run it as /learning-check predict or /learning-check understand.
+description: Use on every code ticket, with no skipping, and whenever someone asks to check how well they understand a change, including one they didn't build. Part 1 (predict) runs before the person has seen the code, Part 2 (understand) after. Writes an honest learning record to the private records repo in .learning/, and updates the person's concepts, the project's records table and its code map. Run it as /learning-check predict, /learning-check understand, or /learning-check catch-up GRAVITY-## for a ticket someone else built.
 ---
 
 # Learning check
@@ -30,7 +30,10 @@ fresh each time too. They change. Don't work from memory.
 - **One question at a time.** Ask, wait for the answer, then ask the next.
   Never show the answer before they've tried.
 - **Short.** About 10 minutes for each part.
-- **The agent never pushes.** Give the person the commands to push.
+- **The agent never pulls or pushes.** gravity-learning is private, and the
+  agent has no GitHub login, so a `git pull` or `git push` it runs gets stuck.
+  Give the person the command instead, with the full path, because their shell
+  may not be in the project folder.
 
 ## Step 0: Check the records repo is set up
 
@@ -45,12 +48,28 @@ If either fails, **stop and write nothing.** Say:
 > by git. Follow "Set up the learning records" in the README, section 3, then
 > run this again.
 
-Then run `git -C .learning pull --rebase`, so you start from the team's latest
-tables. If it fails, stop and show the error.
+Then ask the person to run this, so you start from the team's latest tables:
+
+```sh
+! git -C <full path to the project>/.learning pull --rebase
+```
+
+`-C .learning` runs git inside that folder. If it fails, stop and show the
+error. Never run the pull yourself.
 
 **Find the project folder:** `.learning/projects/<project>/`, where
 `<project>` is this repo's folder name. If there's no folder by that name,
 ask which one it is. Never make a new project folder without asking.
+
+## How sure
+
+Before each prediction, ask how sure they are. Record one of three words:
+
+- **Sure:** "sure", "pretty sure", "confident"
+- **Unsure:** "not sure", "I think", "maybe"
+- **Guessing:** "no idea", "just guessing"
+
+If an answer doesn't fit, ask which of the three it is.
 
 ## Part 1: Predict
 
@@ -76,6 +95,10 @@ Run it as `/learning-check predict`, before any code is written.
 7. Tell them the Predict part is saved, and to run
    `/learning-check understand` once the code is written.
 
+If the code already exists, for a trial or because the check was missed, say
+so in a `> [!NOTE]` under What was asked, so nobody mistakes the predictions
+for real ones.
+
 Don't mark the predictions yet. You don't know what will be built.
 
 ## Part 2: Understand
@@ -92,10 +115,11 @@ the pull request.
    3. **Explanation:** the answer, with its source.
    4. **Diagram:** a Mermaid diagram, if it still isn't clear.
 
-   Record how much help each question needed:
-   - **alone:** no help
-   - **with a hint:** a nudge or a pointer
-   - **explained:** an explanation or a diagram
+   Record two things for each question, separately:
+   - **Help needed:** alone (no help), with a hint (a nudge or a pointer), or
+     explained (an explanation or a diagram).
+   - **Verdict:** ✅, 🟡 or ❌ on the answer itself. An answer given alone can
+     still be 🟡 or ❌. Then explain what was missing, with its source.
 3. **Predicted versus built.** Mark each prediction ✅, 🟡 or ❌, with the
    reason and the file and line in the code.
 4. **Go deeper.** For each concept they got 🟡 or ❌:
@@ -115,15 +139,33 @@ the pull request.
    of columns, collapsed sections have both `<details>` and `</details>`,
    alerts start with `> [!NOTE]` and the like, and placeholders use `{}` not
    `<>`.
-9. **Give them the commands to push.** The agent never pushes:
+9. **Give them the command to push.** The agent never pushes. Commit before
+   pulling: `git pull --rebase` refuses to run with uncommitted changes.
 
    ```sh
-   cd .learning
-   git pull --rebase
-   git add -A
-   git commit -m "<KEY-##> learning record for <name>"
-   git push
+   ! cd <full path to the project>/.learning && git add -A && git commit -m "<KEY-##> learning record for <name>" && git pull --rebase && git push
    ```
+
+## Catch-up: a ticket someone else built
+
+Run it as `/learning-check catch-up GRAVITY-##`. It's for a reviewer, or
+anyone learning a part of the code they didn't build. A **—** in their column
+of `map.md` shows where they haven't been yet.
+
+It's Part 1 and Part 2, with three changes:
+
+1. **Predict from the ticket and the pull request description only.** Ask
+   them not to open the diff until the predictions are saved. If they've
+   already read the code, say so in a `> [!NOTE]`, as for a trial.
+2. **"Prompted by"** is whoever built it. Read it from the builder's record or
+   the pull request.
+3. **The record is their own:** `<KEY-##>-<name>.md`, like
+   `GRAVITY-71-alex.md`, with their name in lowercase. Never write into the
+   builder's record.
+
+For Part 2, read the change from the pull request: `git diff main...<branch>`
+while it's open, or `git show <merge commit>` once it's merged. Then update
+the tables as usual, for the person catching up.
 
 ## Updating the tables
 
@@ -138,8 +180,10 @@ questions on the code):
   thing, and reuse its name. Never make two rows for one concept, or its
   history splits in half.
 - **Seen in:** add a link to the record.
-- **History:** add one step: how sure they were, then the verdict, like
-  `Sure ❌`. Join steps with `→`.
+- **History:** add one step. For a prediction or the review question: how
+  sure they were, then the verdict, like `Sure ❌`. For a question on the
+  code: the verdict alone, like `🟡`, because there was no guess first. Join
+  steps with `→`, like `Sure ✅ → ❌`.
 - **Review on:** set from the newest step:
   - ❌: in 3 days
   - 🟡: in 1 week
@@ -148,8 +192,6 @@ questions on the code):
   - A ❌ or 🟡 starts the gaps over.
 - **Where to learn:** the official docs link from Go deeper.
 
-A concept from the code questions has no "how sure". Use the help it needed
-instead: alone is ✅, with a hint is 🟡, explained is ❌.
 
 ### 2. The project's `README.md`
 
@@ -158,7 +200,7 @@ columns:
 
 | Column | What goes in it |
 | --- | --- |
-| Ticket | The key, linking to the record |
+| Ticket | The key, linking to the record. Several people can have a row for one ticket. |
 | Date | Today, `YYYY-MM-DD` |
 | Answered by | Name |
 | Prompted by | Name |
@@ -174,8 +216,8 @@ Add 1 to the project's **Records** count in the Projects table.
 ### 4. The project's `map.md`
 
 - **Records:** add the record to each part of the code the change touched.
-- **The person's column:** set it to their latest result for that part: ✅,
-  🟡 or ❌.
+- **The person's column:** set it from this record's verdicts on that part:
+  the most common one, and the lower one if there's a tie.
 - **New parts:** add a row for any part of the code that isn't there yet,
   with `—` for everyone else.
 - **Built now:** remove "(planned)" from a part once it exists in the code.

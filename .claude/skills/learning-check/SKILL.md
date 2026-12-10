@@ -180,11 +180,13 @@ questions on the code):
   thing, and reuse its name. Never make two rows for one concept, or its
   history splits in half.
 - **Seen in:** add a link to the record.
-- **History:** add one step. For a prediction or the review question: how
-  sure they were, then the verdict, like `Sure ❌`. For a question on the
-  code: the verdict alone, like `🟡`, because there was no guess first. Join
-  steps with `→`, like `Sure ✅ → ❌`.
-- **Review on:** set from the newest step:
+- **Guesses (before the code):** for a prediction or the review question, add
+  how sure they were, then the verdict, like `Sure ❌`.
+- **Code questions (after):** for a question on the code, add the verdict
+  alone, like `🟡`. There was no guess first, so there's no "how sure".
+- In both columns, join steps with `→`, oldest first. Leave a column empty if
+  the concept hasn't come up that way yet.
+- **Review on:** set from the newest step in either column:
   - ❌: in 3 days
   - 🟡: in 1 week
   - ✅: in 1 month. If the step before was also ✅, double the last gap: 2

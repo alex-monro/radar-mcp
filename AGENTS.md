@@ -63,14 +63,16 @@ Follow `README.md` sections 2 and 3. What agents most often get wrong:
   `docs/design.md` has the exact wording for all five.
 - **Say what was and wasn't checked.** Every result says which kind of check
   found each problem, and what it couldn't check.
+- **Summaries say what they left out.** A summary built from several sources
+  (notes, a status, a catch-up, the `plan-build-review` report) ends with what
+  it left out and why. Show it to the person; don't write it in the file.
 - **Keep rule-based findings apart from AI suggestions.** axe-core's results and
   anything an AI judged are shown in separate sections, always.
 - **No AI call inside the server.** The agent using the tool is the AI. There
   is no Radar account and no AI API key.
 - **Radar has no server of its own.** Results go only to the agent. But the
-  browser loads whatever the page asks for, and the agent sends what it reads
-  to the company that runs its AI, so never write that nothing leaves the
-  computer.
+  page loads what it asks for, and the agent sends what it reads to its AI's
+  company, so never write that nothing leaves the computer.
 - **Every security problem becomes a ticket, however it's found.** That covers
   a Dependabot alert, a private report, a reviewer, or anyone else. The
   ticket's first step is to add or update its row in `docs/security.md`. Never
@@ -164,8 +166,7 @@ nothing points back.
   share this code, so it can't know what is using it. The `src-rules` check
   enforces this: every import path in `findings/` must start with `./`.
 - **A tool file is thin.** It checks its input and shapes the reply. The real
-  work goes in `scan/` or `findings/`. Register it from `tools/index.ts` and
-  nowhere else.
+  work goes in `scan/` or `findings/`. Register it only from `tools/index.ts`.
 - **Never start a browser when code loads.** Not in a tool file, not in
   `server.ts`, not in anything they import. The client waits for the server's
   first reply, and a slow import looks like a server that never starts.

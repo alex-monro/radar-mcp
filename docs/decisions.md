@@ -14,6 +14,7 @@ settled question unless something new has come up.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-10 | Any summary an agent builds from several sources ends with what it left out and why. The list is shown to the person, never written into the file. | A summary hides what it dropped, and the reader can't judge gaps they can't see. Idea from Dave Rensin's ["Judgment is the job"](https://drensin.medium.com/judgment-is-the-job-068bebf235a4). |
 | 2026-12-10 | `plan-build-review` keeps each worker's instructions in its own file in `workers/`, and `SKILL.md` keeps only the steps and the rules. | The skill had grown to 577 lines. Each worker is handed only its own part anyway, so a file each gives it exactly that. Skills can carry extra files ([Claude Code skills](https://code.claude.com/docs/en/skills)). |
 | 2026-12-10 | `docs/security.md` gets a fifth status, **Can't be stopped**, for risks no fix of ours can close, such as page text reaching the AI's company. | "Not stopped yet" made those rows look like unfinished work. |
 | 2026-12-10 | Scans open only `localhost`, `127.0.0.1` and `[::1]`. Live pages go to the Radar site. Sending live addresses to the Radar server is an option for later (GRAVITY-89). | It stops a steered AI from scanning your router, intranet, cloud address or an attacker's site. Scanning your own local site is the point of the tool. A scan can still open another service on your own computer. |

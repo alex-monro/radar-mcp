@@ -163,7 +163,7 @@ most of them when they're needed, and the table says when to ask.
 | `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand |
 | `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket |
 | `security-check` | Checks a change against [`docs/security.md`](docs/security.md), asks this project's security questions, and writes any new risks into the list | Type `/security-check plan` while planning a code change and `/security-check review` before you commit it. GRAVITY-85 will run it inside `plan-build-review`. |
-| `learning-check` | Asks you to predict what a change will do before the code is written, then checks how well you understand it after, and keeps a private record in `.learning/` | Type `/learning-check predict` before the code and `/learning-check understand` after it, on every code ticket. GRAVITY-100 will run it inside `plan-build-review`. |
+| `learning-check` | Asks you to predict what a change will do before the code is written, then checks how well you understand it after, and keeps a private record in `.learning/` | Inside `plan-build-review`: predict at step 1, before you've seen a plan, and understand at step 7. Reviewing someone else's pull request? Type `/learning-check catch-up GRAVITY-##` (see section 7, step 8). |
 
 ### Building with the `plan-build-review` skill
 
@@ -184,6 +184,9 @@ What happens:
    at the plan and at the review.
 3. It tells you what was checked and what wasn't, and gives you a pull request
    description ready to paste.
+
+The `learning-check` skill runs inside it too: you predict what the change will
+do at the start, and answer questions on the real code at the end.
 
 It never pushes. That's your job (section 7, step 5).
 
@@ -336,14 +339,16 @@ The reviewer approves it, merges it and moves your ticket to Done.
 
 | Step | What to do | Where |
 | --- | --- | --- |
-| 1. Read the description | Read "Why this change" and "What changed" so you know what to expect. | **Conversation** tab |
-| 2. Check the checks | All checks should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
-| 3. Check the box | Changes `src/`, `scripts/`, `.github/workflows/` or `package.json`? **Code** should be ticked. Otherwise **Not code**. If it's wrong, ask. | "Type of change" |
-| 4. Read what was checked | If "What was checked" is empty on a **Code** change, ask before you approve. Ask about anything risky in "Not checked". | The description |
-| 5. Look at the changes | Read each file. To ask about a line, hover over it, click the blue **+** and write your question. | **Files changed** tab |
-| 6. Approve or ask for changes | Click **Review changes**. Pick **Approve**, **Request changes** (say what to fix) or **Comment** (questions only). Click **Submit review**. | Top right of **Files changed** |
-| 7. Merge it | Only if you approved. Click **Merge pull request**, **Confirm merge**, then **Delete branch**. | Bottom of the **Conversation** tab |
-| 8. Move the ticket to Done | Open the ticket and move it to **Done**. | Jira |
+| 1. Read the description | Read "Why this change" and "What changed" so you know what to expect. Don't open **Files changed** yet. | **Conversation** tab |
+| 2. Predict | Type `/learning-check catch-up GRAVITY-##` and answer the predict questions. Predict before you read the code, or there's nothing left to predict. | Claude Code |
+| 3. Check the checks | All checks should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
+| 4. Check the box | Changes `src/`, `scripts/`, `.github/workflows/` or `package.json`? **Code** should be ticked. Otherwise **Not code**. If it's wrong, ask. | "Type of change" |
+| 5. Read what was checked | If "What was checked" is empty on a **Code** change, ask before you approve. Ask about anything risky in "Not checked". | The description |
+| 6. Look at the changes | Read each file. To ask about a line, hover over it, click the blue **+** and write your question. | **Files changed** tab |
+| 7. Finish the learning check | Type `/learning-check understand` and answer its questions on the code. Your record goes in `.learning/`, never in the pull request. | Claude Code |
+| 8. Approve or ask for changes | Click **Review changes**. Pick **Approve**, **Request changes** (say what to fix) or **Comment** (questions only). Click **Submit review**. | Top right of **Files changed** |
+| 9. Merge it | Only if you approved. Click **Merge pull request**, **Confirm merge**, then **Delete branch**. | Bottom of the **Conversation** tab |
+| 10. Move the ticket to Done | Open the ticket and move it to **Done**. | Jira |
 
 ## Roadmap
 

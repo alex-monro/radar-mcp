@@ -75,7 +75,8 @@ people how to report a problem privately.
 
 A ticket that changes code first goes through the `plan-build-review` skill. A
 skill is a written procedure an agent follows. This one has the agent ask
-questions, research, write a plan for a person to approve, build it, review
+questions, research, write a plan, have fresh agents with no memory of the
+conversation read the plan cold, get a person to approve it, build it, review
 it, and report what was checked.
 
 The team keeps learning records, on how well each person understands the code,

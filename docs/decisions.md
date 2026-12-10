@@ -14,6 +14,7 @@ settled question unless something new has come up.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-10 | The `goldfish-review` skill uses three fresh agents (comprehension, failure modes and scope, implementation readiness), not the five stages of Google's [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model). It runs inside step 3 of `plan-build-review`, not as a new step. | `plan-build-review` already agrees the goal and reviews the code, so the other stages would repeat it. The readiness check stays because it catches wrong paths before the build. A new step would renumber every step reference in that skill. |
 | 2026-12-09 | Learning records write verdicts as the words Right, Partly and Wrong, not ✅ 🟡 ❌, and each Review on date says which rule set it. | The same emojis meant different things on different pages, which confused readers. A screen reader reads ❌ as "cross mark", which says less than "Wrong". |
 | 2026-12-09 | `learning-check catch-up GRAVITY-##` lets someone learn a ticket they didn't build, such as its reviewer. It writes their own record, `GRAVITY-##-<name>.md`, and predicts from the ticket and pull request before they read the code. | Only the builder was covered. The reviewer reads the code anyway, so it's the natural time to check they understand it. |
 | 2026-12-09 | The `learning-check` skill runs as two commands, `predict` before the code and `understand` after, and saves the record between them. | The two parts happen at different times, with the coding in between. |

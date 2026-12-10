@@ -81,7 +81,10 @@ it, and report what was checked.
 
 The team keeps learning records, on how well each person understands the code,
 in a private repo. Each person clones it into `.learning/`, which git ignores,
-and nothing from it goes into this public repo.
+and nothing from it goes into this public repo. `plan-build-review` runs the
+`learning-check` skill on every code ticket: the builder predicts at the start
+and answers questions on the code at the end, and the reviewer does the same
+with a catch-up.
 
 ## Where to read more
 

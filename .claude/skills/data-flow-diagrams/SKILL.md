@@ -181,14 +181,14 @@ them.
    solid arrow between two folder boxes, or from a folder to a package, is
    right when a real import runs that way from a file inside the folder.
 11. **Failure boxes.** In a flow, a box for a way it can fail uses the class
-    `fail`, and holds the tool's exact words from `docs/design.md`:
+    `fail`, and holds its Reason word for word, from `src/findings/index.ts`:
 
     ```text
-    fail_no_server{{"Couldn't check. Nothing answered at this address."}}:::fail
+    fail_no_server{{"Couldn't complete. Reason: Nothing answered at this address."}}:::fail
     ```
 
     Don't rely on colour alone to tell a failure apart. Its label starts with
-    "Couldn't check".
+    "Couldn't complete. Reason:".
 12. **Colour every box by its kind.** Give every box one class, and end every
     diagram with this block, so every page uses the same colours. Copy it
     unchanged, but leave out the `fail` line unless the diagram has a fail
@@ -266,9 +266,9 @@ them.
 - The request: what the agent sends, field by field.
 - The working path, from the request to the reply, through every file it
   passes.
-- Every way the tool can fail. Each ends in a `fail` box with the tool's
-  exact words, and never at the box for a clean result. Take them from the
-  code first. Every case in `docs/design.md`'s "couldn't check" table must
+- Every way the tool can fail. Each ends in a `fail` box with its Reason
+  word for word, and never at the box for a clean result. Take them from the
+  code first. Every case in `docs/design.md`'s "When a scan can't run" table must
   appear, or the page must say it isn't built yet.
 - One sentence after the failure diagram: "None of these ends as a pass."
   Only write it if the diagram shows it is true.

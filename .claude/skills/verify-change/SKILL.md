@@ -38,8 +38,8 @@ These are failures:
 
 ## 3. The scan works on a page that is fine
 
-Scan a page with no known problems. The result must be the one summary line and
-nothing else.
+Scan a page with no known problems. The result must be the no-problems template
+exactly as `src/findings/index.ts` writes it (`npm test` holds a copy).
 
 ## 4. The scan works on a page that is broken
 
@@ -48,13 +48,13 @@ Scan a page with known problems. Check that:
 - the summary counts match the sections below it
 - each problem names who is affected, in plain words
 - each problem carries its axe-core rule id
-- at most three locations are listed, then "and N more"
+- at most three locations are listed, then "N additional locations not shown."
 - asking for one rule id returns every location of that problem
 
 ## 5. The failure cases still fail correctly
 
-Each of these must return "couldn't check" with a next step, and must never
-return "no problems found".
+Each of these must return "couldn't complete" with a Reason and a Next step,
+and must never return "no problems found".
 
 | Case | How to produce it |
 | --- | --- |

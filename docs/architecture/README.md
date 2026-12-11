@@ -29,8 +29,9 @@ is a way to write a diagram as plain text. GitHub draws it as a picture.
     imports.
   - **Yellow rounded box:** something outside the server, like the agent.
   - **Yellow cylinder:** a stream of text, like stderr.
-  - **Red six-sided box with a thick border, starting "Couldn't check":** a
-    way a tool can fail. It only appears on the tool flow pages.
+  - **Red six-sided box with a thick border, starting "Couldn't complete.
+    Reason:":** a way a tool can fail. It holds the Reason the agent gets
+    back, word for word. It only appears on the tool flow pages.
 - **An arrow** points the way data moves. Its label says what data. In
   [`files.md`](files.md) an arrow means "imports" instead. A two-headed arrow
   means data goes both ways.
@@ -54,7 +55,7 @@ flowchart LR
   key_package[["A package"]]:::package
   key_outside(["Outside the server"]):::outside
   key_stream[("A stream of text,<br/>like stderr")]:::outside
-  key_fail{{"Couldn't check:<br/>a way a tool fails"}}:::fail
+  key_fail{{"Couldn't complete. Reason:<br/>a way a tool fails"}}:::fail
 
   classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
   classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
@@ -69,12 +70,12 @@ flowchart LR
 > **What it shows:** The AI agent sends a request to `src/index.ts`, and the
 > reply comes back the same way. Inside the server, the request passes through
 > `src/server.ts` to a tool in `src/tools/`. The tool uses `src/scan/` to check
-> the page in Google Chrome. Later, `src/findings/` will turn the results into
+> the page in Google Chrome, then `src/findings/` to turn the results into
 > short text.
 
 > [!TIP]
-> **How to read it:** start at the agent at the top and follow the arrows down.
-> Dashed parts aren't built yet.
+> **How to read it:** start at the agent at the top and follow the numbers on
+> the arrows. A two-headed arrow carries data one way and its answer back.
 
 An agent is the AI coding assistant a developer works with, like Claude Code.
 [MCP](https://modelcontextprotocol.io) (the Model Context Protocol) is the set of rules the agent uses to talk to
@@ -86,14 +87,14 @@ messages.
 %%{init: {"flowchart": {"curve": "step"}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart TD
   accTitle: The big picture of Radar MCP
-  accDescr: The AI agent sends a request to src/index.ts, and the reply comes back the same way. Inside the server, the request passes through src/server.ts to a tool in src/tools/. The tool uses src/scan/ to check the page in Google Chrome. Later, src/findings/ will turn the results into short text.
+  accDescr: The AI agent sends a request to src/index.ts, and the reply comes back the same way. Inside the server, the request passes through src/server.ts to a tool in src/tools/. The tool uses src/scan/ to check the page in Google Chrome, then src/findings/ to turn the results into short text.
   agent(["AI agent"]):::outside
   subgraph server["Inside the server"]
     src_index_ts["src/index.ts"]:::code
     src_server_ts["src/server.ts"]:::code
     src_tools["src/tools/"]:::code
     src_scan["src/scan/"]:::code
-    src_findings["src/findings/<br/>(planned)"]:::planned
+    src_findings["src/findings/"]:::code
   end
   browser(["Google Chrome"]):::outside
 
@@ -102,7 +103,7 @@ flowchart TD
   src_server_ts -->|"3: request"| src_tools
   src_tools -->|"4: address"| src_scan
   src_scan -->|"5: opens page"| browser
-  src_tools -.->|"6: results"| src_findings
+  src_tools <-->|"6: results, text"| src_findings
 
   classDef outside fill:#FEF3C7,stroke:#B45309,color:#3B2600
   classDef code fill:#DBEAFE,stroke:#1D4ED8,color:#0B2545,stroke-width:2px
@@ -114,7 +115,7 @@ flowchart TD
 
 Files in this diagram: [src/index.ts](../../src/index.ts),
 [src/server.ts](../../src/server.ts), [src/tools/](../../src/tools),
-[src/scan/](../../src/scan). `src/findings/` is planned, so it has no link.
+[src/scan/](../../src/scan), [src/findings/](../../src/findings)
 
 A scan goes like this today:
 
@@ -123,11 +124,13 @@ A scan goes like this today:
 3. The server passes it to the tool in `src/tools/`.
 4. The tool gives the page's address to `src/scan/`.
 5. `src/scan/` opens the page in Google Chrome, runs axe-core, and hands the
-   results back to the tool.
-6. Planned: the tool will give the results to `src/findings/`, which will
-   turn them into short text. Today the tool skips this step and writes
-   axe-core's results out as they are.
-7. The tool sends its text back to the agent, the same way the request came
+   results back to the tool, with axe-core's own list of rules and its
+   version. If the scan
+   couldn't complete, it hands back the kind of failure instead, with no
+   text.
+6. The tool gives the results to `src/findings/`, which turns them into short
+   text and hands it back. The tool writes none of the text itself.
+7. The tool sends the text back to the agent, the same way the request came
    in.
 
 What each part does, from [`docs/structure.md`](../structure.md):
@@ -138,9 +141,11 @@ What each part does, from [`docs/structure.md`](../structure.md):
 - `src/scan/` opens the page in a real browser and runs
   [axe-core](https://github.com/dequelabs/axe-core), a library that finds
   accessibility problems in a web page.
-- `src/findings/` (planned) will turn axe-core's results into short text a
-  person can read. It will import nothing, so other Radar products can share
-  it.
+- `src/findings/` turns axe-core's results into short text a person can
+  read, worst problems first, with a hand-written title and sentence for 21
+  common problems. It also writes the reason when a scan couldn't complete,
+  and what to do next. It imports nothing
+  from outside its own folder, so other Radar products can share it.
 
 ## The pages
 
@@ -155,4 +160,4 @@ A tool flow page shows one tool from the request to the reply, and every way
 it can fail. Each one lives in `flows/`.
 
 - [placeholder_scan](flows/placeholder_scan.md): opens a page in Google
-  Chrome, runs axe-core, and returns its raw results.
+  Chrome, runs axe-core, and returns each problem in plain English.

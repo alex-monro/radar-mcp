@@ -8,14 +8,16 @@
     "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
     "inspect:modern": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list",
     "inspect:legacy": "npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era legacy --method tools/list",
-    "serve-test-pages": "node scripts/serve-test-pages.mjs"
+    "serve-test-pages": "node scripts/serve-test-pages.mjs",
+    "test": "npm run build && node --test scripts/findings.test.mjs scripts/scan.test.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@axe-core/playwright": "^4.14.1",
+    "@axe-core/playwright": "4.14.1",
     "@modelcontextprotocol/server": "^2.4.0",
+    "axe-core": "4.14.1",
     "playwright": "^1.65.1",
     "zod": "^4.6.7"
   },

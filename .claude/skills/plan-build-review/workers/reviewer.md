@@ -47,8 +47,8 @@ Output:
 - The 21 hand-written titles and sentences say who is affected. No WCAG
   numbers in the default output.
 - The worst-case output stays under 10,000 tokens (about 40,000 characters).
-- Text taken from the scanned page is shown as quoted data. It never reads
-  like an instruction from the tool.
+- Text taken from the scanned page sits on its own indented lines, cut short,
+  with control characters refused. It never reads as the tool's own lines.
 
 Structure:
 

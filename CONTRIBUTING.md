@@ -10,16 +10,17 @@ A skill is a set of written steps that Claude follows. They live in
 `.claude/skills/`. You don't need to remember when to use them. Claude runs
 most of them when they're needed, and the table says when to ask.
 
-| Skill | What it does | When it runs |
-| --- | --- | --- |
-| `plan-build-review` | Plans, builds and reviews a code change | **Only when you type it.** Every ticket that changes `src/`, `scripts/` or `.github/workflows/`, or adds a package. See below. |
-| `verify-change` | Builds the server and runs the checks | Inside `plan-build-review`. Otherwise, ask Claude. |
-| `project-notes` | Writes your ticket's own notes file in `docs/notes/sprint-<number>/` | Inside `plan-build-review`. Otherwise, ask Claude. |
-| `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that your change touched, and checks them against the code | Inside `plan-build-review`, before every commit that changes `src/`. Otherwise, ask Claude. |
-| `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand |
-| `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket |
-| `security-check` | Checks a change against [`docs/security.md`](docs/security.md), asks this project's security questions, and writes any new risks into the list | Inside `plan-build-review`, at the plan and at the review. Otherwise, type `/security-check plan` or `/security-check review`. |
-| `learning-check` | Asks you to predict what a change will do before the code is written, then checks how well you understand it after, and keeps a private record in `.learning/` | Inside `plan-build-review`: predict at step 1, before you've seen a plan, and understand at step 7. Reviewing someone else's pull request? Type `/learning-check catch-up GRAVITY-##` (see [step 8](#8-get-it-reviewed)). |
+| Skill | What it does | When it runs | Writes to |
+| --- | --- | --- | --- |
+| `plan-build-review` | Plans, builds and reviews a code change | **Only when you type it.** Every ticket that changes `src/`, `scripts/` or `.github/workflows/`, or adds a package. See below. | The code, a temporary task folder |
+| `verify-change` | Builds the server and runs the checks | Inside `plan-build-review`. Otherwise, ask Claude. | Nothing: it reports |
+| `project-notes` | Writes your ticket's own notes file in `docs/notes/sprint-<number>/` | Inside `plan-build-review`. Otherwise, ask Claude. | `docs/notes/`, `docs/decisions.md` |
+| `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that your change touched, and checks them against the code | Inside `plan-build-review`, before every commit that changes `src/`. Otherwise, ask Claude. | `docs/architecture/` |
+| `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand | Nothing: it returns links |
+| `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket | Jira, a new branch |
+| `security-check` | Checks a change against [`docs/security.md`](docs/security.md), asks this project's security questions, and writes any new risks into the list | Inside `plan-build-review`, at the plan and at the review. Otherwise, type `/security-check plan` or `/security-check review`. | `docs/security.md`, the notes file's Security line |
+| `goldfish-review` | Three fresh agents with no memory of the conversation read a plan cold: one explains it back, two attack it | Inside `plan-build-review`, after the plan is written and before you approve it. Otherwise, type `/goldfish-review` and a doc path. | The task folder only |
+| `learning-check` | Asks you to predict what a change will do before the code is written, then checks how well you understand it after, and keeps a private record in `.learning/` | Inside `plan-build-review`: predict at step 1, before you've seen a plan, and understand at step 7. Reviewing someone else's pull request? Type `/learning-check catch-up GRAVITY-##` (see [step 8](#8-get-it-reviewed)). | The private learning records in `.learning/` |
 
 ### Building with the `plan-build-review` skill
 
@@ -40,6 +41,81 @@ What happens:
    at the plan and at the review.
 3. It tells you what was checked and what wasn't, and gives you a pull request
    description ready to paste.
+
+<details>
+<summary>Every step of <code>plan-build-review</code>, and which skills it runs</summary>
+
+Rounded boxes are skills. Square boxes are what you do.
+
+```mermaid
+flowchart TD
+  start(["start-ticket<br/>creates a new ticket and its branch"])
+
+  subgraph pbr["plan-build-review runs these steps"]
+    direction TB
+
+    subgraph s1["1. Agree what to build"]
+      direction LR
+      k1(["learning-check predict"])
+      n1["you answer a few questions"]
+    end
+
+    subgraph s2["2. Research"]
+      k2(["prior-art-check"])
+    end
+
+    subgraph s3["3. Write the plan"]
+      direction LR
+      k3a(["security-check plan"])
+      k3b(["goldfish-review"])
+    end
+
+    subgraph s4["4. Approve the plan"]
+      n4["you approve it"]
+    end
+
+    subgraph s5["5. Build"]
+      k5(["verify-change"])
+    end
+
+    subgraph s6["6. Review and fix"]
+      k6a(["security-check review"])
+    end
+
+    subgraph s7["7. Finish"]
+      direction LR
+      k7a(["verify-change"])
+      k7b(["project-notes"])
+      k7c(["data-flow-diagrams"])
+      k7d(["learning-check understand"])
+    end
+
+    subgraph s8["8. Learn"]
+      n8["suggests changes to the skills"]
+    end
+
+    s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7 --> s8
+  end
+
+  start --> pbr
+```
+
+
+</details>
+
+<details>
+<summary>Where the skills cross over</summary>
+
+| Crossover | What happens |
+| --- | --- |
+| **security-check and project-notes** | security-check adds the **Security** line to the notes file that project-notes writes. |
+| **data-flow-diagrams and learning-check** | The code map in the learning records links to the diagrams in radar-mcp's `docs/architecture/`. |
+| **goldfish-review and learning-check predict** | Both test understanding before any code. The goldfish read the plan cold. You predict what the code will do. |
+| **verify-change and project-notes** | project-notes runs only after verify-change passes. |
+| **prior-art-check and everything else** | Any skill that names a library or API follows its rule: a link for every one. |
+| **plan-build-review step 8 and every skill** | It suggests changes to the skills from what went wrong. You choose which ones to make. |
+
+</details>
 
 The `learning-check` skill runs inside it too: you predict what the change will
 do at the start, and answer questions on the real code at the end.

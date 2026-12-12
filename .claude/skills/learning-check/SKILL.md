@@ -97,7 +97,9 @@ Run it as `/learning-check predict`, before any code is written.
 6. **Write the record.** Copy `.learning/templates/record.md` to
    `.learning/projects/<project>/<KEY-##>-<name>.md`, with their name in
    lowercase, like `GRAVITY-88-mike.md`. Fill in the details table,
-   What was asked, and Predict. Leave the rest as it is in the template.
+   What was asked, and Predict. In the Predictions table, put `—` under
+   **Result** and **Correct answer** for now. Leave the rest as it is in the
+   template.
 7. Tell them the Predict part is saved, and to run
    `/learning-check understand` once the code is written.
 
@@ -121,34 +123,40 @@ the pull request.
    3. **Explanation:** the answer, with its source.
    4. **Diagram:** a Mermaid diagram, if it still isn't clear.
 
+   Put each question's hints and correct answer together in one collapsed
+   `<details>` section below the table, as the template shows.
+
    Record two things for each question, separately:
    - **Help needed:** alone (no help), with a hint (a nudge or a pointer), or
      explained (an explanation or a diagram).
    - **Verdict:** Right, Partly or Wrong on the answer itself. An answer
      given alone can still be Partly or Wrong. Then explain what was missing, with its source.
-3. **Predicted versus built.** Mark each prediction Right, Partly or Wrong.
-   Its **Correct answer** says what the code really does, with the file and
-   line.
+3. **Mark the predictions.** In the Predictions table, fill in **Result**
+   (Right, Partly or Wrong) and **Correct answer**: one line on what the code
+   really does, with a link to the file and line. Never add a second table
+   that repeats the predictions.
 4. **Go deeper.** One row in the Go deeper table for each concept they got
    Partly or Wrong:
    - **Source:** the official docs page.
-   - **Exercises:** one or two short ones, numbered, joined with `<br>`.
-     They're done on a scratch branch, never on `main` or the ticket branch.
+   - **Try this:** one short exercise, in one line. It's done on a scratch
+     branch, never on `main` or the ticket branch.
    - **Diagram:** a Mermaid diagram below the table, if it helps.
-   - **Front-end comparison:** what it's like in front-end code, such as
-     React or the browser. Say where the comparison stops being true. Leave it
-     out if there's no accurate one.
+   - **Like in front-end code:** one line on what it's like in front-end
+     code, such as React or the browser, and where the comparison stops being
+     true. Write **—** if there's no accurate one.
 5. **Teach it back.** Ask them to explain the main idea in two lines, as if
    to a teammate. Keep their words. If it's wrong, say what's wrong in a
    **Correction** note below it.
 6. **Focus next.** The one thing to study next.
 7. **Fill in the rest of the record,** then update the tables. See
    [Updating the tables](#updating-the-tables).
-8. **Check the record will render** on GitHub: tables have the right number
+8. **Keep it short.** Explain no term in the record: `guide.md` does that
+   once, and the record links to it. Keep each table cell to a line.
+9. **Check the record will render** on GitHub: tables have the right number
    of columns, a `|` inside a cell is written `\|`, collapsed sections have
    both `<details>` and `</details>`, alerts start with `> [!NOTE]` and the
    like, and placeholders use `{}` not `<>`.
-9. **Give them the command to push.** The agent never pushes. Commit before
+10. **Give them the command to push.** The agent never pushes. Commit before
    pulling: `git pull --rebase` refuses to run with uncommitted changes.
 
    ```sh
@@ -207,7 +215,8 @@ questions on the code):
   the newest Wrong or Partly, like "finally runs even after return". Take it
   from the record's answer for that question. After a Right, write "the
   concept in general".
-- **Where to learn:** the official docs link from Go deeper.
+- **Where to learn:** the concept's name is a link to the official docs
+  from Go deeper. There is no separate column for it.
 
 
 ### 2. The project's `README.md`

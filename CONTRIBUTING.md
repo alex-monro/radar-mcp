@@ -127,12 +127,27 @@ It never pushes. That's your job ([step 5](#5-push-and-open-a-pull-request)).
 
 ## Writing code
 
-**Longer and obvious beats short and clever.** A beginner reviewing a pull
-request should be able to follow every line. This applies to `src/` and
-`scripts/`, whoever writes the code, person or agent.
+**Clean code anyone can follow and change.** A new teammate, a beginner
+reviewing a pull request, or you in six months should be able to read any
+file, see why it does what it does, and change it safely. Longer and obvious
+beats short and clever. This applies to `src/` and `scripts/`, whoever writes
+the code, person or agent.
 
 Code that guards against the scanned page, like a regex or a Zod schema, is
 made readable, never removed.
+
+**How the code is shaped:**
+
+| Principle | What it means |
+| --- | --- |
+| One job per function | A function does one thing, and its name says what. If you need "and" to describe it, split it. |
+| Shallow, not deep | Return early instead of nesting. Nothing nested more than 2–3 levels. |
+| Named constants | `const MAX_LOCATIONS = 3`, never a bare `3` in the middle of the code. |
+| Same problem, same pattern | Errors, results and checks are handled the same way everywhere. Copy the pattern already in the file. |
+| Copy twice, share the third time | Don't make a shared helper for something used once. Do make one when the same code appears a third time. |
+| No dead code | Delete unused code and commented-out code. Git keeps the history. |
+
+**Line by line,** 14 examples:
 
 | # | Do this | Not this |
 | --- | --- | --- |

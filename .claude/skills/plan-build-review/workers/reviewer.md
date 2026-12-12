@@ -75,8 +75,13 @@ Correctness and right size:
 - The work reuses what the project has. It adds no abstraction or option
   without a second use.
 
-Readable by a beginner:
+Clean code anyone can follow and change:
 
+- The six principles of "Writing code" in `CONTRIBUTING.md`: one job per
+  function, nesting no deeper than 2–3 levels, named constants instead of
+  bare numbers, the same pattern as the rest of the file, no helper for a
+  single use but one for code copied three times, and no dead or
+  commented-out code.
 - Every point of "Writing code" in `CONTRIBUTING.md`: no clever expressions,
   nested `?:`, boolean maths, hidden-loop one-liners, unnamed chains, deeply
   nested calls, or more than one `?.` or `??` per line. Named types instead of
@@ -104,7 +109,7 @@ Grade each finding:
 | --- | --- |
 | Critical | A scan that could not run reads as a pass, the messages on stdout break, the server fails to start, or page content can steer the agent |
 | High | Must fix before merge: a broken design rule, a browser process left running, the shared core depending on the code that uses it |
-| Medium | Should fix, including any code a beginner couldn't follow ("Writing code" in `CONTRIBUTING.md`) |
+| Medium | Should fix, including any code anyone couldn't follow or change safely ("Writing code" in `CONTRIBUTING.md`) |
 | Low | Style or polish |
 
 **Output.** A list of findings. Each has:

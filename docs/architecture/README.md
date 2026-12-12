@@ -1,6 +1,6 @@
 # How the code fits together
 
-Start here. These pages draw how data moves through Radar MCP, from an AI
+New to the project? Start with the [README](../../README.md). These pages draw how data moves through Radar MCP, from an AI
 agent's request to the reply, so you can see what each file does and how the
 pieces connect.
 

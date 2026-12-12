@@ -143,19 +143,10 @@ guess at scope will build the wrong thing and be sure it's right.
 
 ## Where code goes
 
-Full tree and reasons in `docs/structure.md`. Read it before adding a file.
-
-| Path | What goes in it | Exists yet? |
-| --- | --- | --- |
-| `src/index.ts` | Starts the server: the shebang, the entry guard (planned) and the transport. Nothing else. | Yes |
-| `src/server.ts` | `createServer()`, which builds the server and registers the tools | Planned |
-| `src/version.ts` | The version, read from `package.json` | Planned |
-| `src/tools/` | One file per tool, registered only from `tools/index.ts` | Empty folder |
-| `src/scan/` | Playwright and axe-core. They live here and nowhere else. | Empty folder |
-| `src/findings/` | The shared core: plain data in, text out | Empty folder |
-| `scripts/` | Dev only, never shipped | Yes |
-
-Anything marked planned or empty is waiting for the ticket that needs it.
+Read `docs/structure.md` before adding a file. Its tree is the plan: where
+each file goes, including files that are only planned. What each file does
+today is in `docs/architecture/files.md`, which the `diagrams` check keeps
+true to the code. A planned file waits for the ticket that needs it.
 
 Imports run one way: `index.ts` to `server.ts` to `tools/`. `tools/` uses both
 `scan/` and `findings/`. `scan/` and `findings/` never import each other, and
@@ -196,4 +187,4 @@ Skills change, so never follow one from memory.
 | `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that the change touched, then checks them against the code | Before every commit that changes `src/`. The diagrams go in the same commit as the code |
 | `project-notes` | Writes this ticket's own notes file, `docs/notes/sprint-<number>/GRAVITY-##.md`, adds any decisions to `docs/decisions.md`, and keeps `docs/notes/overview.md` true | Before the branch is pushed |
 
-Read `docs/notes/` first if you're new here.
+New here? Start with `README.md`.

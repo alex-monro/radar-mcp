@@ -95,13 +95,4 @@ with a catch-up.
 
 ## Where to read more
 
-- `README.md` for a new teammate's first steps, in order.
-- `AGENTS.md` for the rules every developer and agent follows.
-- `docs/design.md` for what the product is and why.
-- `docs/structure.md` for where code goes.
-- `docs/architecture/` for diagrams of how data moves through the code.
-- `docs/decisions.md` for every decision and its reason.
-- `docs/security.md` for every known security risk and how far each fix goes.
-- The notes in this folder for what has been done so far: one file per ticket
-  in a folder per sprint, like `sprint-1/`, plus two older files from before
-  that.
+Every doc, and when to open it, is in the table in `README.md`, section 5.

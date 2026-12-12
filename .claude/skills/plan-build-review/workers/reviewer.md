@@ -32,22 +32,23 @@ Protocol and startup:
 Honest results:
 
 - Every way a scan can fail returns "couldn't check" as an error result, with
-  the wording from `docs/design.md` and a next step. No path returns "no
-  problems found" unless a scan ran to the end on the page that was asked for.
+  a Reason and a Next step from `src/findings/index.ts` (`docs/design.md`
+  has the main cases). No path returns "no problems found" unless a scan ran
+  to the end on the page that was asked for.
 - Errors thrown by Playwright or axe-core are caught and turned into "couldn't
   check". They are not passed up as a crash, and not silently ignored.
 - Rule-based findings and anything an AI judged stay in separate sections.
 
 Output:
 
-- The summary line comes first. A clean page is that one line only.
-- Three locations per problem, then "and N more". Every problem carries its
-  axe-core rule id, and asking for that id returns every location.
-- The six hand-written sentences say who is affected. No WCAG numbers in the
-  default output.
+- The summary comes first. A clean page gets only the no-problems message.
+- Three locations per problem, then how many more weren't shown. Every problem
+  carries its axe-core rule id, and asking for that id returns every location.
+- The 21 hand-written titles and sentences say who is affected. No WCAG
+  numbers in the default output.
 - The worst-case output stays under 10,000 tokens (about 40,000 characters).
-- Text taken from the scanned page is shown as quoted data. It never reads
-  like an instruction from the tool.
+- Text taken from the scanned page sits on its own indented lines, cut short,
+  with control characters refused. It never reads as the tool's own lines.
 
 Structure:
 
@@ -55,8 +56,8 @@ Structure:
   built-ins, `scan/` or `tools/`.
 - Imports run one way: `index.ts` to `server.ts` to `tools/`. `tools/` uses
   both `scan/` and `findings/`, which never import each other.
-- A tool file only checks its input and shapes the reply. It is registered
-  only from `tools/index.ts`.
+- A tool file only checks its input and calls `scan/` and `findings/`. It
+  builds no result text, and is registered only from `tools/index.ts`.
 
 Browser and process:
 

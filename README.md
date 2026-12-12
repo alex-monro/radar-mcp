@@ -119,8 +119,8 @@ the tool only uses Chrome.
 3. Ask: "use placeholder_scan on https://example.com". Use any page you like.
 
 It opens the page in Chrome, with a fresh profile that has no cookies or
-logins, and sends back every problem axe-core found, with the elements that
-have it. If the scan couldn't run, it says "Couldn't check" and why.
+logins, and sends back every problem axe-core found, with up to three
+elements that have it, then how many more. If the scan couldn't run, it says it couldn't complete, why, and what to do next.
 
 **To practise on pages on your own computer,** run `npm run serve-test-pages`
 in a second terminal, then scan `http://localhost:4100/broken`. That page has
@@ -361,7 +361,7 @@ are in `docs/design.md`.
 
 | Order | Piece | Release | What it does |
 | --- | --- | --- | --- |
-| 1 | `scan_page` | V1 | Opens any page, including one on your own computer, in a real browser with [Playwright](https://playwright.dev). Runs axe-core and sends back the problems in plain English, grouped. It can also check just one part of a page. If the scan couldn't run, it says "couldn't check", never "no problems found". |
+| 1 | `scan_page` | V1 | Opens any page, including one on your own computer, in a real browser with [Playwright](https://playwright.dev). Runs axe-core and sends back the problems in plain English, grouped. It can also check just one part of a page. If the scan couldn't run, it says it couldn't complete and what to do next, never "no problems found". |
 | 2 | The skill | After V1 | Tells the agent to run `scan_page` by itself after it changes a page. The agent finds the file each problem comes from, fixes it, and scans again. |
 | 3 | Keyboard journey test | After V1 | The agent tries to finish a task using only the keyboard. It reports where it gets stuck and writes a Playwright test that fails until the problem is fixed. Pop-up dialogs first, then date pickers. |
 | 4 | AI checks | After V1 | The agent checks image descriptions, link text, headings and labels, and suggests better wording. Nothing changes until a person says yes. These suggestions are always kept separate from axe-core's results. |

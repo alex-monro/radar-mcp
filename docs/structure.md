@@ -34,13 +34,13 @@ radar-mcp/
 │   ├── version.ts            read from package.json so it cannot drift
 │   ├── tools/
 │   │   ├── index.ts          registerTools(). the only place tools are registered
-│   │   └── <name>.ts         one file per tool. input shape and reply shape only
+│   │   └── <name>.ts         one file per tool. input and calls only, builds no result text
 │   ├── scan/                 Playwright and axe-core live here and nowhere else
 │   │   ├── index.ts          runs a scan, returns raw axe results
 │   │   └── browser.ts        launches a browser lazily, reuses it, tears it down
 │   └── findings/             the shared core. see below
 │       ├── index.ts
-│       ├── rules.ts          the plain-English sentence per axe rule id
+│       ├── rules.ts          the title, count noun and sentence per axe rule id
 │       ├── group.ts          sort worst first, group by problem
 │       └── format.ts         the text a person reads
 ├── scripts/                  dev only. never shipped
@@ -50,10 +50,10 @@ radar-mcp/
 └── package.json              files: ["build"], so only build/ is published
 ```
 
-**Nothing in this tree is built yet.** This document is the plan, and each
+**Not everything in this tree is built yet.** This document is the plan, and each
 ticket fills in one part.
 
-- Every folder is empty for now. Each one holds a `.gitkeep` file so you can
+- A folder with no code yet holds a `.gitkeep` file so you can
   see the shape of the project as soon as you open it.
 - `src/index.ts` is still the single file from the official tutorial.
 
@@ -88,6 +88,27 @@ that reads the imports in `findings/` and fails if it finds a forbidden one.
 That's simpler than a lint plugin for one rule. It's
 `scripts/check-src.sh`, run on every pull request by the `src-rules` check. It
 fails on any import in `findings/` whose path doesn't start with `./`.
+
+## Where types go
+
+A type is the shape of some data, such as a scan result. TypeScript has no
+rule about which file a type lives in, so this is our rule:
+
+1. **A type goes at the top of the file that makes it,** right after the
+   imports.
+2. **When a second file in the same folder needs it,** it moves to that
+   folder's `types.ts`, for example `src/scan/types.ts`.
+3. **A type built from a Zod schema stays next to its schema.** Zod builds
+   it with `z.infer` ([Zod docs](https://zod.dev/basics)), so the two change
+   together.
+4. **There is no project-wide types folder.** `findings/` can't import from
+   outside itself, so it keeps its own copy of the shapes it reads.
+
+Most TypeScript guides keep a type next to its code until something else
+needs it, and warn that one big types file grows hard to read
+([Total TypeScript](https://totaltypescript.com/where-to-put-your-types-in-application-code)).
+The reference server we copied, `src/filesystem`, keeps its types at the top
+of `lib.ts`.
 
 ## Five mistakes this layout prevents
 

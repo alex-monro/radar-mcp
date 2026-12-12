@@ -535,3 +535,19 @@ test("AC-6, AC-32: every control character is written as its %-code, in a locati
     assert.equal(address, `http://localhost/a${code}b`, JSON.stringify(character));
   }
 });
+
+/*
+  The caller still owns its list after the reply is written, so sorting
+  must work on a copy. This order is one the sort would change.
+ */
+test("GRAVITY-123: describeScan doesn't reorder the caller's list", () => {
+  const violations = [
+    { id: "html-has-lang", impact: "critical", nodes: nodes(["html"]) },
+    { id: "label", impact: "critical", nodes: nodes(["#a"]) },
+    { id: "image-alt", impact: "critical", nodes: nodes(["#a", "#b", "#c"]) },
+  ];
+  const idsBefore = violations.map((violation) => violation.id);
+  ok(violations);
+  const idsAfter = violations.map((violation) => violation.id);
+  assert.deepEqual(idsAfter, idsBefore);
+});

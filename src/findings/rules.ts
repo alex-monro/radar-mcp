@@ -9,15 +9,9 @@ export interface RuleWords {
 }
 
 /*
-  The hand-written words for 21 axe-core rules, approved by the team. Seven
-  come word for word from the user's own example; the rest are written in
-  the same style. Any rule not listed here uses the help text from axe-core's
-  own rule list as its title, with no sentence.
-
-  These words are the product. Change one only on purpose: the test in
-  scripts/findings.test.mjs holds its own copy and fails if they differ.
-  Never put WCAG numbers in them. Each sentence line is broken by hand and is
-  at most 61 characters.
+  Hand-written words for 21 rules, approved by the team; seven are word for
+  word from the user's own example. They are the product: no WCAG numbers, and
+  scripts/findings.test.mjs holds a copy, so change them only on purpose.
  */
 export const RULE_WORDS: ReadonlyMap<string, RuleWords> = new Map<string, RuleWords>([
   [

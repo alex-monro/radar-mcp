@@ -34,7 +34,6 @@ export type ScanFailure =
 /*
   A scan either finished on an http or https page, or it couldn't complete.
   A failure is a value, never an empty list, so it can't read as a pass.
-  A finished scan also carries axe-core's rule list and version as raw data.
   Violation is defined below, next to the schema it's built from.
  */
 export type ScanResult =
@@ -42,37 +41,41 @@ export type ScanResult =
   | { ok: false; url: string; failure: ScanFailure };
 
 /*
-  axe-core runs in the page's own JavaScript world, and AxeBuilder has no
-  isolated-world option, so a page can replace window.axe and hand back a fake
-  result. The schema below keeps a fake result to plain values on one line
-  each, but a page can still fake a clean result for itself.
+  axe-core runs in the page's own JavaScript, so a page can hand back a fake
+  result. These pieces keep a fake to plain one-line values, but can't stop a
+  fake clean result. See docs/decisions.md (2026-12-07) and docs/security.md.
  */
+// Text with no line breaks or other invisible characters: "#main" passes, "#a\nb" fails.
 const NO_CONTROL_CHARACTERS = /^[^\u0000-\u001f\u007f\u0085\u2028\u2029]*$/;
-/*
-  Any text the page wrote: no line breaks or other control characters, so it
-  can't fake the layout of the reply. Used for the help text and for every
-  selector string, nested ones too.
- */
+// Any text the page wrote, so it can't fake the layout of the reply.
 const pageText = z.string().regex(NO_CONTROL_CHARACTERS);
-// A selector, and every list of them, must have something in it.
+// A selector must have something in it.
 const selector = pageText.min(1);
-const axeResultSchema = z.object({
-  violations: z.array(
-    z.object({
-      id: z.string().regex(/^[a-z0-9-]+$/),
-      impact: z.enum(["minor", "moderate", "serious", "critical"]).nullish(),
-      // Checked, then ignored: the reply takes help text from axe-core's own list.
-      help: pageText,
-      nodes: z.array(z.object({ target: z.array(z.union([selector, z.array(selector).min(1)])).min(1) })),
-    }),
-  ),
+// A rule id: lowercase letters, digits and dashes. "image-alt" passes, "Image Alt" fails.
+const RULE_ID = /^[a-z0-9-]+$/;
+const IMPACTS = ["minor", "moderate", "serious", "critical"] as const;
+// One selector, or a list of them for a frame or shadow DOM. A list can't be empty.
+const targetPart = z.union([selector, z.array(selector).min(1)]);
+const target = z.array(targetPart).min(1);
+const nodeSchema = z.object({ target });
+const violationSchema = z.object({
+  id: z.string().regex(RULE_ID),
+  impact: z.enum(IMPACTS).nullish(),
+  // Checked, then ignored: the reply takes help text from axe-core's own list.
+  help: pageText,
+  nodes: z.array(nodeSchema),
 });
+const axeResultSchema = z.object({ violations: z.array(violationSchema) });
 // Built from the schema above, so it stays next to it.
-export type Violation = z.infer<typeof axeResultSchema>["violations"][number];
+export type Violation = z.infer<typeof violationSchema>;
 
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_SECONDS = 30;
+const TIMEOUT_MS = TIMEOUT_SECONDS * 1000;
 // The whole scan after Chrome starts: analyze() has no time limit of its own.
-const SCAN_LIMIT_MS = 60_000;
+const SCAN_LIMIT_SECONDS = 60;
+const SCAN_LIMIT_MS = SCAN_LIMIT_SECONDS * 1000;
+// Any HTTP status from 400 up is an error page.
+const FIRST_HTTP_ERROR_STATUS = 400;
 
 // The first line of an error's message. Playwright adds a call log after it.
 function firstLine(error: unknown): string {
@@ -90,20 +93,24 @@ const NET_FAILURES = new Map<string, ScanFailure>([
 ]);
 
 /*
+  Chrome's error name: "page.goto: net::ERR_CONNECTION_REFUSED at http://x/"
+  gives "ERR_CONNECTION_REFUSED". Anchored at the start, so an address later
+  in the line, which a redirect can choose, can't fake one.
+ */
+const NET_ERROR_NAME = /^page\.goto: net::(ERR_[A-Z_]+)/;
+
+/*
   Which kind of failure an error from opening the page is. Exported for
-  scripts/scan.test.mjs. Playwright has one error class for this,
-  errors.TimeoutError (https://playwright.dev/docs/api/class-timeouterror).
-  Network errors come only as Chrome's net::ERR_ name at the start of the
-  message, so the match is anchored there: an address later in the line,
-  which a redirect can choose, can't fake one. Anything else is "unknown",
-  which still says the scan couldn't complete.
+  scripts/scan.test.mjs. Anything not known is "unknown": still couldn't complete.
  */
 export function failureOf(error: unknown): ScanFailure {
-  if (error instanceof errors.TimeoutError) return { kind: "load-timeout", seconds: TIMEOUT_MS / 1000 };
+  // Playwright's one error class for this: https://playwright.dev/docs/api/class-timeouterror
+  if (error instanceof errors.TimeoutError) return { kind: "load-timeout", seconds: TIMEOUT_SECONDS };
   const line = firstLine(error);
   if (line.startsWith("page.goto: Download is starting")) return { kind: "download" };
-  const name = /^page\.goto: net::(ERR_[A-Z_]+)/.exec(line)?.[1];
-  if (name === undefined) return { kind: "unknown" };
+  const match = NET_ERROR_NAME.exec(line);
+  if (match === null) return { kind: "unknown" };
+  const name = match[1];
   if (name.startsWith("ERR_CERT_")) return { kind: "certificate-not-trusted" };
   return NET_FAILURES.get(name) ?? { kind: "unknown" };
 }
@@ -116,6 +123,11 @@ function isWebAddress(address: string): boolean {
   } catch {
     return false;
   }
+}
+
+// axe-core's rule list, from the copy in Node, cut down to what the reply uses.
+function readRuleList(): RuleInfo[] {
+  return axe.getRules().map(({ ruleId, help }) => ({ ruleId, help }));
 }
 
 /*
@@ -139,55 +151,59 @@ export async function scanPage(url: string): Promise<ScanResult> {
     return { ok: false, url, failure: { kind: "browser-not-started" } };
   }
 
-  // Closing the browser makes whatever call is waiting reject.
+  // Set by the timer, so failedScan() can report any later failure as scan-too-long.
   let timedOut = false;
   const timer = setTimeout(() => {
     timedOut = true;
+    // Closing makes the waiting call reject. If close itself fails, there is nothing left to do.
     browser.close().catch(() => {});
   }, SCAN_LIMIT_MS);
-  const failed = (failure: ScanFailure): ScanResult => ({
-    ok: false,
-    url,
-    failure: timedOut ? { kind: "scan-too-long", seconds: SCAN_LIMIT_MS / 1000 } : failure,
-  });
+
+  function failedScan(failure: ScanFailure): ScanResult {
+    if (timedOut) return { ok: false, url, failure: { kind: "scan-too-long", seconds: SCAN_LIMIT_SECONDS } };
+    return { ok: false, url, failure };
+  }
 
   try {
     const context = await browser.newContext();
     const page = await context.newPage();
     const response = await page.goto(url, { waitUntil: "load", timeout: TIMEOUT_MS });
 
-    if (response && response.status() >= 400) {
+    /*
+      Not through failedScan(), so a late timer still gives "HTTP error". Left as
+      it was on purpose, because this change keeps behaviour the same, and
+      GRAVITY-124 decides. Both replies are couldn't-complete.
+     */
+    if (response && response.status() >= FIRST_HTTP_ERROR_STATUS) {
       return { ok: false, url, failure: { kind: "http-error", status: response.status() } };
     }
-    if (!isWebAddress(page.url())) return failed({ kind: "not-a-web-address" });
+    if (!isWebAddress(page.url())) return failedScan({ kind: "not-a-web-address" });
 
     let raw;
     try {
       raw = await new AxeBuilder({ page }).analyze();
     } catch {
       // The page can shape this error, so none of it is returned.
-      return failed({ kind: "axe-failed" });
+      return failedScan({ kind: "axe-failed" });
     }
     const parsed = axeResultSchema.safeParse(raw);
-    if (!parsed.success) return failed({ kind: "result-not-trusted" });
+    if (!parsed.success) return failedScan({ kind: "result-not-trusted" });
 
     /*
       Playwright's address, not axe's, which the page can fake. A script on
       the page can also navigate between the check above and analyze.
      */
     const finalUrl = page.url();
-    if (!isWebAddress(finalUrl)) return failed({ kind: "not-a-web-address" });
+    if (!isWebAddress(finalUrl)) return failedScan({ kind: "not-a-web-address" });
 
-    /*
-      axe-core's rule list and version, from the copy loaded in Node, cut down
-      to what the reply uses. Read here, per scan, never when the file loads.
-     */
-    const rules = axe.getRules().map(({ ruleId, help }) => ({ ruleId, help }));
+    // Read here, per scan, never when the file loads.
+    const rules = readRuleList();
     return { ok: true, url: finalUrl, violations: parsed.data.violations, rules, axeVersion: axe.version };
   } catch (error) {
-    return failed(failureOf(error));
+    return failedScan(failureOf(error));
   } finally {
     clearTimeout(timer);
+    // The timer may already have closed it: nothing to do.
     await browser.close().catch(() => {});
   }
 }

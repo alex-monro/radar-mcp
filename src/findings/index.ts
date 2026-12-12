@@ -1,18 +1,6 @@
 /*
-  The shared core: plain data in, text out. Every word of a scan's reply is
-  written here: the three templates (problems found, no problems found, and
-  a scan that couldn't complete), with every Reason and Next step.
-
-  This folder imports nothing outside itself: no MCP SDK, no Playwright, no
-  axe-core, no Node built-ins, nothing from scan/ or tools/. Radar and Orbit
-  will share this code, so it can't know what is using it. The types below are
-  written by hand for that reason, and only mirror scan/'s.
-
-  What the caller must pass: impact is minor, moderate, serious, critical or
-  missing (anything else is shown as unrated), and a failure is a kind from
-  ScanFailure. This file still writes control characters in the address and
-  in locations as %-codes, so a caller that forgets to refuse them can't break
-  the layout.
+  The shared core: plain data in, reply text out. It imports nothing outside
+  this folder, so Radar and Orbit can share it (AGENTS.md, "Where code goes").
  */
 import { RULE_WORDS } from "./rules.js";
 
@@ -103,116 +91,175 @@ const RULE_LINK = "More about each rule: https://dequeuniversity.com/rules/axe/"
 // A middle dot with a space each side.
 const DOT = " \u00b7 ";
 const INDENT = "   ";
-// The severity groups, worst first. Anything else goes in "unrated", last.
+// The severity groups, worst first. A caller may pass any impact: one not listed here is shown as unrated.
 const SEVERITIES: readonly string[] = ["critical", "serious", "moderate", "minor"];
+// The group for a missing impact, or one not on SEVERITIES. It always comes last.
+const UNRATED = "unrated";
 const MAX_LOCATIONS = 3;
 const MAX_LOCATION_LENGTH = 100;
 const MAX_ADDRESS_LENGTH = 200;
+// A location inside a frame or shadow DOM has one selector per step; this keeps the steps apart.
+const TARGET_SEPARATOR = " | ";
+// The one location of a problem found on the whole page.
+const PAGE_LEVEL_TARGET = "html";
+// HTTP statuses run from 100 to 599. Anything else isn't shown.
+const LOWEST_HTTP_STATUS = 100;
+const HIGHEST_HTTP_STATUS = 599;
+/*
+  Line breaks and other invisible characters, like "\n" or "\u2028". Escaped
+  here even if the caller forgot to refuse them. The g flag is needed: replace
+  changes every match, not just the first.
+ */
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f\u0085\u2028\u2029]/g;
+// The major and minor version at the start: "4.14.1" gives "4.14". Anything after it is dropped.
+const MAJOR_MINOR_VERSION = /^\d+\.\d+/;
 
 /*
-  Writes each control character as its %-code, so text from the page or a
-  caller can never start a new line of the reply. encodeURIComponent is a
-  JavaScript global, not an import:
+  Writes each control character as its %-code, so "\n" becomes "%0A" and text
+  can never start a new line of the reply. encodeURIComponent is a global:
   https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent
  */
-function oneLine(text: string): string {
-  return text.replace(CONTROL_CHARACTERS, encodeURIComponent);
+function escapeControlCharacters(text: string): string {
+  return text.replace(CONTROL_CHARACTERS, (character) => encodeURIComponent(character));
 }
 
-// Keeps at most max characters, counted as code points, then " (cut)".
-function cut(text: string, max: number): string {
+// Counted in code points, so an emoji is never split in half.
+function shortenTo(text: string, maxCodePoints: number): string {
   const characters = Array.from(text);
-  return characters.length > max ? `${characters.slice(0, max).join("")} (cut)` : text;
+  if (characters.length <= maxCodePoints) return text;
+  return `${characters.slice(0, maxCodePoints).join("")} (cut)`;
 }
 
 function addressLine(url: string): string {
-  return cut(oneLine(url), MAX_ADDRESS_LENGTH);
+  return shortenTo(escapeControlCharacters(url), MAX_ADDRESS_LENGTH);
 }
 
-// A frame or shadow DOM path is shown in order, its parts joined with " | ".
 function locationText(target: Target): string {
-  return cut(oneLine(target.flat().join(" | ")), MAX_LOCATION_LENGTH);
+  const parts = target.flat();
+  const joined = parts.join(TARGET_SEPARATOR);
+  const escaped = escapeControlCharacters(joined);
+  return shortenTo(escaped, MAX_LOCATION_LENGTH);
 }
 
 // A problem found once, on the whole page: its one location is the html element.
 function isPageLevel(violation: Violation): boolean {
-  return violation.nodes.length === 1 && violation.nodes[0].target.flat().join(" | ") === "html";
+  if (violation.nodes.length !== 1) return false;
+  const parts = violation.nodes[0].target.flat();
+  const joined = parts.join(TARGET_SEPARATOR);
+  return joined === PAGE_LEVEL_TARGET;
 }
 
 // Plain comparison, not locale-aware, so the order is the same on every computer.
-function byId(a: Violation, b: Violation): number {
-  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+function compareRuleIds(a: Violation, b: Violation): number {
+  if (a.id < b.id) return -1;
+  if (a.id > b.id) return 1;
+  return 0;
 }
 
-/*
-  Problems that aren't page-level first, most locations first, ties by rule
-  id A to Z. Then page-level findings, by rule id A to Z.
- */
-function compare(a: Violation, b: Violation): number {
-  const pageLevel = Number(isPageLevel(a)) - Number(isPageLevel(b));
-  if (pageLevel !== 0) return pageLevel;
-  return b.nodes.length - a.nodes.length || byId(a, b);
+// Problems that aren't page-level first, most locations first, then by rule id.
+function compareProblems(a: Violation, b: Violation): number {
+  if (isPageLevel(a) && !isPageLevel(b)) return 1;
+  if (isPageLevel(b) && !isPageLevel(a)) return -1;
+  const moreLocationsFirst = b.nodes.length - a.nodes.length;
+  if (moreLocationsFirst !== 0) return moreLocationsFirst;
+  return compareRuleIds(a, b);
 }
 
-/*
-  The problems grouped by severity, worst first, then "unrated" for a missing
-  or unknown impact. Only groups with problems. filter makes a copy, so the
-  caller's list isn't sorted in place.
- */
-function groupBySeverity(violations: readonly Violation[]): { severity: string; violations: Violation[] }[] {
-  return [...SEVERITIES, "unrated"]
-    .map((severity) => ({
-      severity,
-      violations: violations
-        .filter((violation) =>
-          severity === "unrated"
-            ? !SEVERITIES.includes(violation.impact ?? "")
-            : violation.impact === severity,
-        )
-        .sort(compare),
-    }))
-    .filter((group) => group.violations.length > 0);
+// The typeof check stops a number or an object from a faked result reaching includes.
+function severityOf(violation: Violation): string {
+  const impact = violation.impact;
+  if (typeof impact === "string" && SEVERITIES.includes(impact)) return impact;
+  return UNRATED;
 }
 
-// "Page-level finding", or how many were flagged, with the rule's own noun.
+interface SeverityGroup {
+  severity: string;
+  violations: Violation[];
+}
+
+// Only groups with problems, worst first, then unrated.
+function groupBySeverity(violations: readonly Violation[]): SeverityGroup[] {
+  const groups: SeverityGroup[] = [];
+  for (const severity of [...SEVERITIES, UNRATED]) {
+    // filter makes a copy, so the caller's list isn't sorted in place.
+    const inGroup = violations.filter((violation) => severityOf(violation) === severity);
+    inGroup.sort(compareProblems);
+    if (inGroup.length > 0) groups.push({ severity, violations: inGroup });
+  }
+  return groups;
+}
+
+// The rule's own noun reads better than "location", e.g. "3 images flagged".
 function countLine(violation: Violation): string {
   if (isPageLevel(violation)) return "Page-level finding";
+  let singular = "location";
+  let plural = "locations";
   const words = RULE_WORDS.get(violation.id);
+  if (words !== undefined) {
+    singular = words.one;
+    plural = words.many;
+  }
   const count = violation.nodes.length;
-  const noun = count === 1 ? (words?.one ?? "location") : (words?.many ?? "locations");
+  const noun = count === 1 ? singular : plural;
   return `${count} ${noun} flagged`;
 }
 
 function locationLines(violation: Violation): string[] {
-  const { nodes } = violation;
+  const nodes = violation.nodes;
   if (nodes.length === 0) return [];
   const shown = nodes.slice(0, MAX_LOCATIONS).map((node) => locationText(node.target));
   const hidden = nodes.length - shown.length;
-  const label = nodes.length === 1 ? "Location:" : hidden > 0 ? "Example locations:" : "Locations:";
-  const more = hidden === 0 ? [] : [`${hidden} additional ${hidden === 1 ? "location" : "locations"} not shown.`];
-  return [label, ...shown, ...more];
+
+  let label;
+  if (nodes.length === 1) {
+    label = "Location:";
+  } else if (hidden > 0) {
+    label = "Example locations:";
+  } else {
+    label = "Locations:";
+  }
+
+  const lines = [label, ...shown];
+  if (hidden > 0) {
+    const noun = hidden === 1 ? "location" : "locations";
+    lines.push(`${hidden} additional ${noun} not shown.`);
+  }
+  return lines;
 }
 
 /*
   One problem: number and title, the count line with the rule id, the
-  sentence (only for the 21 hand-written rules), then the locations. Parts
-  are separated by one blank line, and an empty part is left out.
+  sentence (only for the 21 hand-written rules), then the locations.
  */
-function problemBlock(number: number, violation: Violation, rule: RuleInfo): string[] {
+function problemBlock(number: number, violation: Violation, help: string): string[] {
+  let title = help;
+  let sentence: readonly string[] = [];
   const words = RULE_WORDS.get(violation.id);
-  const parts = [
-    [`${number}. ${words?.title ?? rule.help}`, INDENT + countLine(violation) + DOT + violation.id],
-    (words?.sentence ?? []).map((line) => INDENT + line),
-    locationLines(violation).map((line) => INDENT + line),
-  ].filter((part) => part.length > 0);
-  return parts.flatMap((part, index) => (index === 0 ? part : ["", ...part]));
+  if (words !== undefined) {
+    title = words.title;
+    sentence = words.sentence;
+  }
+
+  const heading = [`${number}. ${title}`, INDENT + countLine(violation) + DOT + violation.id];
+  const sentenceLines = sentence.map((line) => INDENT + line);
+  const locations = locationLines(violation).map((line) => INDENT + line);
+
+  // Skipping empty parts stops two blank lines in a row when a rule has no sentence.
+  const lines: string[] = [];
+  for (const part of [heading, sentenceLines, locations]) {
+    if (part.length === 0) continue;
+    if (lines.length > 0) lines.push("");
+    lines.push(...part);
+  }
+  return lines;
 }
 
-// The link pattern for the rule help pages, from axe-core's own version.
+// The link pattern for the rule help pages, from axe-core's own version. Text after the version can't reach the reply.
 function ruleLinkLine(axeVersion: unknown): string[] {
-  const version = typeof axeVersion === "string" ? /^\d+\.\d+/.exec(axeVersion)?.[0] : undefined;
-  return version === undefined ? [] : [`${RULE_LINK}${version}/<rule id>`];
+  if (typeof axeVersion !== "string") return [];
+  const match = MAJOR_MINOR_VERSION.exec(axeVersion);
+  if (match === null) return [];
+  return [`${RULE_LINK}${match[0]}/<rule id>`];
 }
 
 // Problems found: the summary, then each group, then ABOUT THIS SCAN.
@@ -221,7 +268,7 @@ function problemsText(
   violations: readonly Violation[],
   rules: ReadonlyMap<string, RuleInfo>,
   axeVersion: unknown,
-): string {
+): Reply {
   const groups = groupBySeverity(violations);
   const lines = [
     HEADER,
@@ -236,21 +283,29 @@ function problemsText(
     lines.push(group.severity.toUpperCase(), "");
     for (const violation of group.violations) {
       number += 1;
-      // describeScan has already checked that every id is on the list.
-      const rule = rules.get(violation.id) as RuleInfo;
-      lines.push(...problemBlock(number, violation, rule), "");
+      /*
+        describeScan has already checked every id, so this can't happen. It is
+        here instead of a cast, and if it ever runs it is couldn't-complete.
+       */
+      const rule = rules.get(violation.id);
+      if (rule === undefined) return couldNotCompleteReply(url, { kind: "rule-not-on-list" });
+      lines.push(...problemBlock(number, violation, rule.help), "");
     }
   }
   lines.push(...ABOUT_START, ...ruleLinkLine(axeVersion), ...ABOUT_END);
-  return lines.join("\n");
+  return { text: lines.join("\n"), couldNotCheck: false };
 }
 
-// A status is shown only if it is a real HTTP status, and seconds only if positive.
+// A status is shown only if it is a real HTTP status.
 function isStatus(value: unknown): boolean {
-  return Number.isInteger(value) && (value as number) >= 100 && (value as number) <= 599;
+  if (typeof value !== "number") return false;
+  return Number.isInteger(value) && value >= LOWEST_HTTP_STATUS && value <= HIGHEST_HTTP_STATUS;
 }
+
+// Seconds are shown only if they are a whole number above 0.
 function isSeconds(value: unknown): boolean {
-  return Number.isInteger(value) && (value as number) > 0;
+  if (typeof value !== "number") return false;
+  return Number.isInteger(value) && value > 0;
 }
 
 const SOMETHING_WENT_WRONG: [string, string] = [
@@ -259,9 +314,9 @@ const SOMETHING_WENT_WRONG: [string, string] = [
 ];
 
 /*
-  The Reason and the Next step for each kind of failure. Any kind not listed,
-  or none, or a number that isn't plain, gets the "something went wrong"
-  words: still couldn't complete, never a pass.
+  The Reason and the Next step for each kind of failure. An unknown kind, no
+  failure, or a number that isn't plain gets "something went wrong": still
+  couldn't complete, never a pass.
  */
 function failureWords(failure: Failure | undefined): [string, string] {
   switch (failure?.kind) {
@@ -343,32 +398,42 @@ function failureWords(failure: Failure | undefined): [string, string] {
 }
 
 // The scan couldn't complete: always an error, never a pass.
-function failed(url: string, failure: Failure | undefined): Reply {
+function couldNotCompleteReply(url: string, failure: Failure | undefined): Reply {
   const [reason, nextStep] = failureWords(failure);
-  const text = [FAILED_HEADER, addressLine(url), "", `Reason: ${reason}`, "", `Next step: ${nextStep}`, "", FAILED_END];
+  const text = [
+    FAILED_HEADER,
+    addressLine(url),
+    "",
+    `Reason: ${reason}`,
+    "",
+    `Next step: ${nextStep}`,
+    "",
+    FAILED_END,
+  ];
   return { text: text.join("\n"), couldNotCheck: true };
 }
 
 /*
-  The whole reply for one scan. A scan that couldn't complete, an empty rule
-  list, or a result that names a rule not on the list, or one rule twice,
-  gives the couldn't-complete template. The no-problems template only comes
-  from a scan that finished, with a rule list, and no violations.
+  The whole reply for one scan. The no-problems template only comes from a
+  scan that finished, with a rule list, and no violations. Anything doubtful
+  gives the couldn't-complete template.
  */
 export function describeScan(outcome: ScanOutcome): Reply {
-  if (!outcome.ok) return failed(outcome.url, outcome.failure);
-  if (outcome.rules.length === 0) return failed(outcome.url, { kind: "empty-rule-list" });
+  if (!outcome.ok) return couldNotCompleteReply(outcome.url, outcome.failure);
+  if (outcome.rules.length === 0) return couldNotCompleteReply(outcome.url, { kind: "empty-rule-list" });
 
   // A Map, so an id such as "constructor" can't match a built-in property.
   const rules = new Map(outcome.rules.map((rule) => [rule.ruleId, rule]));
+  // Each rule once: a real axe-core run never names the same rule twice.
   const seen = new Set<string>();
   for (const violation of outcome.violations) {
-    if (!rules.has(violation.id) || seen.has(violation.id)) return failed(outcome.url, { kind: "rule-not-on-list" });
+    if (!rules.has(violation.id)) return couldNotCompleteReply(outcome.url, { kind: "rule-not-on-list" });
+    if (seen.has(violation.id)) return couldNotCompleteReply(outcome.url, { kind: "rule-not-on-list" });
     seen.add(violation.id);
   }
 
   if (outcome.violations.length === 0) {
     return { text: [HEADER, addressLine(outcome.url), "", ...CLEAN].join("\n"), couldNotCheck: false };
   }
-  return { text: problemsText(outcome.url, outcome.violations, rules, outcome.axeVersion), couldNotCheck: false };
+  return problemsText(outcome.url, outcome.violations, rules, outcome.axeVersion);
 }

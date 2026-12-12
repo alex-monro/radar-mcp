@@ -193,9 +193,15 @@ Do all five, every time. Read each file first.
 For each concept in the record (the review question, the predictions and the
 questions on the code):
 
-- **Concept names:** before adding a row, look for one that means the same
-  thing, and reuse its name. Never make two rows for one concept, or its
-  history splits in half.
+- **Which table:** each project has its own section, `## <project>`. A
+  concept goes in the table of the project the record is for. If that
+  project has no section yet, add one from the template: the heading, one
+  line from the project's records page saying what it is, and links to its
+  records page and `map.md`. A concept that comes up in two projects has a
+  row in each, with its own dates.
+- **Concept names:** before adding a row, look in that project's table for
+  one that means the same thing, and reuse its name. Never make two rows for
+  one concept in the same project, or its history splits in half.
 - **Seen in:** add a link to the record.
 - **Guesses (before the code):** for a prediction or the review question, add
   how sure they were, then the verdict, like `Sure, wrong`.
@@ -272,8 +278,8 @@ The first time someone answers:
 
 1. Copy `.learning/templates/concepts.md` to
    `.learning/people/<name>/concepts.md`. Use their name in lowercase for the
-   folder. Put their name in the heading, set the code map links, and delete
-   the example row. Add a link to it under **Where to start** in
+   folder. Put their name in the heading, and replace the example section
+   with one for the project they're answering on, with an empty table. Add a link to it under **Where to start** in
    `.learning/README.md`.
 2. Add a column with their name to every project's `map.md`, with `—` in
    every row.

@@ -158,8 +158,10 @@ disable-model-invocation: true
      - under "Why this change", at most 2 sentences
      - under "Type of change", the **Code** box ticked and the other left
        empty
-     - under "What changed", one table row per file or group of files, one
-       short line each, with the notes file as the last row
+     - under "What changed", one table row per file or group of files:
+       what the file is for in general, then what this change did to it, a
+       few words each. For a file in `src/`, take "what it is" from
+       `docs/architecture/files.md`. The notes file is the last row.
      - under "What was checked", one table row per AC, per `verify-change`
        step and for the security-check, each with its result: Pass, Fail or
        a few words

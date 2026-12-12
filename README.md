@@ -301,7 +301,7 @@ git push -u origin GRAVITY-##-example-title-message
 | TL;DR | Three bullets: what it does, why it matters, and the file to start reviewing with. Someone who reads only this knows what the change does. |
 | Why this change | It matches the ticket, in at most 2 sentences |
 | Type of change | ⚠️ **Important:** exactly one box is ticked, and it's the right one (see below) |
-| What changed | Nothing is missing, and nothing is listed that didn't happen. One short line per file. The last row links the notes file. |
+| What changed | Nothing is missing, and nothing is listed that didn't happen. Each file says what it is and what changed, in a few words each. The last row links the notes file. |
 | What was checked | It's true. Those things were really run or looked at. Each result says Pass, Fail or a few words. |
 | Not checked | It's honest. "Nothing" only if that's really true. At most 3 bullets. |
 

@@ -19,5 +19,10 @@ that a reader can stop at.
 - **The TL;DR is always what, why and where to start.** Why: a reviewer new
   to the code doesn't know which file to open first. Putting it in the TL;DR
   adds no new section, so the description stays short.
+- **What changed says what each file is, not only what changed in it.**
+  Why: a reader new to the project often doesn't know what a file is for.
+  The agent writes it fresh for each pull request, so there is no new doc to
+  keep up to date. For code, it copies `docs/architecture/files.md`, so both
+  say the same thing.
 - **The template's hints sit in HTML comments.** Why: GitHub hides them once
   the pull request is open, so a hint nobody deleted doesn't add clutter.

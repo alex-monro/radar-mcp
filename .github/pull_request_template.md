@@ -21,11 +21,11 @@ Tick one box only.
 
 ## What changed
 
-<!-- One short line per row. Make the last row the notes file, which has the full details. -->
+<!-- One row per file. "What it is" says what the file is for in general, in a few words. For a file in src/, use the wording in docs/architecture/files.md. Make the last row the notes file, which has the full details. -->
 
-| File | Change |
-| --- | --- |
-| | |
+| File | What it is | What changed |
+| --- | --- | --- |
+| | | |
 
 ## What was checked
 

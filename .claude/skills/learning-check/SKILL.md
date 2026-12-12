@@ -146,7 +146,10 @@ while it's open, or `git show <merge commit>` once it's merged.
 
 ## Updating the person's page
 
-Read `.learning/people/<name>.md` first. Change only these four sections.
+Read `.learning/people/<name>.md` first. Change only the rows of these four
+sections. Leave the short description under each heading as the template has
+it. When the first row goes into a section, replace its "Nothing yet." with
+the template's table header.
 
 ### Review next
 
@@ -174,22 +177,28 @@ link to the record's `#study-next`.
 
 ### Code to work on
 
-One line per project: the parts of the code where their newest answers were
-Wrong or Partly, with the result in brackets. Remove a part once they get it
-Right.
+One row per folder where their newest answer was Wrong or Partly:
+
+- **Code:** the folder, like `` `src/scan/` ``.
+- **What it does:** what that code does, in under ten plain words.
+- **Last time:** `**Wrong**` or `**Partly**`, the newest result.
+
+Remove the row once they get it Right.
 
 ### My records
 
-Add one line at the top: date, linked key, project, what was built in a few
-words, then the counts, like `Before the code: 1 right · 2 wrong. After: 3
-partly.`
+Add one row at the top: date, linked key, project, what was built in a few
+words, then the counts in **Before the code** and **After**, like `1 right,
+2 wrong`.
 
 ## A new person
 
 The first time someone answers:
 
 1. Copy `.learning/templates/person.md` to `.learning/people/<name>.md`, name
-   in lowercase. Put their name in the heading and remove the example rows.
+   in lowercase. Put their name in the heading. Keep each section's
+   description, and replace its example (the table or the line) with
+   "Nothing yet."
 2. Add a link to their page in the **Open your page** line of
    `.learning/README.md`.
 3. Tell them to ask the owner of gravity-learning for an invite. Without one,

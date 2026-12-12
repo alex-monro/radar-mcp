@@ -33,27 +33,32 @@ Version one has one tool, `scan_page`.
 4. It turns axe-core's results into short plain English, worst problem first,
    and sends that back to the agent.
 
-If the scan could not run, it says "couldn't check" and never "no problems
-found".
+If the scan could not run, it says it couldn't complete, with a next step,
+and never "no problems found".
 
 ## Where things stand
 
 The server has one tool, `placeholder_scan`, a first version of `scan_page`.
 It opens a page in the person's own Google Chrome, with a fresh, empty profile
-so it sees none of their cookies or logins. It runs axe-core and returns
-axe-core's results as they are, not yet in plain English. If the scan can't
-finish, it says "Couldn't check" and why. Its name is a placeholder until the
-team picks one.
+so it sees none of their cookies or logins. It runs axe-core and returns a
+short plain-English report: problems grouped by severity, worst first, each
+with a short title, a count, its rule id, a sentence saying who is affected
+for 21 common rules, and up to three places on the page where it happens.
+Those places are CSS selectors copied from the page, one per line and cut
+short. It doesn't yet cap the length of the whole reply. If the scan can't
+finish, it says it couldn't complete, why, and what to do next. Its name is
+a placeholder until the team picks one. `npm test` runs the first tests, on
+the code that writes the reply and on how scan failures are sorted.
 
 The code sits in these folders:
 
 - `src/tools/` holds the tools the agent can call.
 - `src/scan/` holds the browser and axe-core code.
-- `src/findings/` will turn results into plain English. It is still empty. It
-  will import nothing, so the Radar site and the Orbit extension can reuse it
-  later.
+- `src/findings/` turns results into plain English and writes every word of
+  the reply. It imports nothing, so the Radar site and the Orbit extension can
+  reuse it later.
 
-Imports only go one way. `tools/` uses `scan/` to run the scan and, later,
+Imports only go one way. `tools/` uses `scan/` to run the scan and
 `findings/` to turn the results into text. `scan/` and `findings/` never
 import each other.
 

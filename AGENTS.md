@@ -78,12 +78,12 @@ Follow `README.md` sections 2 and 3. What agents most often get wrong:
   ticket's first step is to add or update its row in `docs/security.md`. Never
   call a fix "stopped" if it only makes a risk smaller.
 - **Output stays short.** Claude Code warns past 10,000 tokens in one tool
-  result. Summary first, three locations per problem, then "and N more".
+  result. Summary first, three locations per problem, then how many more.
 - **Full details stay reachable.** Every problem carries its axe-core rule id,
   and asking for that id returns every location.
-- **The plain-language sentences are the product.** Each of the six most common
-  problems gets one hand-written sentence saying who is affected. Anything else
-  uses axe-core's own wording. Never write WCAG numbers in the default output.
+- **The plain-language sentences are the product.** 21 common problems each get
+  a hand-written title and one sentence about who is affected. Anything else
+  uses axe-core's help text as its title. Never write WCAG numbers in the default output.
 - **The shared core has no MCP or Playwright code in it.** It takes axe-core
   results in and returns text. Orbit and the Radar site will use it later.
   One maintainer decides what goes in it.
@@ -165,8 +165,8 @@ nothing points back.
   no Node built-ins, nothing from `scan/` or `tools/`. Radar and Orbit will
   share this code, so it can't know what is using it. The `src-rules` check
   enforces this: every import path in `findings/` must start with `./`.
-- **A tool file is thin.** It checks its input and shapes the reply. The real
-  work goes in `scan/` or `findings/`. Register it only from `tools/index.ts`.
+- **A tool file is thin.** It checks its input, calls `scan/` and `findings/`,
+  and builds no result text. Register it only from `tools/index.ts`.
 - **Never start a browser when code loads.** Not in a tool file, not in
   `server.ts`, not in anything they import. The client waits for the server's
   first reply, and a slow import looks like a server that never starts.

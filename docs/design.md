@@ -163,8 +163,10 @@ work.
    - So Radar uses a browser that's already on the computer. It tries Google
      Chrome first, then Microsoft Edge, then a Chromium that Playwright
      installed earlier.
-   - If none of them can start, the scan returns "couldn't check" with the
-     one command to run.
+   - If none of them can start, the scan says it couldn't complete, with a
+     next step. Today only Google Chrome is tried, so the next step is to
+     check it is installed and opens; the browser fallback adds the command
+     for Playwright's Chromium.
 2. **Nothing to set up.** It works on localhost with no settings.
 3. **It runs without being asked.** The package comes with a skill. A skill is
    a short instruction file. This one tells the agent to run Radar after it
@@ -180,40 +182,123 @@ work.
 ### Output
 
 The result is short plain text. Both the agent and the person can read it.
+It follows one of three templates: problems found, no problems found, or
+couldn't complete (see "When a scan can't run").
 
-- **Summary line first.** If the page is clean, that one line is the whole
-  result.
-- **Grouped by severity (how serious it is), then by problem.** Each problem
-  shows a count, three locations, then "and N more". Each problem also shows
-  its axe-core rule id.
-- **A plain sentence that says who is affected.** We write these sentences by
-  hand for the six types of problem that make up 96% of errors on the top
-  million home pages
-  ([WebAIM Million 2026](https://webaim.org/projects/million/)). Any other
-  problem uses axe-core's own wording.
-- **The full details are still there.** Every finding keeps its id, its
-  location, and axe-core's details about why it failed. The agent can ask for
-  one problem by its id and get every location. The summary ends by saying
-  how. In V1, this is a second scan that only looks for that one problem.
+- **Summary first.** The address, how many types of issue were found, and
+  how many at each severity. If the page is clean, a short message says no
+  issues were detected by the automated checks, and that manual review is
+  still needed.
+- **Grouped by severity (how serious it is), worst first.** Inside a group,
+  the problem with the most locations comes first and page-level findings
+  last. Numbering runs across groups.
+- **Each problem** shows a short title, how many elements were flagged and
+  its axe-core rule id, a plain sentence, and up to three locations, then
+  how many additional locations were not shown.
+- **A plain sentence that says who is affected.** We write a title and a
+  sentence by hand for 21 common problems, starting from the Radar site's.
+  They include the six types of problem that make up 96% of errors on the
+  top million home pages ([WebAIM Million 2026](https://webaim.org/projects/million/)).
+  Any other problem uses the help text from axe-core's own rule list as its
+  title.
+- **The full details stay reachable.** Every problem keeps its rule id. Asking for one problem by its id, to get every location and axe-core's details about why it failed, comes later; until it is built the reply doesn't mention it.
 - **A separate "needs a human look" section** for checks axe-core couldn't
   decide.
-- **One closing line** saying automated checks only cover part of
-  accessibility.
+- **ABOUT THIS SCAN** ends a result with problems found or none found, not
+  one that couldn't complete. With problems found, it says where findings,
+  severity ratings and locations come from. Both say that automated checks
+  cover only part of accessibility.
 
 ```text
-Scanned http://localhost:3000
-7 problems. 2 critical, 3 serious, 2 minor. 1 needs a human look.
+RADAR scanned this site for accessibility issues.
+http://localhost:3000/
+
+7 issue types found
+2 critical · 3 serious · 2 moderate
 
 CRITICAL
-1. 12 images have no description (image-alt)
-   Screen reader users can't tell what these images show.
-   Where: img.hero, .card img, footer img (and 9 more)
 
-NEEDS A HUMAN LOOK
-- 4 pieces of text over a background image. Contrast couldn't be measured. (color-contrast)
+1. Images need text alternatives
+   33 images flagged · image-alt
 
-For every location of one problem, scan again with its id, for example image-alt.
-Automated checks cover only part of accessibility.
+   Screen reader users may miss information or hear filenames
+   instead of useful descriptions.
+
+   Example locations:
+   img[src$="border_left_top.gif"]
+   img[src$="border_top.gif"]
+   img[src$="border_right_top.gif"]
+   30 additional locations not shown.
+
+2. Dropdown has no accessible name
+   1 dropdown flagged · select-name
+
+   Screen reader users may not know what this dropdown is for.
+
+   Location:
+   select
+
+SERIOUS
+
+3. Links have no accessible names
+   7 links flagged · link-name
+
+   Screen reader users may not know what these links do.
+
+   Example locations:
+   #home > a[onfocus="blur();"]
+   #news > a[onfocus="blur();"]
+   #tickets > a[onfocus="blur();"]
+   4 additional locations not shown.
+
+4. Text has insufficient contrast
+   2 locations flagged · color-contrast
+
+   People with low vision may have difficulty reading this text.
+
+   Locations:
+   #visitors > p
+   #footer > p
+
+5. Page language is not specified
+   Page-level finding · html-has-lang
+
+   Screen readers may use the wrong pronunciation.
+
+   Location:
+   html
+
+MODERATE
+
+6. Content sits outside landmark regions
+   22 locations flagged · region
+
+   This content may be harder to find using landmark navigation.
+
+   Example locations:
+   #logos
+   h1
+   .subline
+   19 additional locations not shown.
+
+7. Main content landmark needs attention
+   Page-level finding · landmark-one-main
+
+   A main landmark helps screen reader users navigate directly
+   to the primary content.
+
+   Location:
+   html
+
+ABOUT THIS SCAN
+
+Findings and severity ratings come from axe-core's automated
+rules, including best-practice checks.
+Locations are CSS selectors copied from the scanned page.
+More about each rule: https://dequeuniversity.com/rules/axe/4.14/<rule id>
+
+Automated checks cover only part of accessibility. Results requiring
+manual review are not included in this report.
 ```
 
 ### When a scan can't run
@@ -222,15 +307,33 @@ Automated checks cover only part of accessibility.
 Radar returns "couldn't check" as an error, with the next step. It never says
 "no problems found".
 
-The wording in the right-hand column is what the tool says, word for word.
+Every such reply has this form, marked as an error:
 
-| Situation | What Radar returns |
-| --- | --- |
-| The dev server is not running | Couldn't check. Nothing answered at this address. Start the dev server and scan again. |
-| The selector matches nothing | Couldn't check. No element on the page matches this selector. |
-| The page never finishes loading | Couldn't check. The page did not finish loading within the time limit. |
-| The page redirects, for example to a login screen | Couldn't check the page you asked for. It redirected to another address, which is named in the result. |
-| No browser can be started | Couldn't check. No browser was found. Run `npx playwright install chromium` and scan again. |
+```text
+RADAR couldn't complete the accessibility scan.
+{address}
+
+Reason: {Reason}
+
+Next step: {Next step}
+
+An incomplete scan does not mean there are no accessibility issues.
+```
+
+The Reason and Next step, word for word:
+
+| Situation | Reason | Next step |
+| --- | --- | --- |
+| The dev server is not running | Nothing answered at this address. | Start the dev server and scan again. |
+| The selector matches nothing (not built yet) | No element on the page matches this selector. | Decided when it is built. |
+| The page never finishes loading | The page did not finish loading within 30 seconds. | Check that the page loads in a browser, then scan again. |
+| The page redirects, for example to a login screen (not built yet) | It redirected to another address, which is named in the result. | Decided when it is built. |
+| No browser can be started | Google Chrome was not found or would not start. | Check that Google Chrome is installed and opens, then scan again. |
+
+Other ways a scan can fail, such as an error status or a result that can't
+be trusted, have their own Reason and Next step in `src/findings/index.ts`.
+Edge and Playwright's Chromium come with the browser fallback, with their
+own words.
 
 Radar can only spot a login screen if the page redirects to it. A login form
 shown at the same address looks like any other page.

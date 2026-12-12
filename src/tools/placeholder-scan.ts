@@ -1,10 +1,13 @@
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod";
-import { firstLine, scanPage, type Violation } from "../scan/index.js";
+import { describeScan, type Reply } from "../findings/index.js";
+import { scanPage } from "../scan/index.js";
 
 /*
-  A placeholder until the team names the tool. It returns axe-core's raw
-  violations, not scan_page's plain-English output. See docs/decisions.md.
+  A placeholder until the team names the tool. See docs/decisions.md.
+  This file checks the input, calls scan/ and then findings/, and wraps what
+  findings/ returns. It builds no result text: every word of the reply is
+  written in src/findings/.
  */
 
 /*
@@ -17,52 +20,26 @@ const inputSchema = z.object({
     .describe("The http or https address of the page to scan, for example http://localhost:3000"),
 });
 
-const CHECKED_LINE =
-  "Checked by axe-core's automated rules only. Not shown: results axe-core couldn't decide. Automated checks cover only part of accessibility.";
-
-function couldNotCheck(reason: string): CallToolResult {
-  return { content: [{ type: "text", text: `Couldn't check. ${reason}` }], isError: true };
-}
-
-/*
-  One violation: <id> (<impact>): "<help>", then one line per node.
-  A page can fake the help text and the selectors, so each is quoted with
-  JSON.stringify and can't add lines of its own.
- */
-function formatViolation(violation: Violation): string {
-  const impact = violation.impact ?? "impact unknown";
-  const nodes = violation.nodes.map((node) => `  ${JSON.stringify(node.target)}`);
-  return [`${violation.id} (${impact}): ${JSON.stringify(violation.help)}`, ...nodes].join("\n");
-}
-
-function formatViolations(address: string, violations: Violation[]): string {
-  // Quoted like the selectors, so the address can't add lines of its own.
-  const url = JSON.stringify(address);
-  if (violations.length === 0) {
-    return `axe-core found no violations on ${url}\n\n${CHECKED_LINE}`;
-  }
-  const count = violations.length === 1 ? "1 violation" : `${violations.length} violations`;
-  return [`axe-core found ${count} on ${url}`, ...violations.map(formatViolation), CHECKED_LINE].join(
-    "\n\n",
-  );
+// One text block. A scan that couldn't complete is marked as an error.
+function toToolResult(reply: Reply): CallToolResult {
+  return { content: [{ type: "text", text: reply.text }], ...(reply.couldNotCheck && { isError: true }) };
 }
 
 export function registerPlaceholderScan(server: McpServer): void {
   server.registerTool(
     "placeholder_scan",
     {
-      title: "Raw accessibility scan (placeholder)",
+      title: "Accessibility scan (placeholder)",
       description:
-        "Opens a web page in Google Chrome and runs axe-core on it. Returns the raw violations: rule id, impact, help text and the selector of every element. Works on localhost.",
+        "Opens a web page in Google Chrome and runs axe-core on it. Returns a short plain-English report: problems grouped by severity, each with its rule id and up to three locations, or why the scan couldn't complete. Works on localhost.",
       inputSchema,
     },
     async ({ url }): Promise<CallToolResult> => {
       try {
-        const result = await scanPage(url);
-        if (!result.ok) return couldNotCheck(result.reason);
-        return { content: [{ type: "text", text: formatViolations(result.url, result.violations) }] };
-      } catch (error) {
-        return couldNotCheck(firstLine(error));
+        return toToolResult(describeScan(await scanPage(url)));
+      } catch {
+        // scanPage() catches its own errors; this is only a backstop.
+        return toToolResult(describeScan({ ok: false, url, failure: { kind: "unknown" } }));
       }
     },
   );

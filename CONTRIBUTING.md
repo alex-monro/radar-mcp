@@ -109,7 +109,6 @@ flowchart TD
 | Crossover | What happens |
 | --- | --- |
 | **security-check and project-notes** | security-check adds the **Security** line to the notes file that project-notes writes. |
-| **data-flow-diagrams and learning-check** | The code map in the learning records links to the diagrams in radar-mcp's `docs/architecture/`. |
 | **goldfish-review and learning-check predict** | Both test understanding before any code. The goldfish read the plan cold. You predict what the code will do. |
 | **verify-change and project-notes** | project-notes runs only after verify-change passes. |
 | **prior-art-check and everything else** | Any skill that names a library or API follows its rule: a link for every one. |

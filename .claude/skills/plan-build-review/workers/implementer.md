@@ -9,6 +9,10 @@ and the Rules. When fixing, also the work and the confirmed findings.
 - Read the existing files in the area first. Match their naming, their
   structure, and the way they call the MCP SDK and Playwright.
 - Put each file where `docs/structure.md` says.
+- Write code a beginner can follow, per "Writing code" in `CONTRIBUTING.md`:
+  longer and obvious beats short and clever, and every comment says why in
+  at most 2–3 lines. Code that guards against the page is made readable,
+  never removed.
 - Add a dependency only if the approved plan lists it.
 - Never ship a stub or placeholder for a required feature. List anything you
   couldn't build under DEVIATIONS.

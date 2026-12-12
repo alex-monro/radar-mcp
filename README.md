@@ -141,7 +141,7 @@ Open the rest when you need them.
 | --- | --- | --- |
 | [`docs/notes/overview.md`](docs/notes/overview.md) | The project in plain English, as it is today | Now, first |
 | [`AGENTS.md`](AGENTS.md) | The rules every person and agent follows. Your agent reads it by itself every session. | Now, so you know the rules it follows |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | The skills, and every step of a ticket, from picking it to getting it reviewed | Now, then whenever you do a ticket |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | The skills, how we write code, and every step of a ticket, from picking it to getting it reviewed | Now, then whenever you do a ticket |
 | [`docs/design.md`](docs/design.md) | What we're building, who it's for, why, and what comes after version one | You want the big picture or the roadmap |
 | [`docs/structure.md`](docs/structure.md) | Where code goes, including files that are only planned, and why | Before you add a file |
 | [`docs/architecture/`](docs/architecture/README.md) | Diagrams of how data moves through the code, and what each file does today | You want to see how the code fits together |

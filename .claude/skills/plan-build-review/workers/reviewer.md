@@ -75,6 +75,16 @@ Correctness and right size:
 - The work reuses what the project has. It adds no abstraction or option
   without a second use.
 
+Readable by a beginner:
+
+- Every point of "Writing code" in `CONTRIBUTING.md`: no clever expressions,
+  nested `?:`, boolean maths, hidden-loop one-liners, unnamed chains, deeply
+  nested calls, or more than one `?.` or `??` per line. Named types instead of
+  `as`, arrows written out, names that say what they do, hidden state and
+  silent catches explained, and every regex with a plain example.
+- Every comment says why, in at most 2–3 lines.
+- A fix for readability never removes a check that guards against the page.
+
 Known ways a scan can look clean when it isn't:
 
 - A page that redirected gets scanned instead of the one asked for, and looks
@@ -94,7 +104,7 @@ Grade each finding:
 | --- | --- |
 | Critical | A scan that could not run reads as a pass, the messages on stdout break, the server fails to start, or page content can steer the agent |
 | High | Must fix before merge: a broken design rule, a browser process left running, the shared core depending on the code that uses it |
-| Medium | Should fix |
+| Medium | Should fix, including any code a beginner couldn't follow ("Writing code" in `CONTRIBUTING.md`) |
 | Low | Style or polish |
 
 **Output.** A list of findings. Each has:

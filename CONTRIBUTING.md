@@ -1,7 +1,7 @@
 # Contributing to Radar MCP
 
-How to work on a ticket: the skills Claude uses, then every step from picking
-a ticket to getting it reviewed. Not set up yet? Do sections 1 to 3 of the
+How to work on a ticket: the skills Claude uses, how we write code, then every
+step from picking a ticket to getting it reviewed. Not set up yet? Do sections 1 to 3 of the
 [README](README.md) first.
 
 ## The skills
@@ -124,6 +124,36 @@ It never pushes. That's your job ([step 5](#5-push-and-open-a-pull-request)).
 > [!NOTE]
 > Skills load when a Claude Code session starts. After you pull a new or
 > changed skill, start a new session.
+
+## Writing code
+
+**Longer and obvious beats short and clever.** A beginner reviewing a pull
+request should be able to follow every line. This applies to `src/` and
+`scripts/`, whoever writes the code, person or agent.
+
+Code that guards against the scanned page, like a regex or a Zod schema, is
+made readable, never removed.
+
+| # | Do this | Not this |
+| --- | --- | --- |
+| 1 | A plain `if`: `if (failed) { result.isError = true; }` | A clever expression: `...(failed && { isError: true })` |
+| 2 | `if` / `else if` / `else` | Nested `?:`: `a ? x : b ? y : z` |
+| 3 | Say the rule: `if (isPageLevel(a)) return 1;` | Boolean maths: `Number(a) - Number(b)` |
+| 4 | A `for` loop that adds a blank line between parts | A one-liner that hides a loop: `parts.flatMap((p, i) => i ? ["", ...p] : p)` |
+| 5 | One named variable per step: `const serious = all.filter(isSerious);` | An unnamed chain: `all.map(...).filter(...).sort(...).filter(...)` |
+| 6 | Small named pieces: `const target = ...; const node = z.object({ target });` | Calls nested five deep in one line |
+| 7 | At most one `?.` or `??` per line | `words?.one ?? other?.name ?? "item"` |
+| 8 | A named type, and a check before use | `as` casts: `rules.get(id) as RuleInfo` |
+| 9 | The arrow written out: `text.replace(BREAKS, (char) => encodeURIComponent(char))` | A function passed in silently: `text.replace(BREAKS, encodeURIComponent)` |
+| 10 | Names that say what they do: `shortenTo(text, 100)` | Vague names: `cut(text, 100)` |
+| 11 | A comment where hidden state is set: `/* The timer sets this, so failed() can tell a timeout from an error. */` | A flag a timer or closure changes with no word about it |
+| 12 | `.catch(() => {}) /* The browser may already be closed: nothing to do. */` | A silent `.catch(() => {})` |
+| 13 | A regex with a plain comment and an example: `/* Line breaks and other invisible characters, like "\n". */` | A bare regex: `/[\u0000-\u001f]/` |
+| 14 | A comment that says **why**, in at most 2–3 lines | A comment that repeats what the code says, or runs past 3 lines |
+
+**Comments** use `/* */` with no `*` at the start of each line. A reason that
+needs more than 2–3 lines goes in `docs/decisions.md`, and the comment links
+to it.
 
 ## Do a ticket
 

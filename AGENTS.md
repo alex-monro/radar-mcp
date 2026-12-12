@@ -87,6 +87,8 @@ Follow `README.md` sections 2 and 3. What agents most often get wrong:
 - **The shared core has no MCP or Playwright code in it.** It takes axe-core
   results in and returns text. Orbit and the Radar site will use it later.
   One maintainer decides what goes in it.
+- **Write code a beginner can follow.** Longer and obvious beats short and
+  clever. The 14 points are in `CONTRIBUTING.md`, under "Writing code".
 - **Check the docs before choosing a pattern.** The MCP packages and Playwright
   both change often. `.claude/skills/prior-art-check` is the process for this.
   Never name a library or API without a link.

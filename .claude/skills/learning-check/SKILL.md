@@ -172,8 +172,8 @@ the record (the review, the guesses and the questions on the code):
 
 ### Study next
 
-Replace it with the record's **Study next**, in one line, then "From" and a
-link to the record's `#study-next`.
+Replace it with the record's **Study next**, as one numbered item (`1.`),
+then "From" and a link to the record's `#study-next`.
 
 ### Code to work on
 

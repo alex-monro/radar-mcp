@@ -18,7 +18,7 @@ checks or Jira.
 
 | Page | What it shows | Redraw it when the change... |
 | --- | --- | --- |
-| `README.md` | Start here. The big picture, how to read the diagrams, and a list of the other pages | adds, removes or renames a folder in `src/`, or changes how the agent reaches the server |
+| `README.md` | The guide to the diagrams. The big picture, how to read the diagrams, and a list of the other pages | adds, removes or renames a folder in `src/`, or changes how the agent reaches the server |
 | `data.md` | Data design: every data shape, where it is made and where it goes | adds, removes or changes a data shape: a tool's input, a result, a message, a type passed between files |
 | `files.md` | Which file imports which, and a table of what each file takes in, does and gives back | adds, removes or renames a file in `src/`, or changes an import or what a file does |
 | `flows/<tool>.md` | One tool's full flow: the request, the reply, and every way it can fail | changes that tool, or anything its flow passes through |

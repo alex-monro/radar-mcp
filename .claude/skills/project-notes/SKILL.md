@@ -11,7 +11,7 @@ description: Use before saying a change is done, after verify-change and before 
 | --- | --- | --- |
 | `overview.md` | What the project is, right now | Rewritten, never added to |
 | `sprint-<number>/GRAVITY-##.md` | One file per ticket: what it did, why, and any decisions | Written by that ticket's branch only |
-| `sprint-0-setup.md`, `sprint-1-first-tool.md` | Older notes, from before each ticket had its own file | Never changed |
+| `archive/sprint-0-setup.md`, `archive/sprint-1-first-tool.md` | Older notes, from before each ticket had its own file | Never changed |
 
 Each ticket writes its own file, so two branches never edit the same notes
 file, and their pull requests don't clash.
@@ -45,8 +45,8 @@ folder if it doesn't exist yet. A sprint's goal lives on the sprint in Jira.
 
 ## Decisions
 
-- **Use the browser already on the machine.** Why: installing Playwright
-  does not download a browser, so a fresh install would fail its first scan.
+- Use the browser already on the machine. See
+  [decisions.md](../../decisions.md).
 ```
 
 | Part | What goes in it | Rules |
@@ -54,7 +54,7 @@ folder if it doesn't exist yet. A sprint's goal lives on the sprint in Jira.
 | **Heading** | The ticket key, then what it did in a few words | One file per ticket. If this branch already has a file, update it. Never edit another ticket's file once it is merged. |
 | **Date** | The day the branch is pushed | Use the date in the format `YYYY-MM-DD` |
 | **What, Why, New terms** | What changed, why, and any new term explained in one sentence | Leave out **New terms** if there are none |
-| **Decisions** | A line for each choice this ticket made that someone might later ask "why did we do that?" about | Leave the section out if there are none. Explain it plainly. Also add it as a row at the top of the table in `docs/decisions.md`, with today's date, the decision and the reason, following the note at the top of that file. That file is the full record. |
+| **Decisions** | One line for each choice this ticket made that someone might later ask "why did we do that?" about: the decision in a few words, then a link to `docs/decisions.md` | Leave the section out if there are none. The decision and its reason are written once, as a row at the top of the table in `docs/decisions.md`, with today's date, following the note at the top of that file. Never write the reason again here: that file is the full record. |
 
 ## Steps
 
@@ -64,7 +64,7 @@ folder if it doesn't exist yet. A sprint's goal lives on the sprint in Jira.
    for the reason, and find its sprint.
 2. Write or update this ticket's file,
    `docs/notes/sprint-<number>/GRAVITY-##.md`.
-3. Add any decisions, to the ticket's file and to `docs/decisions.md`.
+3. Add any decisions: the full row in `docs/decisions.md`, and one line linking to it in the ticket's file.
 4. Reread `overview.md` against the code, `docs/structure.md` and
    `docs/design.md`. Update it if this branch changed the big picture.
 5. Show the diff. Next to it, list what you left out of the notes and why:

@@ -71,8 +71,9 @@ GitHub checks that every pull request builds and starts, that it adds an
 entry to the notes in this folder, that it carries no agent attribution, and
 that `src/` prints nothing to stdout and `src/findings/` imports nothing from
 outside itself.
-Every pull request starts from a template that says what changed, what was
-checked and what was not, so the reviewer can see it.
+Every pull request starts from a short template: a three-line TL;DR, then
+tables of what changed and what was checked, and what was not, so the
+reviewer can see it at a glance.
 
 Every known security risk is listed in `docs/security.md`, with what we do
 about it and what that fix doesn't cover. Every security problem, however it's

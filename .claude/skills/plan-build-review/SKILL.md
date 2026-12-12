@@ -150,14 +150,23 @@ disable-model-invocation: true
      touched, what changed in `docs/security.md`, and what it didn't check.
    - **Sources.** The outside sources the research used, as links.
    - **A pull request description,** in one fenced block ready to paste. Use
-     exactly the shape of `.github/pull_request_template.md`, filled in:
+     exactly the shape of `.github/pull_request_template.md`, filled in, in
+     about 150 words outside the tables. Detail goes in the notes file:
      - the ticket key on the first line
+     - under "TL;DR", three bullets: what it does, why it matters, and the
+       file to start reviewing with
+     - under "Why this change", at most 2 sentences
      - under "Type of change", the **Code** box ticked and the other left
        empty
-     - under "What was checked", each AC and how it was checked, then the
-       `verify-change` results step by step, then the security-check result
-     - under "Not checked", what the report says is unchecked or unconfirmed.
-       Write "Nothing" only if that is true.
+     - under "What changed", one table row per file or group of files:
+       what the file is for in general, then what this change did to it, a
+       few words each. For a file in `src/`, take "what it is" from
+       `docs/architecture/files.md`. The notes file is the last row.
+     - under "What was checked", one table row per AC, per `verify-change`
+       step and for the security-check, each with its result: Pass, Fail or
+       a few words
+     - under "Not checked", at most 3 bullets from what the report says is
+       unchecked or unconfirmed. Write "Nothing" only if that is true.
      - under "Concepts in this change", the programming ideas the diff uses,
        like `try...finally` or untrusted page text, one line each. Take them
        from the diff only, never from a learning record: pull requests are

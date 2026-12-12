@@ -14,6 +14,7 @@ settled question unless something new has come up.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-11 | Pull request descriptions open with a TL;DR of three bullets (what, why, the file to start reviewing with), list changes and checks as tables, and stay around 150 words outside the tables. Detail goes in the notes file. | Descriptions had grown to 300–400 words, too long for a beginner to skim. Google's guide to [change descriptions](https://google.github.io/eng-practices/review/developer/cl-descriptions.html) puts the summary first, and a reviewer new to the code needs to know where to start. |
 | 2026-12-10 | Any summary an agent builds from several sources ends with what it left out and why. The list is shown to the person, never written into the file. | A summary hides what it dropped, and the reader can't judge gaps they can't see. Idea from Dave Rensin's ["Judgment is the job"](https://drensin.medium.com/judgment-is-the-job-068bebf235a4). |
 | 2026-12-10 | `plan-build-review` keeps each worker's instructions in its own file in `workers/`, and `SKILL.md` keeps only the steps and the rules. | The skill had grown to 577 lines. Each worker is handed only its own part anyway, so a file each gives it exactly that. Skills can carry extra files ([Claude Code skills](https://code.claude.com/docs/en/skills)). |
 | 2026-12-10 | `docs/security.md` gets a fifth status, **Can't be stopped**, for risks no fix of ours can close, such as page text reaching the AI's company. | "Not stopped yet" made those rows look like unfinished work. |

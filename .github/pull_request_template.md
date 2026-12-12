@@ -1,6 +1,16 @@
 GRAVITY-##
 
+## TL;DR
+
+<!-- Three bullets a reader can stop at: what it does, why it matters, and where to start reviewing. Keep the whole description to about 150 words outside the tables. -->
+
+- What:
+- Why:
+- Start with:
+
 ## Why this change
+
+<!-- At most 2 sentences. -->
 
 ## Type of change
 
@@ -11,14 +21,27 @@ Tick one box only.
 
 ## What changed
 
+<!-- One short line per row. Make the last row the notes file, which has the full details. -->
+
+| File | Change |
+| --- | --- |
+| | |
+
 ## What was checked
+
+<!-- One row per check. Result: Pass, Fail, or a few words. -->
+
+| Check | Result |
+| --- | --- |
+| | |
 
 ## Not checked
 
+<!-- At most 3 bullets. Write "Nothing" only if that's true. -->
+
 ## Concepts in this change
 
-The programming ideas this change uses, one line each, taken from the code
-only. Never copy anything from a learning record here: this page is public.
+<!-- The programming ideas this change uses, one line each, taken from the code only. Never copy anything from a learning record here: this page is public. -->
 
 ---
 

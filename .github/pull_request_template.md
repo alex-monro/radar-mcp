@@ -47,4 +47,4 @@ Tick one box only.
 
 **Reviewer:** follow the steps in [8. Get it reviewed](https://github.com/alex-monro/radar-mcp/blob/main/CONTRIBUTING.md#8-get-it-reviewed) in `CONTRIBUTING.md`. Whoever approves also merges and moves the ticket to Done.
 
-**Before you open Files changed,** run `/learning-check catch-up GRAVITY-##` and make your predictions. Expected when the Route is `/build full`, optional otherwise.
+**Optional, before you open Files changed:** run `/learning-check catch-up GRAVITY-##` and make your predictions.

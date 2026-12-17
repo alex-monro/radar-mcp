@@ -181,7 +181,7 @@ On a code ticket, `/build` runs these for you.
 | --- | --- |
 | `verify-change` | Before every commit |
 | `security-check` | At the plan and the review of a full-depth ticket, with its own security reviewer. At light depth, the `reviewer` agent asks its questions |
-| `learning-check` | Every code ticket: predict at the start, understand at the end. A reviewer of a full-depth pull request runs catch-up |
+| `learning-check` | Optional: `/build` asks at the start. Anyone can run catch-up or check-up |
 | `goldfish-review` | At the plan of every full-depth ticket, before it's approved |
 | Decisions and the overview | Only when the change makes a decision or changes the big picture ("Decisions and the overview" in `CONTRIBUTING.md`) |
 | `data-flow-diagrams` | Once at the end of each sprint |

@@ -23,7 +23,7 @@ yourself. At full depth, `build` uses `planner`, two goldfish
 | `security-check` | Checks a change against [`docs/security.md`](docs/security.md) and this project's security questions, and writes new risks into the list | Inside `build` at full depth, at the plan and at the review, where a dedicated security reviewer agent checks the change. At light depth, the reviewer agent asks the same questions. Or type `/security-check plan` or `/security-check review`. | `docs/security.md` |
 | `prior-art-check` | Researches the current docs instead of trusting memory, with a source for every claim | When Claude is about to pick a library or API, or build something by hand | Nothing: it returns links |
 | `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket | Jira, a new branch |
-| `learning-check` | Asks you to predict what a change will do before the code exists, then to explain it back after, with questions on what you missed, and keeps a private record in `.learning/` | Inside `build`: predict at the start, understand at the end. Reviewing a full-depth pull request? Type `/learning-check catch-up GRAVITY-##`. Going over a ticket again? `/learning-check check-up GRAVITY-##`. | `.learning/` |
+| `learning-check` | Asks you to predict what a change will do before the code exists, then to explain it back after, with questions on what you missed, and keeps a private record in `.learning/` | Optional. `build` asks at the start; say yes to predict then and explain back at the end. Reviewing a pull request? `/learning-check catch-up GRAVITY-##`. Going over a ticket again? `/learning-check check-up GRAVITY-##`. | `.learning/` |
 | `goldfish-review` | Two fresh agents read a plan cold: one explains it back, one attacks it | Inside `build` at full depth, before you approve the plan. Or type `/goldfish-review` and a doc path. | The task folder only |
 | `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` and checks them against the code | Once at the end of each sprint, or when you ask | `docs/architecture/` |
 
@@ -39,7 +39,7 @@ its pull request says why not. Prefer a script or check over more prose.
 
 Type the command `/build GRAVITY-##`, with the slash. Asking Claude in plain
 words to build a ticket doesn't start the skill, so it skips the checks, the
-review and the learning check.
+review and the offer of a learning check.
 
 It picks a depth, tells you why, and waits for your OK:
 
@@ -53,13 +53,13 @@ It picks a depth, tells you why, and waits for your OK:
 
 | Step | Light | Full |
 | --- | --- | --- |
-| 1. Confirm | You predict, then up to 2 questions | You predict, then up to 5 questions |
+| 1. Confirm | Learning check if you want one, then up to 2 questions | Learning check if you want one, then up to 5 questions |
 | 2. Plan | — | A planner agent researches, checks `docs/security.md` and writes the plan. Two goldfish read it cold. |
 | 3. Plan approval | — | **You approve the plan.** Nothing is built before. |
 | 4. Build | Claude makes the change | An implementer agent builds the plan |
 | 5. Verify | `verify-change` | `verify-change` |
 | 6. Review and fix | A reviewer agent checks code and security, one fix round | A reviewer agent checks the code and a security reviewer agent checks security, up to two rounds |
-| 7. Finished | Report, pull request description, learning check | The same |
+| 7. Finished | Report, pull request description, and the explain-back if you chose a learning check | The same |
 | 8. Learn | — | An agent suggests up to three fixes to the skills where the run needed correcting, preferring to fix or remove over adding. You choose. |
 
 It never pushes. That's your job ([step 5](#5-push-and-open-a-pull-request)).
@@ -271,7 +271,7 @@ The reviewer approves it, merges it and moves your ticket to Done.
 | Step | What to do | Where |
 | --- | --- | --- |
 | 1. Read the description | Read "Why this change" and "What changed" so you know what to expect. Don't open **Files changed** yet. | **Conversation** tab |
-| 2. Predict | Type `/learning-check catch-up GRAVITY-##` and predict before you read the code. Expected when the Route row says `/build full`, optional on `/build light`. | Claude Code |
+| 2. Predict (optional) | Want to learn the change? Type `/learning-check catch-up GRAVITY-##` and predict before you read the code. | Claude Code |
 | 3. Check the checks | All checks should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
 | 4. Check the box | Changes `src/`, `scripts/`, `.github/workflows/` or `package.json`? **Code** should be ticked. Otherwise **Not code**. If it's wrong, ask. | "Type of change" |
 | 5. Read what was checked | If "What was checked" is empty on a **Code** change, ask before you approve. Ask about anything risky in "Not checked". If the Route row says `/build light`, check the change is about 50 lines in `src/` or fewer and stays out of `src/findings/`, the browser's start or close, tool inputs and outputs, packages, scripts, workflows and new ways for a scan to fail. | The description |

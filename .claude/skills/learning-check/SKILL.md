@@ -1,6 +1,6 @@
 ---
 name: learning-check
-description: Use on every code ticket, with no skipping, and whenever someone asks to check how well they understand a change, including one they didn't build. Part 1 (predict) runs before the person has seen the code, Part 2 (understand, starting with an explain-back) after. Writes an honest, short learning record to the private records repo in .learning/ and updates the person's page. Run it as /learning-check predict, /learning-check understand, /learning-check catch-up GRAVITY-## for a ticket someone else built, or /learning-check check-up GRAVITY-## to go over a ticket's open concepts again.
+description: Optional. Use when someone says yes to it at /build's Confirm step, or asks to check how well they understand a change, including one they didn't build. Part 1 (predict) runs before the person has seen the code, Part 2 (understand, starting with an explain-back) after. Writes an honest, short learning record to the private records repo in .learning/ and updates the person's page. Run it as /learning-check predict, /learning-check understand, /learning-check catch-up GRAVITY-## for a ticket someone else built, or /learning-check check-up GRAVITY-## to go over a ticket's open concepts again.
 ---
 
 # Learning check
@@ -8,15 +8,14 @@ description: Use on every code ticket, with no skipping, and whenever someone as
 The team must understand the code the AI writes, not just ship it. This skill
 checks that, and keeps an honest record. It's for learning, not grilling.
 
-**When it runs.** On every code ticket: Part 1 at the start of
-`/build`, Part 2 at the end. A reviewer of a full-depth `/build` pull
-request should run catch-up; on other pull requests
-it's optional. Check-up runs when someone types it.
+**When it runs.** Only when the person chooses it. `/build` asks once at its
+Confirm step: on yes, Part 1 runs there and Part 2 at the end. Catch-up and
+check-up run when someone types them.
 
-**The records layout is frozen.** `.learning/templates/record.md`,
-`.learning/templates/person.md` and `.learning/README.md` are the source of
-truth; read them each time, and change them only on a ticket that removes at
-least as much as it adds.
+**This skill and the records layout are frozen.** Change this file,
+`.learning/templates/record.md`, `.learning/templates/person.md` or
+`.learning/README.md` only to fix something broken. Read the three
+`.learning/` files each time: they are the source of truth.
 
 Each check touches **two files only**: the record, and the person's page.
 

@@ -60,16 +60,17 @@ work so far added to the Planner's inputs. Never switch from full to light.
 ## Steps
 
 1. **Confirm.**
-   - First, run `.claude/skills/learning-check` Part 1 (predict), before any
-     question about the task. Never skip it. If it stops because `.learning/`
-     isn't set up, stop here too and show its message.
+   - First, ask once: "Learning check on this ticket?" No is the default. On
+     yes, run `.claude/skills/learning-check` Part 1 (predict) before any
+     question about the task. If `.learning/` isn't set up, say so and go on
+     without it.
    - Restate the task in one or two sentences. Say which depth it needs and
      why, naming the item from "Light or full".
    - Ask only questions whose answers change what gets built: at most two on
      a light ticket, five on a full one, chosen from the Confirm questions
      under `## Rules`. Otherwise state the assumption ("Assuming X; say if
      not").
-   - **Done when** the predictions are saved and the user confirms the task
+   - **Done when** any predictions are saved and the user confirms the task
      and the depth.
 2. **Plan,** full only.
    - Start the `planner` agent with the confirmed task, anything the user gave
@@ -170,8 +171,8 @@ work so far added to the Planner's inputs. Never switch from full to light.
    - **Decisions and overview.** Follow "Decisions and the overview" in
      `CONTRIBUTING.md`, if the change made a decision or changed the big
      picture.
-   - Run `.claude/skills/learning-check` Part 2 (understand) before the user
-     opens the pull request. Never skip it.
+   - If the user chose a learning check, run its Part 2 (understand) before
+     they open the pull request.
    - Commit only if the user asks, with the ticket key first and no agent
      attribution. Never push, and never open the pull request.
    - When the plan has a temporary commit pushed only to see a check fail on
@@ -179,7 +180,7 @@ work so far added to the Planner's inputs. Never switch from full to light.
      ready only after the revert is pushed and that check is green. Put the
      same warning at the top of the report.
 
-   **Done when** the user can see all of these and the learning record is
+   **Done when** the user can see all of these and any learning record is
    finished.
 8. **Learn,** full only. Start the `learn` agent with the task, the user's
    answers and changes at the Confirm and Plan approval steps, the reviews,

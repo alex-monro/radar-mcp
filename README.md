@@ -81,7 +81,7 @@ up.
 
 ### Set up the learning records
 
-Every code ticket runs a learning check, and its records are kept in a
+A learning check is optional on any ticket, and its records are kept in a
 private repo.
 
 1. Ask **Mike** to invite you to

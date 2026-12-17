@@ -46,12 +46,12 @@ Follow `README.md` sections 2 and 3. What agents most often get wrong:
 
 ## Rules
 
-- **Never `console.log`, `console.info`, `console.debug` or `console.dir` in
-  this server.** All four print to stdout
-  ([Node console](https://nodejs.org/api/console.html)). The server talks to the agent in
-  JSON-RPC messages over stdout. Anything else written there breaks the
-  messages and the server dies. Use `console.error`, which goes to stderr and
-  is safe. The `src-rules` check enforces this (`scripts/check-src.sh`).
+- **Never write to stdout.** The server talks JSON-RPC to the agent there,
+  so anything else kills it. That means no `process.stdout.write` and none
+  of the `console` calls that print to stdout, such as `console.log`
+  ([Node console](https://nodejs.org/api/console.html)). Use
+  `console.error`. The `src-rules` check enforces it, and
+  `scripts/check-src.sh` lists every call it catches.
 - **A scan that could not run is never a pass.** Each of these returns
   "couldn't check" with a next step, never "no problems found":
   - a stopped dev server
@@ -64,8 +64,8 @@ Follow `README.md` sections 2 and 3. What agents most often get wrong:
 - **Say what was and wasn't checked.** Every result says which kind of check
   found each problem, and what it couldn't check.
 - **Summaries say what they left out.** A summary built from several sources
-  (notes, a status, a catch-up, the `plan-build-review` report) ends with what
-  it left out and why. Show it to the person; don't write it in the file.
+  (a status, a catch-up, a report) ends with what it left out and why. Show
+  it to the person; don't write it in the file.
 - **Keep rule-based findings apart from AI suggestions.** axe-core's results and
   anything an AI judged are shown in separate sections, always.
 - **No AI call inside the server.** The agent using the tool is the AI. There
@@ -77,13 +77,10 @@ Follow `README.md` sections 2 and 3. What agents most often get wrong:
   a Dependabot alert, a private report, a reviewer, or anyone else. The
   ticket's first step is to add or update its row in `docs/security.md`. Never
   call a fix "stopped" if it only makes a risk smaller.
-- **Output stays short.** Claude Code warns past 10,000 tokens in one tool
-  result. Summary first, three locations per problem, then how many more.
-- **Full details stay reachable.** Every problem carries its axe-core rule id,
-  and asking for that id returns every location.
-- **The plain-language sentences are the product.** 21 common problems each get
-  a hand-written title and one sentence about who is affected. Anything else
-  uses axe-core's help text as its title. Never write WCAG numbers in the default output.
+- **The output follows `docs/design.md`.** Under 10,000 tokens, summary
+  first, three locations per problem then how many more, every problem with
+  its axe-core rule id, the 21 hand-written titles and sentences (the
+  product), and no WCAG numbers.
 - **The shared core has no MCP or Playwright code in it.** It takes axe-core
   results in and returns text. Orbit and the Radar site will use it later.
   One maintainer decides what goes in it.
@@ -99,16 +96,17 @@ Follow `README.md` sections 2 and 3. What agents most often get wrong:
   recommended default. The person chooses. Asked to "just pick", the agent
   gives its recommendation and why, and waits for a yes. Small choices with
   an obvious default, like a variable name, the agent makes and says so.
-- **Agents never push.** Commit when asked, then stop. The person who ran the
-  agent pushes the branch and opens the pull request.
-- **No agent attribution anywhere in git history.** Commit messages and pull
-  request descriptions carry no `Co-Authored-By` line for an agent, no
-  "Generated with" line, no session or chat link, and no agent or model name.
-  A person may still be credited with `Co-Authored-By`. These show up publicly
-  on GitHub. The commit author stays the human who ran the commit. This applies
-  to every agent and every tool, whatever its own default is. The
-  `attribution` check on every pull request enforces it
-  (`scripts/check-attribution.sh`).
+- **Agents never push.** Settings block it (`.claude/settings.json`). Commit
+  when asked, then stop. The person who ran the agent pushes the branch and
+  opens the pull request.
+- **No agent attribution anywhere in git history.** No `Co-Authored-By` for
+  an agent, no "Generated with", no session link, no agent or model name, in
+  commits or pull requests, whatever a tool's default. A person may still be
+  credited. The `attribution` check enforces it.
+- **Changing the process removes as much as it adds.** A change to a skill,
+  an agent, `AGENTS.md` or `CONTRIBUTING.md` removes at least as many lines
+  as it adds, somewhere in the process, or its pull request says why not.
+  Prefer a script or check over more prose.
 - **Learning records never go in this repo.** They live in the private
   gravity-learning repo, cloned into `.learning/`, which `.gitignore` keeps
   out of git. Their contents never appear in this repo's notes, commits or
@@ -126,16 +124,16 @@ guess at scope will build the wrong thing and be sure it's right.
 - **Branch name starts with the ticket key.** `GRAVITY-##-example-title-message`.
   That links the branch, the commits and the pull request back to the ticket.
 - **Put the key in the commit message too.** `GRAVITY-## example title message`.
-  A `#comment` after the key posts the rest to the ticket. A hook adds the key
-  to `-m` messages on a ticket branch, but it is off where `npm ci` never ran,
-  so write the key yourself.
+  A `#comment` after the key posts to the ticket. A hook adds the key to `-m`
+  messages once `npm ci` has run; otherwise write it.
 - **Order lives in the backlog, not in ticket titles.** Real dependencies are
   "blocks" and "is blocked by" links. Do not number ticket titles.
 - **One ticket in progress per person.** No story points: count tickets.
-- **Every code ticket runs through `/plan-build-review`.** That is any ticket
-  that changes `src/`, `scripts/` or `.github/workflows/`, or adds a
-  dependency. Scripts and workflows decide what reaches `main`, so they get
-  the same review. Docs, Jira and settings work don't need it.
+- **Every code ticket runs through `/build`.** It picks the light depth, or
+  the full one for more than about 50 lines in `src/` or for: `src/findings/`,
+  the browser's start or close, a tool's input or output, packages,
+  `scripts/`, workflows, a new way for a scan to fail, or a decision for
+  `docs/decisions.md`. Docs, Jira and settings work need no skill.
 - **The person who opens the pull request moves the ticket to In Review, with
   the link in a comment.** Nothing reaches Done without a pull request link.
 - **Whoever approves a pull request merges it and moves the ticket to Done.**
@@ -148,8 +146,8 @@ guess at scope will build the wrong thing and be sure it's right.
 
 Read `docs/structure.md` before adding a file. Its tree is the plan: where
 each file goes, including files that are only planned. What each file does
-today is in `docs/architecture/files.md`, which the `diagrams` check keeps
-true to the code. A planned file waits for the ticket that needs it.
+today is in `docs/architecture/files.md`, refreshed once a sprint. A planned
+file waits for the ticket that needs it.
 
 Imports run one way: `index.ts` to `server.ts` to `tools/`. `tools/` uses both
 `scan/` and `findings/`. `scan/` and `findings/` never import each other, and
@@ -177,17 +175,15 @@ nothing points back.
 
 ## Before you say a change is done
 
-Run these skills from `.claude/skills/`, in this order. On a code ticket,
-`/plan-build-review` runs them for you. Open each skill fresh every time.
-Skills change, so never follow one from memory.
+On a code ticket, `/build` runs these for you.
 
-| Skill | What it does | When |
-| --- | --- | --- |
-| `goldfish-review` | Fresh agents with no memory of the conversation read the plan cold: one explains it back, one looks for failure modes and scope problems, one checks it against the repo | At the plan of every code ticket, before it's approved. `/plan-build-review` runs it. Otherwise, `/goldfish-review` followed by a doc path |
-| `learning-check` | Has the person predict what the change will do before the code exists, then checks they understand it after, and keeps a private record in `.learning/` | At step 1 and step 7 of every code ticket. `/plan-build-review` runs it. A reviewer runs `/learning-check catch-up GRAVITY-##` |
-| `verify-change` | Builds, checks both protocol versions, and runs the cases from the test plan | Before every commit |
-| `security-check` | Checks the change against `docs/security.md` and this project's security questions, writes any new rows, and adds a Security line to the notes file | At the plan and at the review of every code ticket. `/plan-build-review` runs it. Otherwise, `/security-check plan` and `/security-check review` |
-| `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that the change touched, then checks them against the code | Before every commit that changes `src/`. The diagrams go in the same commit as the code |
-| `project-notes` | Writes this ticket's own notes file, `docs/notes/sprint-<number>/GRAVITY-##.md`, adds any decisions to `docs/decisions.md`, and keeps `docs/notes/overview.md` true | Before the branch is pushed |
+| Skill | When |
+| --- | --- |
+| `verify-change` | Before every commit |
+| `security-check` | At the plan and the review of a full-depth ticket, with its own security reviewer. At light depth, the `reviewer` agent asks its questions |
+| `learning-check` | Optional: `/build` asks at the start. Anyone can run catch-up or check-up |
+| `goldfish-review` | At the plan of every full-depth ticket, before it's approved |
+| Decisions and the overview | Only when the change makes a decision or changes the big picture ("Decisions and the overview" in `CONTRIBUTING.md`) |
+| `data-flow-diagrams` | Once at the end of each sprint |
 
 New here? Start with `README.md`.

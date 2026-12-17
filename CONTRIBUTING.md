@@ -1,8 +1,8 @@
 # Contributing to Radar MCP
 
 How to work on a ticket: the skills Claude uses, how we write code, then every
-step from picking a ticket to getting it reviewed. Not set up yet? Do sections 1 to 3 of the
-[README](README.md) first.
+step from picking a ticket to getting it reviewed. Not set up yet? Do
+sections 1 to 3 of the [README](README.md) first.
 
 ## The skills
 
@@ -10,120 +10,76 @@ A skill is a set of written steps that Claude follows. They live in
 `.claude/skills/`. You don't need to remember when to use them. Claude runs
 most of them when they're needed, and the table says when to ask.
 
+Some skills hand parts of the work to agents: fresh helpers with their own
+instructions and limited tools, in `.claude/agents/`. You never start them
+yourself. At full depth, `build` uses `planner`, two goldfish
+(`goldfish/comprehension` and `goldfish/failure-modes`), `implementer`,
+`reviewer`, `security-reviewer` and `learn`. At light depth, only `reviewer`.
+
 | Skill | What it does | When it runs | Writes to |
 | --- | --- | --- | --- |
-| `plan-build-review` | Plans, builds and reviews a code change | **Only when you type it.** Every ticket that changes `src/`, `scripts/` or `.github/workflows/`, or adds a package. See below. | The code, a temporary task folder |
-| `verify-change` | Builds the server and runs the checks | Inside `plan-build-review`. Otherwise, ask Claude. | Nothing: it reports |
-| `project-notes` | Writes your ticket's own notes file in `docs/notes/sprint-<number>/` | Inside `plan-build-review`. Otherwise, ask Claude. | `docs/notes/`, `docs/decisions.md` |
-| `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` that your change touched, and checks them against the code | Inside `plan-build-review`, before every commit that changes `src/`. Otherwise, ask Claude. | `docs/architecture/` |
-| `prior-art-check` | Researches the current docs instead of trusting memory, then reports what it found with a source for every claim | When Claude is about to pick a library or API, or build something by hand | Nothing: it returns links |
+| `build` | Runs a code ticket from start to finish, at a light or full depth | **Only when you type it.** Every ticket that changes `src/`, `scripts/` or `.github/workflows/`, or adds a package. See below. | The code, a temporary task folder (full) |
+| `verify-change` | Builds the server and runs the checks | Inside `build`, and before every commit. Otherwise, ask Claude. | Nothing: it reports |
+| `security-check` | Checks a change against [`docs/security.md`](docs/security.md) and this project's security questions, and writes new risks into the list | Inside `build` at full depth, at the plan and at the review, where a dedicated security reviewer agent checks the change. At light depth, the reviewer agent asks the same questions. Or type `/security-check plan` or `/security-check review`. | `docs/security.md` |
+| `prior-art-check` | Researches the current docs instead of trusting memory, with a source for every claim | When Claude is about to pick a library or API, or build something by hand | Nothing: it returns links |
 | `start-ticket` | Writes a ticket in the team's format, puts it in the active sprint, and can make its branch | When you ask Claude to make or start a ticket | Jira, a new branch |
-| `security-check` | Checks a change against [`docs/security.md`](docs/security.md), asks this project's security questions, and writes any new risks into the list | Inside `plan-build-review`, at the plan and at the review. Otherwise, type `/security-check plan` or `/security-check review`. | `docs/security.md`, the notes file's Security line |
-| `goldfish-review` | Three fresh agents with no memory of the conversation read a plan cold: one explains it back, two attack it | Inside `plan-build-review`, after the plan is written and before you approve it. Otherwise, type `/goldfish-review` and a doc path. | The task folder only |
-| `learning-check` | Asks you to predict what a change will do before the code is written, then checks how well you understand it after, and keeps a private record in `.learning/` | Inside `plan-build-review`: predict at step 1, before you've seen a plan, and understand at step 7. Reviewing someone else's pull request? Type `/learning-check catch-up GRAVITY-##` (see [step 8](#8-get-it-reviewed)). Going over a ticket again? Type `/learning-check check-up GRAVITY-##`. | The private learning records in `.learning/` |
-
-### Building with the `plan-build-review` skill
-
-⛔️ **Most of the risk in this project is in `src/`.** A scan could fail but
-say the page passed, or someone could break the shared code that Radar and
-Orbit will also use. This skill catches both.
-
-**It never starts on its own.** Type `/plan-build-review GRAVITY-##`. If you
-just ask Claude to "build GRAVITY-##", it skips the plan, your approval and
-the review.
-
-What happens:
-
-1. It asks you a few questions, then writes a plan. **It builds nothing until
-   you approve the plan.**
-2. It builds it, checks it, and a second agent tries to break it. The
-   `security-check` skill checks it against [`docs/security.md`](docs/security.md)
-   at the plan and at the review.
-3. It tells you what was checked and what wasn't, and gives you a pull request
-   description ready to paste.
-
-<details>
-<summary>Every step of <code>plan-build-review</code>, and which skills it runs</summary>
-
-Rounded boxes are skills. Square boxes are what you do.
-
-```mermaid
-flowchart TD
-  start(["start-ticket<br/>creates a new ticket and its branch"])
-
-  subgraph pbr["plan-build-review runs these steps"]
-    direction TB
-
-    subgraph s1["1. Agree what to build"]
-      direction LR
-      k1(["learning-check predict"])
-      n1["you answer a few questions"]
-    end
-
-    subgraph s2["2. Research"]
-      k2(["prior-art-check"])
-    end
-
-    subgraph s3["3. Write the plan"]
-      direction LR
-      k3a(["security-check plan"])
-      k3b(["goldfish-review"])
-    end
-
-    subgraph s4["4. Approve the plan"]
-      n4["you approve it"]
-    end
-
-    subgraph s5["5. Build"]
-      k5(["verify-change"])
-    end
-
-    subgraph s6["6. Review and fix"]
-      k6a(["security-check review"])
-    end
-
-    subgraph s7["7. Finish"]
-      direction LR
-      k7a(["verify-change"])
-      k7b(["project-notes"])
-      k7c(["data-flow-diagrams"])
-      k7d(["learning-check understand"])
-    end
-
-    subgraph s8["8. Learn"]
-      n8["suggests changes to the skills"]
-    end
-
-    s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7 --> s8
-  end
-
-  start --> pbr
-```
-
-
-</details>
-
-<details>
-<summary>Where the skills cross over</summary>
-
-| Crossover | What happens |
-| --- | --- |
-| **security-check and project-notes** | security-check adds the **Security** line to the notes file that project-notes writes. |
-| **goldfish-review and learning-check predict** | Both test understanding before any code. The goldfish read the plan cold. You predict what the code will do. |
-| **verify-change and project-notes** | project-notes runs only after verify-change passes. |
-| **prior-art-check and everything else** | Any skill that names a library or API follows its rule: a link for every one. |
-| **plan-build-review step 8 and every skill** | It suggests changes to the skills from what went wrong. You choose which ones to make. |
-
-</details>
-
-The `learning-check` skill runs inside it too: you predict what the change will
-do at the start, and answer questions on the real code at the end.
-
-It never pushes. That's your job ([step 5](#5-push-and-open-a-pull-request)).
+| `learning-check` | Asks you to predict what a change will do before the code exists, then to explain it back after, with questions on what you missed, and keeps a private record in `.learning/` | Optional. `build` asks at the start; say yes to predict then and explain back at the end. Reviewing a pull request? `/learning-check catch-up GRAVITY-##`. Going over a ticket again? `/learning-check check-up GRAVITY-##`. | `.learning/` |
+| `goldfish-review` | Two fresh agents read a plan cold: one explains it back, one attacks it | Inside `build` at full depth, before you approve the plan. Or type `/goldfish-review` and a doc path. | The task folder only |
+| `data-flow-diagrams` | Redraws the diagrams in `docs/architecture/` and checks them against the code | Once at the end of each sprint, or when you ask | `docs/architecture/` |
 
 > [!NOTE]
 > Skills load when a Claude Code session starts. After you pull a new or
 > changed skill, start a new session.
+
+**Changing the process removes as much as it adds.** A change to a skill, an
+agent, `AGENTS.md` or this file removes at least as many lines as it adds, or
+its pull request says why not. Prefer a script or check over more prose.
+
+### Building with the `build` skill
+
+Type the command `/build GRAVITY-##`, with the slash. Asking Claude in plain
+words to build a ticket doesn't start the skill, so it skips the checks, the
+review and the offer of a learning check.
+
+It picks a depth, tells you why, and waits for your OK:
+
+- **Full** when the change is more than about 50 lines in `src/`, or touches
+  `src/findings/`, the browser's start or close, a tool's input or output, a
+  package, `scripts/` or `.github/workflows/`, adds a new way for a scan to
+  fail, or needs a decision. ⛔️ That's where most of the risk is: a scan that fails
+  but says the page passed, or broken code that Radar and Orbit will share.
+- **Light** for everything else. If a light change grows into one of those,
+  it stops and switches to full. Your work so far is kept.
+
+| Step | Light | Full |
+| --- | --- | --- |
+| 1. Confirm | Learning check if you want one, then up to 2 questions | Learning check if you want one, then up to 5 questions |
+| 2. Plan | — | A planner agent researches, checks `docs/security.md` and writes the plan. Two goldfish read it cold. |
+| 3. Plan approval | — | **You approve the plan.** Nothing is built before. |
+| 4. Build | Claude makes the change | An implementer agent builds the plan |
+| 5. Verify | `verify-change` | `verify-change` |
+| 6. Review and fix | A reviewer agent checks code and security, one fix round | A reviewer agent checks the code and a security reviewer agent checks security, up to two rounds |
+| 7. Finished | Report, pull request description, and the explain-back if you chose a learning check | The same |
+| 8. Learn | — | An agent suggests up to three fixes to the skills where the run needed correcting, preferring to fix or remove over adding. You choose. |
+
+It never pushes. That's your job ([step 5](#5-push-and-open-a-pull-request)).
+
+### Decisions and the overview
+
+What a ticket did lives in its pull request and commits. Two files hold the
+rest, and change only when the ticket calls for it:
+
+- **`docs/decisions.md`:** if the change made a choice someone might later ask
+  "why did we do that?" about, add one row at the top (Date | Decision |
+  Why), following the note at the top of that file. A direction-setting
+  decision goes in only with the person's yes. If a row changes an older
+  decision, add "(Changed <date>: ...)" to the older row.
+- **`docs/notes/overview.md`:** if the change altered what the project does,
+  who it's for or how the pieces fit, rewrite it so it's true again. No
+  history there.
+
+Write at about an 8th-grade reading level, and write "Reason not recorded"
+rather than guessing. Show the diff, with what was left out and why.
 
 ## Writing code
 
@@ -178,7 +134,7 @@ to it.
 | --- | --- |
 | 1. Pick a ticket | You |
 | 2. Make a branch | You, or ask Claude |
-| 3. Build it, check it, write the note | Claude, when you ask. You approve each step. |
+| 3. Build it and check it | Claude, when you ask. You approve each step. |
 | 4. Commit | Claude, when you ask |
 | 5. Push and open a pull request | **You** |
 | 6. Write the pull request description | Claude writes it. **You check it.** |
@@ -207,15 +163,13 @@ git checkout -b GRAVITY-##-example-title-message
 The ticket key in the name links the branch and its pull request back to the
 ticket.
 
-### 3. Build it, check it, write the note
+### 3. Build it and check it
 
 - **Changes `src/`, `scripts/` or `.github/workflows/`, or adds a package?**
-  Type `/plan-build-review GRAVITY-##`.
-  It does all three. See
-  [Building with the `plan-build-review` skill](#building-with-the-plan-build-review-skill).
-- **Docs, Jira or settings only?** Ask Claude to make the change, then ask it
-  to run `project-notes`. If you forget the note, the `notes` check fails your
-  pull request.
+  Type `/build GRAVITY-##`. See
+  [Building with the `build` skill](#building-with-the-build-skill).
+- **Docs, Jira or settings only?** Ask Claude to make the change, then
+  follow [Decisions and the overview](#decisions-and-the-overview).
 
 ### 4. Commit
 
@@ -242,7 +196,7 @@ with". The repo turns these off for Claude Code. Crediting a teammate with
 **You do this, not Claude.**
 
 > [!NOTE]
-> Claude is told never to push. If it says no when you ask, that's expected.
+> Claude can't push: `.claude/settings.json` blocks it. If it says no when you ask, that's expected.
 
 **Push your branch** (use your own branch name):
 
@@ -263,7 +217,7 @@ git push -u origin GRAVITY-##-example-title-message
 
 **Get it written:**
 
-- **Went through `/plan-build-review`?** Paste the description it gave you.
+- **Went through `/build`?** Paste the description it gave you.
 - **Otherwise,** ask Claude: "Write the pull request description using the
   template." Paste what it gives you.
 - You can also write it yourself, using the template's headings.
@@ -276,11 +230,11 @@ git push -u origin GRAVITY-##-example-title-message
 | TL;DR | Three bullets: what it does, why it matters, and the file to start reviewing with. Someone who reads only this knows what the change does. |
 | Why this change | It matches the ticket, in at most 2 sentences |
 | Type of change | ⚠️ **Important:** exactly one box is ticked, and it's the right one (see below) |
-| What changed | Nothing is missing, and nothing is listed that didn't happen. Each file says what it is and what changed, in a few words each. The last row links the notes file. |
-| What was checked | It's true. Those things were really run or looked at. Each result says Pass, Fail or a few words. |
+| What changed | Nothing is missing, and nothing is listed that didn't happen. Each file says what it is and what changed, in a few words each. |
+| What was checked | It's true. Those things were really run or looked at. Each result says Pass, Fail or a few words. It starts with a Route row and has a Security row. |
 | Not checked | It's honest. "Nothing" only if that's really true. At most 3 bullets. |
 
-Aim for about 150 words outside the tables. Detail goes in the notes file, not here.
+Aim for about 150 words outside the tables.
 
 **Which box to tick:**
 
@@ -292,15 +246,13 @@ Aim for about 150 words outside the tables. Detail goes in the notes file, not h
 To tick a box, put an `x` between the brackets: `- [ ]` becomes `- [x]`, with
 no spaces. After you create the pull request, you can also just click it.
 
-**Then wait for the checks.** GitHub runs five:
+**Then wait for the checks.** GitHub runs three:
 
 | Check | It fails if... |
 | --- | --- |
 | `build-and-start` | The server doesn't build, or doesn't start |
-| `notes` | Nothing was added to `docs/notes/` |
 | `attribution` | A commit or the description credits an AI agent |
-| `diagrams` | A diagram in `docs/architecture/` no longer matches the code in `src/`: a file is missing or drawn wrong, an import has no arrow, or a link goes nowhere. Ask Claude to run `data-flow-diagrams`. |
-| `src-rules` | `src/` uses `console.log`, `console.info`, `console.debug` or `console.dir`, or `src/findings/` imports something outside itself |
+| `src-rules` | `src/` uses `console.log`, `console.info`, `console.debug`, `console.dir` or `process.stdout.write`, or `src/findings/` imports something outside itself |
 
 A failed check tells you what to fix. Fix it and push again.
 
@@ -319,12 +271,12 @@ The reviewer approves it, merges it and moves your ticket to Done.
 | Step | What to do | Where |
 | --- | --- | --- |
 | 1. Read the description | Read "Why this change" and "What changed" so you know what to expect. Don't open **Files changed** yet. | **Conversation** tab |
-| 2. Predict | Type `/learning-check catch-up GRAVITY-##` and answer the predict questions. Predict before you read the code, or there's nothing left to predict. | Claude Code |
+| 2. Predict (optional) | Want to learn the change? Type `/learning-check catch-up GRAVITY-##` and predict before you read the code. | Claude Code |
 | 3. Check the checks | All checks should have a green tick. If one is red, ask the author to fix it first. | Bottom of the **Conversation** tab |
 | 4. Check the box | Changes `src/`, `scripts/`, `.github/workflows/` or `package.json`? **Code** should be ticked. Otherwise **Not code**. If it's wrong, ask. | "Type of change" |
-| 5. Read what was checked | If "What was checked" is empty on a **Code** change, ask before you approve. Ask about anything risky in "Not checked". | The description |
+| 5. Read what was checked | If "What was checked" is empty on a **Code** change, ask before you approve. Ask about anything risky in "Not checked". If the Route row says `/build light`, check the change is about 50 lines in `src/` or fewer and stays out of `src/findings/`, the browser's start or close, tool inputs and outputs, packages, scripts, workflows and new ways for a scan to fail. | The description |
 | 6. Look at the changes | Read each file. To ask about a line, hover over it, click the blue **+** and write your question. | **Files changed** tab |
-| 7. Finish the learning check | Type `/learning-check understand` and answer its questions on the code. Your record goes in `.learning/`, never in the pull request. | Claude Code |
+| 7. Finish the learning check | If you did step 2, type `/learning-check understand`. Your record goes in `.learning/`, never in the pull request. | Claude Code |
 | 8. Approve or ask for changes | Click **Review changes**. Pick **Approve**, **Request changes** (say what to fix) or **Comment** (questions only). Click **Submit review**. | Top right of **Files changed** |
 | 9. Merge it | Only if you approved. Click **Merge pull request**, **Confirm merge**, then **Delete branch**. | Bottom of the **Conversation** tab |
 | 10. Move the ticket to Done | Open the ticket and move it to **Done**. | Jira |

@@ -81,7 +81,7 @@ up.
 
 ### Set up the learning records
 
-Every code ticket runs a learning check, and its records are kept in a
+A learning check is optional on any ticket, and its records are kept in a
 private repo.
 
 1. Ask **Mike** to invite you to
@@ -141,13 +141,13 @@ Open the rest when you need them.
 | --- | --- | --- |
 | [`docs/notes/overview.md`](docs/notes/overview.md) | The project in plain English, as it is today | Now, first |
 | [`AGENTS.md`](AGENTS.md) | The rules every person and agent follows. Your agent reads it by itself every session. | Now, so you know the rules it follows |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | The skills, how we write code, and every step of a ticket, from picking it to getting it reviewed | Now, then whenever you do a ticket |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | The skills and agents, how we write code, and every step of a ticket, from picking it to getting it reviewed | Now, then whenever you do a ticket |
 | [`docs/design.md`](docs/design.md) | What we're building, who it's for, why, and what comes after version one | You want the big picture or the roadmap |
 | [`docs/structure.md`](docs/structure.md) | Where code goes, including files that are only planned, and why | Before you add a file |
 | [`docs/architecture/`](docs/architecture/README.md) | Diagrams of how data moves through the code, and what each file does today | You want to see how the code fits together |
 | [`docs/decisions.md`](docs/decisions.md) | Every decision and the reason for it | You wonder "why did we do it this way?" |
 | [`docs/security.md`](docs/security.md) | Every known security risk, what we do about it, and what that doesn't cover | Your change touches the browser, the page or the output |
-| [`docs/notes/`](docs/notes/) | One short file per ticket: what changed, why, and new terms. Older history is in `archive/`. | You want the story behind one ticket |
+| [`docs/notes/`](docs/notes/) | Older per-ticket notes, up to 2026-12-16. Newer tickets are told in their pull request and commits. | You want the story behind an older ticket |
 | [`SECURITY.md`](SECURITY.md) | How to report a security problem privately | You find one |
 
 ## 6. Do a ticket

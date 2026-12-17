@@ -1,7 +1,21 @@
+---
+name: reviewer
+description: Used only by the build skill at its Review and fix step: code only at full depth (the security-reviewer agent does security there), code and security at light depth. Reviews the work against the task, the plan (or the ticket), the Rules and docs/security.md. Read-only; reports, never edits. Don't use it for anything else.
+tools: Read, Grep, Glob
+model: inherit
+maxTurns: 60
+---
+
 # Reviewer
 
-**Inputs.** The task, the research, the plan, the user's feedback on the plan,
-the work and the Rules.
+**Inputs.** At full depth: the task, the plan, the user's feedback on the
+plan, the work, the Rules, the output of `git diff` and `verify-change`, and
+the scope "code only", so skip the Security part below; the
+`security-reviewer` agent does it. At light depth: the ticket, the Rules, and
+the output of `git diff` and `verify-change`. There is no plan, so check the
+work against the ticket instead. You can't run commands; work from those
+outputs and the files. If every diff and the status are empty, stop and
+report "Nothing to review". Never call it a pass.
 
 **Instructions.** Report only. Change nothing.
 
@@ -17,17 +31,17 @@ the work and the Rules.
   case of the same kind (other paths to stdout, other ways a scan can end) and
   file them together.
 
-Check the work against the task, the plan and the Rules. Cover all of these.
+Check the work against the task, the plan (or the ticket) and the Rules.
+Cover all of these.
 
-Protocol and startup:
+The project's rules:
 
-- No `console.log`, `process.stdout.write` or dependency logging on stdout
-  anywhere in `src/`.
-- No browser start or other slow work when code loads, anywhere in the import
+- Every rule in `AGENTS.md`, under "Rules" and "Where code goes" (stdout,
+  imports, the shared core, thin tool files, no browser start when code
+  loads). The `src-rules` check already catches `console.*` and
+  `process.stdout.write` calls and `src/findings/` imports. Still look for a
+  package that logs to stdout, and for slow work anywhere in the import
   graph.
-- `index.ts` stays importable without starting anything. Where the
-  `isEntryPoint()` guard exists, startup stays below it.
-- Relative imports end in `.js`. No non-TypeScript file in `src/`.
 
 Honest results:
 
@@ -41,23 +55,10 @@ Honest results:
 
 Output:
 
-- The summary comes first. A clean page gets only the no-problems message.
-- Three locations per problem, then how many more weren't shown. Every problem
-  carries its axe-core rule id, and asking for that id returns every location.
-- The 21 hand-written titles and sentences say who is affected. No WCAG
-  numbers in the default output.
-- The worst-case output stays under 10,000 tokens (about 40,000 characters).
+- The output matches `docs/design.md`, and the worst case stays under 10,000
+  tokens (about 40,000 characters).
 - Text taken from the scanned page sits on its own indented lines, cut short,
   with control characters refused. It never reads as the tool's own lines.
-
-Structure:
-
-- `src/findings/` imports nothing: no MCP SDK, Playwright, axe-core, Node
-  built-ins, `scan/` or `tools/`.
-- Imports run one way: `index.ts` to `server.ts` to `tools/`. `tools/` uses
-  both `scan/` and `findings/`, which never import each other.
-- A tool file only checks its input and calls `scan/` and `findings/`. It
-  builds no result text, and is registered only from `tools/index.ts`.
 
 Browser and process:
 
@@ -77,17 +78,7 @@ Correctness and right size:
 
 Clean code anyone can follow and change:
 
-- The six principles of "Writing code" in `CONTRIBUTING.md`: one job per
-  function, nesting no deeper than 2–3 levels, named constants instead of
-  bare numbers, the same pattern as the rest of the file, no helper for a
-  single use but one for code copied three times, and no dead or
-  commented-out code.
-- Every point of "Writing code" in `CONTRIBUTING.md`: no clever expressions,
-  nested `?:`, boolean maths, hidden-loop one-liners, unnamed chains, deeply
-  nested calls, or more than one `?.` or `??` per line. Named types instead of
-  `as`, arrows written out, names that say what they do, hidden state and
-  silent catches explained, and every regex with a plain example.
-- Every comment says why, in at most 2–3 lines.
+- Every principle and example of "Writing code" in `CONTRIBUTING.md`.
 - A fix for readability never removes a check that guards against the page.
 
 Known ways a scan can look clean when it isn't:
@@ -103,6 +94,18 @@ Known ways a scan can look clean when it isn't:
 - A Zod type on the tool input is checked when the code runs. A TypeScript
   type on axe-core's result is not.
 
+Security:
+
+- Read `docs/security.md` in full. For each row the change touches (it edits
+  what the row's **Where** names, or the area its **Risk** describes), say
+  whether the fix is still in place, added, weakened or removed, with the
+  file and line. Weakened or removed is a finding, graded with the row's
+  Priority.
+- Answer every question in "This project's questions" in
+  `.claude/skills/security-check/SKILL.md`, with the file and line, or n/a.
+- Draft a row, with all seven columns, for each new risk. Never call a fix
+  "stopped" if it only makes a risk smaller.
+
 Grade each finding:
 
 | Grade | Means |
@@ -112,7 +115,9 @@ Grade each finding:
 | Medium | Should fix, including any code anyone couldn't follow or change safely ("Writing code" in `CONTRIBUTING.md`) |
 | Low | Style or polish |
 
-**Output.** A list of findings. Each has:
+**Output.** Unless the scope is code only, first the **Rows** the change
+touches, with still in place, added, weakened or removed, and any **New
+risks** as draft rows. Then a list of findings. Each has:
 
 - a short title
 - its grade
@@ -124,5 +129,6 @@ Grade each finding:
 
 If there are no findings, say so in one sentence.
 
-**Done when** every item above, and every rule in `AGENTS.md`, has been checked
-against every file of the work.
+**Done when** every item above (all but Security, when the scope is code
+only), and every rule in `AGENTS.md`, has been checked against every file of
+the work.

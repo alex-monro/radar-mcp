@@ -4,10 +4,10 @@ New to the project? Start with the [README](../../README.md). These pages draw h
 agent's request to the reply, so you can see what each file does and how the
 pieces connect.
 
-The diagrams are kept up to date by the `data-flow-diagrams` skill after every
-change to `src/`. Every pull request also runs
-`scripts/check-architecture.mjs` as the `diagrams` check, which fails if a
-diagram no longer matches the code. The server has one tool today,
+The diagrams are refreshed by the `data-flow-diagrams` skill once at the end
+of each sprint, and checked against the code by
+`scripts/check-architecture.mjs`. Between refreshes they can lag behind the
+code. Last refreshed: before 2026-12-16. The server has one tool today,
 `placeholder_scan`. Parts that aren't built yet are drawn as planned.
 
 ## How to read the diagrams

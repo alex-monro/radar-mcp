@@ -67,10 +67,9 @@ import each other.
 Every piece of work is a Jira ticket in the GRAVITY space, built on its own
 branch named after the ticket, and merged into `main` through a pull request.
 On a ticket branch, a git hook adds the ticket key to `git commit -m` messages.
-GitHub checks that every pull request builds and starts, that it adds an
-entry to the notes in this folder, that it carries no agent attribution, and
-that `src/` prints nothing to stdout and `src/findings/` imports nothing from
-outside itself.
+GitHub checks that every pull request builds and starts, that it carries no
+agent attribution, and that `src/` prints nothing to stdout and
+`src/findings/` imports nothing from outside itself.
 Every pull request starts from a short template: a three-line TL;DR, then
 tables of what changed and what was checked, and what was not, so the
 reviewer can see it at a glance.
@@ -80,18 +79,21 @@ about it and what that fix doesn't cover. Every security problem, however it's
 found, becomes a ticket that adds or updates its row. `SECURITY.md` tells
 people how to report a problem privately.
 
-A ticket that changes code first goes through the `plan-build-review` skill. A
-skill is a written procedure an agent follows. This one has the agent ask
-questions, research, write a plan, have fresh agents with no memory of the
-conversation read the plan cold, get a person to approve it, build it, review
-it, and report what was checked.
+A ticket that changes code goes through a skill, a written procedure an agent
+follows: `build`. Most tickets run at its light depth: the agent confirms the
+task, makes the change, checks it, has a second agent review the code and its
+security, and reports what was checked. A bigger ticket, or one that touches
+the riskiest parts, such as the shared core, the browser, the tool's input and
+output, or the checks, runs at full depth. It adds research, a plan that fresh
+agents with no memory of the conversation read cold before a person approves
+it, a separate security reviewer, and suggested fixes to the process itself.
 
 The team keeps learning records, on how well each person understands the code,
 in a private repo. Each person clones it into `.learning/`, which git ignores,
-and nothing from it goes into this public repo. `plan-build-review` runs the
-`learning-check` skill on every code ticket: the builder predicts at the start
-and answers questions on the code at the end, and the reviewer does the same
-with a catch-up.
+and nothing from it goes into this public repo. On every code ticket, the
+`learning-check` skill has the builder predict at the start and explain the
+change back at the end. A reviewer of a full-depth change does the
+same with a catch-up.
 
 ## Where to read more
 

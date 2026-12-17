@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Fails if src/ breaks two rules from AGENTS.md. Run by .github/workflows/pr.yml.
-#   1. No console.log, console.info, console.debug or console.dir anywhere in
-#      src/. All four print to stdout (https://nodejs.org/api/console.html),
-#      and the server talks to the agent over stdout, so they break it.
+#   1. Nothing in src/ prints to stdout: no process.stdout.write, and none of
+#      the console calls that print there (https://nodejs.org/api/console.html):
+#      log, info, debug, dir, dirxml, table, group, groupCollapsed, count,
+#      timeLog and timeEnd. The server talks to the agent over stdout, so
+#      they break it. console.error, warn, trace and assert go to stderr
+#      and are fine.
 #   2. src/findings/ imports only its own files: every import path starts
 #      with ./ . That rules out packages, node: built-ins, ../scan/ and
 #      ../tools/ in one go.
@@ -16,10 +19,12 @@ fi
 
 found=0
 
-# 1. Console calls that print to stdout, skipping lines that are only a
+# 1. Calls that print to stdout, skipping lines that are only a
 #    comment. A line starting with /* or * is skipped only if it has no */ in
-#    it, so code after a closed block comment is still checked.
-hits=$(grep -rnE 'console\.(log|info|debug|dir)' src | awk '{
+#    it, so code after a closed block comment is still checked. The name must
+#    end there, so countReset and groupEnd, which print nothing, aren't caught.
+stdout_calls='console\.(log|info|debug|dir|dirxml|table|group|groupCollapsed|count|timeLog|timeEnd)([^[:alnum:]_]|$)|process\.stdout\.write'
+hits=$(grep -rnE "$stdout_calls" src | awk '{
   code = $0
   sub(/^[^:]+:[0-9]+:/, "", code)
   if (code ~ /^[[:space:]]*\/\//) next
@@ -27,7 +32,7 @@ hits=$(grep -rnE 'console\.(log|info|debug|dir)' src | awk '{
   print
 }')
 if [ -n "$hits" ]; then
-  echo "console.log, console.info, console.debug or console.dir found in src/:"
+  echo "Calls that print to stdout found in src/:"
   printf '%s\n' "$hits" | sed 's/^/  /'
   echo "AGENTS.md: these print to stdout and break the server. Use console.error."
   echo

@@ -1,5 +1,5 @@
 node_modules
-build
+/build/
 
 # personal, not shared
 CLAUDE.local.md
@@ -7,3 +7,6 @@ CLAUDE.local.md
 
 # private learning records, cloned from gravity-learning. Never commit them here.
 .learning/
+
+# mac finder files
+.DS_STORE

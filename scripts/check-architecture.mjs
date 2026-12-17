@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Checks the diagrams in docs/architecture/ against the code in src/.
-// Run by the data-flow-diagrams skill before it finishes, and by the
-// `diagrams` pull request check. Dev only.
+// Run by the data-flow-diagrams skill at each sprint-end refresh. Dev only.
 //
 //   node scripts/check-architecture.mjs
 //

@@ -1,17 +1,22 @@
 ---
 name: learning-check
-description: Use on every code ticket, with no skipping, and whenever someone asks to check how well they understand a change, including one they didn't build. Part 1 (predict) runs before the person has seen the code, Part 2 (understand) after. Writes an honest, short learning record to the private records repo in .learning/ and updates the person's page. Run it as /learning-check predict, /learning-check understand, /learning-check catch-up GRAVITY-## for a ticket someone else built, or /learning-check check-up GRAVITY-## to go over a ticket's open concepts again.
+description: Use on every code ticket, with no skipping, and whenever someone asks to check how well they understand a change, including one they didn't build. Part 1 (predict) runs before the person has seen the code, Part 2 (understand, starting with an explain-back) after. Writes an honest, short learning record to the private records repo in .learning/ and updates the person's page. Run it as /learning-check predict, /learning-check understand, /learning-check catch-up GRAVITY-## for a ticket someone else built, or /learning-check check-up GRAVITY-## to go over a ticket's open concepts again.
 ---
 
 # Learning check
 
 The team must understand the code the AI writes, not just ship it. This skill
-is the learning loop: guess before the code is written, check after, and keep
-an honest record of both. It's for learning, not grilling.
+checks that, and keeps an honest record. It's for learning, not grilling.
 
-Read this file again every time. Read `.learning/templates/record.md`,
-`.learning/templates/person.md` and `.learning/README.md` fresh each time too.
-They are the source of truth for the layout. Don't work from memory.
+**When it runs.** On every code ticket: Part 1 at the start of
+`/build`, Part 2 at the end. A reviewer of a full-depth `/build` pull
+request should run catch-up; on other pull requests
+it's optional. Check-up runs when someone types it.
+
+**The records layout is frozen.** `.learning/templates/record.md`,
+`.learning/templates/person.md` and `.learning/README.md` are the source of
+truth; read them each time, and change them only on a ticket that removes at
+least as much as it adds.
 
 Each check touches **two files only**: the record, and the person's page.
 
@@ -78,7 +83,7 @@ Run it as `/learning-check predict`, before any code is written.
    **What to look at**. First ask how sure they are. If no date has passed,
    write "none was due" and say so. A Right takes the row off the list; see
    [Updating the person's page](#updating-the-persons-page).
-5. **3 to 5 guesses** about what the change should do and how. Pick questions
+5. **2 to 3 guesses** about what the change should do and how. Pick questions
    where a wrong guess teaches something: where the code will go, what can
    fail, what a package does, what the agent sees. Before each answer, ask how
    sure they are: **Sure**, **Unsure** or **Guessing**. If an answer doesn't
@@ -99,32 +104,29 @@ for real ones.
 Run it as `/learning-check understand`, after the code is written and before
 the pull request is merged.
 
-1. **Read the change:** `git diff main` and the record's **Before the code**.
-2. **3 to 5 questions on the real code.** Ask about why, not just what. Help
-   comes in stages, only when they ask or are stuck: a nudge, then the file
-   and line, then the answer with its source, then a Mermaid diagram if it
-   still isn't clear. Write each row's **Result** as the result, then how much
-   help it took: `**Partly**, with a hint`. Alone, with a hint (a nudge or the
-   file), or explained (the answer or a diagram). An answer given alone can
-   still be Partly.
-3. **Explain it back.** Ask them to explain the main idea in two lines, as if
+1. **Read the change:** `git diff main`, and the record's **Before the code**
+   if Part 1 ran. If it didn't, do Part 1 steps 1 and 2, then start the
+   record as its step 6 says, with "Not run" under **Before the code**.
+2. **Explain it back.** Ask them to explain the main idea in two lines, as if
    to a teammate. Keep their words in the last row. If it's wrong or
    incomplete, its **Result** says "See answer {n}" and the correction goes in
    **Answers**.
+3. **1 to 3 questions, only on what the explanation missed.** If it was
+   right and complete, ask none. Ask about why, not just what. Help comes in
+   stages, only when they ask or are stuck: a nudge, then the file and line,
+   then the answer with its source. Write each row's **Result** as the
+   result, then how much help it took: `**Partly**, with a hint`. Alone, with
+   a hint, or explained.
 4. **Answers.** In the collapsed section, one numbered item per question: the
    correct answer, with the file and line and its source.
-5. **Mark the guesses.** Fill in each guess's **Result**: Right, Partly or
-   Wrong, then one line on what the code really does, with a link to the file
-   and line.
-6. **Study next.** Fill in all four parts: **What** (the one thing to
-   study), **Why it matters** (what goes wrong without it, in one or two
-   sentences), **Read** (one bullet per official docs link, each with why
-   it's worth reading) and **Try this** (numbered steps on a scratch branch).
+5. **Mark the guesses,** if Part 1 ran: Right, Partly or Wrong, then one line
+   on what the code really does, linked to the file and line.
+6. **Study next.** **What** (one thing), **Why it matters** (one or two
+   sentences), **Read** (official docs links, each with why) and **Try this**
+   (numbered steps on a scratch branch).
 7. **Update their page.** See [Updating the person's page](#updating-the-persons-page).
-8. **Check it renders** on GitHub: tables have the right number of columns, a
-   `|` inside a cell is written `\|`, the collapsed section has both
-   `<details>` and `</details>`, and a numbered answer that runs over several
-   lines indents its later lines by three spaces.
+8. **Check it renders** on GitHub: table columns, `\|` in cells, and both
+   `<details>` tags.
 9. **Give them the command to push.** Commit before pulling.
 
    ```sh

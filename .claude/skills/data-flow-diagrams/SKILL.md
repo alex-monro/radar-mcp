@@ -1,6 +1,6 @@
 ---
 name: data-flow-diagrams
-description: Use after any change to src/, at plan-build-review step 7 next to project-notes, or when someone asks to draw or update the diagrams of how data moves through the code. Writes Mermaid diagrams in docs/architecture/ that show what each file does and how the pieces connect, then checks them against the code.
+description: Use once at the end of each sprint, or when someone asks to draw or update the diagrams of how data moves through the code. Not run on each change. Writes Mermaid diagrams in docs/architecture/ that show what each file does and how the pieces connect, then checks them against the code.
 ---
 
 # Data-flow diagrams
@@ -27,27 +27,13 @@ checks or Jira.
 `flows/scan_page.md`. A tool gets a flow page once its file exists in
 `src/tools/`. Until then, `README.md` says there are no flows yet.
 
-## Same commit as the code
+## When it runs
 
-A diagram is updated in the same commit as the code it draws. That is what
-stops diagrams going out of date: a reviewer sees the code change and the
-picture change side by side, and `main` never holds one without the other.
-
-- Run this skill **before** any commit that changes `src/`, not after.
-- Stage the pages it changed with the code: `git add src/ docs/architecture/`.
-- Never commit a `src/` change while `node scripts/check-architecture.mjs`
-  fails, or while a page this skill picked in step 3 is left unchanged
-  without a reason given in the report.
-- If the code is already committed without its diagrams, add the diagram
-  changes to that commit before the branch is pushed
-  (`git commit --amend` if it is the last commit). If it was already
-  pushed, make a follow-up commit and say so.
-
-Every pull request also runs the same script as the `diagrams` check
-(`.github/workflows/pr.yml`). A pull request whose diagrams don't match the
-code fails there, even if this skill was skipped. The check covers the whole
-pull request, not each commit, so the same-commit rule is still this skill's
-job.
+Once at the end of each sprint, on its own ticket and branch, or when someone
+asks. Code changes don't wait for diagrams, so the pages may lag behind
+`main` during a sprint. `docs/architecture/README.md` says the date of the
+last refresh.
+`node scripts/check-architecture.mjs` checks them; pull requests don't run it.
 
 ## How to draw
 
@@ -276,11 +262,10 @@ them.
 
 ## Steps
 
-1. **Find what changed.**
-   - Run `git diff --name-only HEAD -- src/` for what this commit will
-     change, staged or not, and `git status --short src/` for new files.
-   - To cover the whole branch, as `plan-build-review` does, also run
-     `git diff --name-only main -- src/`.
+1. **Find what changed since the last refresh.**
+   - Find the last commit that touched the pages:
+     `git log -1 --format=%H -- docs/architecture/`. Then run
+     `git diff --name-only <that commit> -- src/`.
    - On a first run, when `docs/architecture/` doesn't exist, treat every
      file in `src/` as changed.
    - If nothing in `src/` changed, say so and stop. Change no page.
@@ -318,11 +303,10 @@ them.
    - every numbered list matches the numbers on the arrows
    - every term is explained the first time it appears on each page
    - every flow shows every way the tool can fail, and none ends as a pass
-6. **Stage and report.** Stage the changed pages with the code
-   (`git add docs/architecture/`), so they go in the same commit. List the
-   pages you changed and why, any picked page you left unchanged and why, the
-   check's last line, and anything you couldn't draw. Commit only when asked,
-   and then commit the code and its pages together.
+6. **Report.** Update the last-refresh date in `docs/architecture/README.md`.
+   List the pages you changed and why, any picked page you left unchanged and
+   why, the check's last line, and anything you couldn't draw. Commit only
+   when asked.
 
 ## Limits
 

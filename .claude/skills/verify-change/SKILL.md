@@ -8,8 +8,7 @@ description: Use before saying any change to this MCP server is done, and before
 Work the steps in order. Do not skip a step because the change looked small.
 Report the result of each one. If a step fails, stop and say which.
 
-Read this file again every time, and any other skill you follow alongside it,
-such as `project-notes`. Skills change. Don't work from memory.
+Read this file again every time. Skills change. Don't work from memory.
 
 ## 1. Build
 
@@ -27,12 +26,12 @@ npm run inspect:legacy
 ```
 
 These check both versions of the protocol, the current one and the older one.
-Both must list the tools. Until `scan_page` is registered, both print
-`"tools": []`. That is correct, not a failure.
+Both must list the tools. Today that is `placeholder_scan`, the first version
+of `scan_page` (see "Setup" in `AGENTS.md`).
 
 These are failures:
 
-- an empty list when a tool should be registered
+- an empty list, or a list without `placeholder_scan`
 - anything on stdout that isn't a JSON-RPC message. This usually means a
   stray `console.log`.
 
@@ -49,7 +48,7 @@ Scan a page with known problems. Check that:
 - each problem names who is affected, in plain words
 - each problem carries its axe-core rule id
 - at most three locations are listed, then "N additional locations not shown."
-- asking for one rule id returns every location of that problem
+- the rest of the layout matches `docs/design.md`
 
 ## 5. The failure cases still fail correctly
 
@@ -62,7 +61,7 @@ and must never return "no problems found".
 | Selector matches nothing | Scan with a selector that is not on the page |
 | Page never finishes loading | Scan a page that hangs |
 | Redirect to a login screen | Scan a page that redirects elsewhere |
-| No browser can start | Scan with Chrome and Edge unavailable and no Playwright Chromium installed |
+| No browser can start | Scan with Google Chrome unavailable. Once the browser fallback is built, also with Edge and Playwright's Chromium unavailable |
 
 This step is the one most often skipped. It is also the one that makes the
 tool worth trusting. A tool that says "no problems" when it never looked is

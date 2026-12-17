@@ -34,12 +34,11 @@ What to change, and in which files.
 - What this ticket does not cover, so nobody drifts into it.
 ```
 
-End with one line saying whether it needs `/plan-build-review`. It does if it
-changes `src/`, `scripts/` or `.github/workflows/`, or adds a package. Docs,
-Jira and settings work doesn't.
+End with one line saying which it needs: `/build` at light or full depth (see
+"Light or full" in that skill), or no skill (docs, Jira and settings work).
 
-The title says what the ticket does, in plain words, such as "Add a notes
-check to pull requests". No numbers in titles.
+The title says what the ticket does, in plain words, such as "Run the tests
+on every pull request". No numbers in titles.
 
 **Show the draft to the person and wait for an OK before creating anything.**
 
